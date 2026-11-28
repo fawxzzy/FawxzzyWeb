@@ -73,7 +73,6 @@ import {
 } from "../../src/lib/account/service-registration";
 import { apps } from "../../src/data/apps";
 import { productIdentity } from "../../src/config/product";
-import { legalCenter } from "../../src/config/legal";
 import sitemap from "../../src/app/sitemap";
 
 const accountRoutes = [
@@ -2602,13 +2601,11 @@ test("the public legal center publishes all versioned canonical documents", asyn
       `${productIdentity.canonicalOrigin}${route}`,
     );
     const document = page.locator(`[data-legal-document="${documentId}"]`);
-    await expect(document).toHaveAttribute(
-      "data-legal-version",
-      documentId === "platform-privacy" || documentId === "mazer-privacy" ? "2026-11-13" : "2026-09-13",
-    );
-    await expect(document.getByText("Last updated")).toContainText(
-      documentId === "platform-privacy" || documentId === "mazer-privacy" ? "November 13, 2026" : legalCenter.lastUpdated.label,
-    );
+    await expect(document).toHaveAttribute("data-legal-version", "2026-11-28");
+    await expect(document.getByText("Last updated")).toContainText("November 28, 2026");
+    await expect(document.getByRole("heading", { name: "Operator and contact" })).toBeVisible();
+    await expect(document).toContainText("Zachariah John Harold Redfield, an individual");
+    await expect(document).toContainText("fawxzzy@gmail.com");
   }
   const sitemapUrls = sitemap().map((entry) => entry.url);
   for (const [route] of legalRoutes) {

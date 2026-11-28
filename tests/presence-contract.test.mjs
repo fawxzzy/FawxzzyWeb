@@ -120,7 +120,31 @@ test('the privacy policies describe the website and Mazer live online counts, an
   const platform = documents.platformPrivacy.sections.flatMap((section) => section.paragraphs);
   assert.equal(platform.filter((paragraph) => paragraph.startsWith('While the Fawxzzy website is open and visible')).length, 1);
   for (const key of ['platformPrivacy', 'mazerPrivacy']) {
-    assert.equal(documents[key].version, '2026-11-13');
-    assert.equal(documents[key].lastUpdated.dateTime, '2026-11-13');
+    assert.equal(documents[key].version, '2026-11-28');
+    assert.equal(documents[key].lastUpdated.dateTime, '2026-11-28');
+  }
+});
+
+// Every policy names the operator and the one decided contact address (Zac 2026-11-28); no invented entity.
+test('all four policies name the individual operator and the support email, and the Mazer privacy text covers Help messages', async () => {
+  const { documents } = await loadLegalCenter();
+  for (const key of ['platformPrivacy', 'platformTerms', 'mazerPrivacy', 'mazerTerms']) {
+    const doc = documents[key];
+    assert.equal(doc.version, '2026-11-28', key);
+    assert.equal(doc.lastUpdated.dateTime, '2026-11-28', key);
+    const section = doc.sections.filter((entry) => entry.heading === 'Operator and contact');
+    assert.equal(section.length, 1, key + ' has one operator section');
+    const text = section[0].paragraphs.join(' ');
+    assert.ok(text.includes('Zachariah John Harold Redfield, an individual'), key);
+    assert.ok(text.includes('fawxzzy@gmail.com'), key);
+    const all = doc.sections.flatMap((entry) => entry.paragraphs).join(' ');
+    assert.doesNotMatch(all, /\b(Inc|LLC|Ltd|Studios|Corporation)\b/u, key + ' claims no entity');
+    assert.doesNotMatch(all, /current contact path/u, key + ' has no stale contact placeholder');
+  }
+  const help = documents.mazerPrivacy.sections.find((entry) => entry.heading === 'Help messages');
+  assert.ok(help, 'Mazer privacy has a Help messages section');
+  const helpText = help.paragraphs.join(' ');
+  for (const claim of ['email address you type', 'your message', 'so we can reply', 'account identifier if you are signed in']) {
+    assert.ok(helpText.includes(claim), claim);
   }
 });
