@@ -1,12 +1,12 @@
 export const legalCenter = {
   lastUpdated: {
-    dateTime: "2026-09-13",
-    label: "September 13, 2026",
+    dateTime: "2026-11-28",
+    label: "November 28, 2026",
   },
   documents: {
     platformPrivacy: {
       description: "How Fawxzzy handles information across the website and shared account service.",
-      lastUpdated: { dateTime: "2026-11-13", label: "November 13, 2026" },
+      lastUpdated: { dateTime: "2026-11-28", label: "November 28, 2026" },
       eyebrow: "Fawxzzy legal",
       id: "platform-privacy",
       path: "/privacy",
@@ -37,15 +37,22 @@ export const legalCenter = {
         {
           heading: "Your choices",
           paragraphs: [
-            "You can sign out, reset your password, and update supported account details from the account service. Use the current contact path published on the Fawxzzy website for privacy or account questions.",
+            "You can sign out, reset your password, and update supported account details from the account service. Email fawxzzy@gmail.com for privacy or account questions, data or account deletion requests, and account recovery.",
+          ],
+        },
+        {
+          heading: "Operator and contact",
+          paragraphs: [
+            "The Fawxzzy website and shared account service are operated by Zachariah John Harold Redfield, an individual, operating Fawxzzy. Contact: fawxzzy@gmail.com.",
           ],
         },
       ],
       title: "Privacy Policy",
-      version: "2026-11-13",
+      version: "2026-11-28",
     },
     platformTerms: {
       description: "Terms for the Fawxzzy website and shared account service.",
+      lastUpdated: { dateTime: "2026-11-28", label: "November 28, 2026" },
       eyebrow: "Fawxzzy legal",
       id: "platform-terms",
       path: "/terms",
@@ -75,6 +82,12 @@ export const legalCenter = {
           ],
         },
         {
+          heading: "Operator and contact",
+          paragraphs: [
+            "The Fawxzzy website and shared account service are operated by Zachariah John Harold Redfield, an individual, operating Fawxzzy. Questions about these terms: fawxzzy@gmail.com.",
+          ],
+        },
+        {
           heading: "Changes to these terms",
           paragraphs: [
             "When these terms materially change, the updated version and date will be published here. Continued use after an effective update means the updated terms apply.",
@@ -82,11 +95,11 @@ export const legalCenter = {
         },
       ],
       title: "Terms of Service",
-      version: "2026-09-13",
+      version: "2026-11-28",
     },
     mazerPrivacy: {
       description: "How Mazer uses the shared Fawxzzy account and gameplay information.",
-      lastUpdated: { dateTime: "2026-11-13", label: "November 13, 2026" },
+      lastUpdated: { dateTime: "2026-11-28", label: "November 28, 2026" },
       eyebrow: "Mazer legal",
       id: "mazer-privacy",
       path: "/legal/mazer/privacy",
@@ -115,15 +128,28 @@ export const legalCenter = {
           heading: "Current commercial status and choices",
           paragraphs: [
             "Mazer currently has no paid features, subscriptions, virtual currency, or in-game purchases. We do not sell personal information or use Mazer information for advertising.",
-            "You can sign out through the shared account service and use the current contact path on the Fawxzzy website for privacy or account questions.",
+            "You can sign out through the shared account service and email fawxzzy@gmail.com for privacy or account questions, data or account deletion requests, and account recovery.",
+          ],
+        },
+        {
+          heading: "Help messages",
+          paragraphs: [
+            "If you send a message through the Help form in Mazer, you can be signed in or not. Mazer stores the email address you type and your message so we can reply to you. It also stores the game build, your level, and your game mode when available, and your account identifier if you are signed in. It does not store your IP address, user agent, or a device identifier with the message.",
+          ],
+        },
+        {
+          heading: "Operator and contact",
+          paragraphs: [
+            "Mazer is operated by Zachariah John Harold Redfield, an individual, operating Mazer. Contact: fawxzzy@gmail.com.",
           ],
         },
       ],
       title: "Mazer Privacy Policy",
-      version: "2026-11-13",
+      version: "2026-11-28",
     },
     mazerTerms: {
       description: "Terms for playing Mazer with a shared Fawxzzy account.",
+      lastUpdated: { dateTime: "2026-11-28", label: "November 28, 2026" },
       eyebrow: "Mazer legal",
       id: "mazer-terms",
       path: "/legal/mazer/terms",
@@ -159,9 +185,15 @@ export const legalCenter = {
             "We may improve, change, suspend, or discontinue Mazer features. The game is provided as available without a promise of uninterrupted or error-free operation. Access may be restricted when reasonably needed for security, abuse prevention, legal compliance, or a material violation of these terms.",
           ],
         },
+        {
+          heading: "Operator and contact",
+          paragraphs: [
+            "Mazer is operated by Zachariah John Harold Redfield, an individual, operating Mazer. Questions about these terms: fawxzzy@gmail.com.",
+          ],
+        },
       ],
       title: "Mazer Terms of Service",
-      version: "2026-09-13",
+      version: "2026-11-28",
     },
   },
 } as const;

@@ -28,6 +28,14 @@ Before any Mazer monetization is enabled:
 
 This future gate is a design and release requirement. It grants no payment, provider, deployment, or production authority.
 
+## Operator and contact
+
+Each of the four documents has one "Operator and contact" section (pinned by `tests/presence-contract.test.mjs`). It names the operator as Zachariah John Harold Redfield, an individual, operating Fawxzzy (platform documents) or Mazer (Mazer documents), and gives `fawxzzy@gmail.com` as the contact address (Zac, 2026-11-28; the same identity and address the Fitness policies use). No company, entity, postal address, or governing-law claim is made because none is decided. If an entity is formed, update all four documents and Fitness together.
+
+The Mazer Privacy Policy has a "Help messages" section describing what the in-app Help form stores in `mazer.mazer_help_requests` (sender email, message, build id, level, game mode, and the account id when signed in; no IP, user agent, or device id). Keep it in step with that table and `mazer_submit_help_request_v1` in the Mazer repo.
+
+All four documents were versioned and dated 2026-11-28 for this wording change (`legalCenter.lastUpdated` is the fallback date).
+
 ## Live online counts
 
-Both privacy policies carry one sentence for the signed-in Mazer live online count (MAZER-UI-024): the platform policy under "How we use information" and the Mazer policy under "How information is used". The website's own header-count sentence stays in the platform policy only. The Mazer policy now has its own last-updated date and version (2026-11-13) because its text changed; `tests/presence-contract.test.mjs` pins the claims. Update the sentence whenever Mazer's counter behaviour changes (`docs/ui/MAZER-ONLINE-COUNTER-2026-11-13.md` in the Mazer repo).
+Both privacy policies carry one sentence for the signed-in Mazer live online count (MAZER-UI-024): the platform policy under "How we use information" and the Mazer policy under "How information is used". The website's own header-count sentence stays in the platform policy only. The Mazer policy now has its own last-updated date and version (2026-11-13, now 2026-11-28) because its text changed; `tests/presence-contract.test.mjs` pins the claims. Update the sentence whenever Mazer's counter behaviour changes (`docs/ui/MAZER-ONLINE-COUNTER-2026-11-13.md` in the Mazer repo).
