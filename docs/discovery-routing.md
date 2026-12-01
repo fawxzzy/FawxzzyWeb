@@ -40,7 +40,8 @@ authorize navigation, collection, or provider behavior.
 3. `/` is indexable with its own canonical URL and Person structured data; canonical
    metadata for `/discover` and `/trove` points to `/apps`, both are no-index, and
    the sitemap lists `/`, `/apps` and the legal pages.
-4. `vercel.json` carries no `/` redirect and keeps the permanent `/discover` to
+4. `vercel.json` carries no apex `/` redirect (its only `/` redirect is the temporary
+   one scoped to the `account.fawxzzy.com` host, which keeps that root on `/apps`) and keeps the permanent `/discover` to
    `/apps?compatibility=discover` redirect.
 5. `tests/e2e/portfolio.spec.ts` holds the portfolio copy truth (do-not-use claims,
    past-tense Python, the two approved account figures) and its render contract.

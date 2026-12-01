@@ -662,10 +662,18 @@ test("provider redirects preserve permanent and reversible compatibility boundar
     destination: "https://mazer.fawxzzy.com",
     permanent: true,
   });
-  // The root is the portfolio home (2026-11-30): no provider redirect may shadow it.
+  // The apex root is the portfolio home (2026-11-30). The only `/` redirect allowed is the
+  // reversible one scoped to the account host, which keeps account.fawxzzy.com/ on Apps.
   expect(
     vercelConfig.redirects.filter((redirect: { source: string }) => redirect.source === "/"),
-  ).toEqual([]);
+  ).toEqual([
+    {
+      source: "/",
+      has: [{ type: "host", value: "account.fawxzzy.com" }],
+      destination: "/apps",
+      permanent: false,
+    },
+  ]);
   expect(vercelConfig.redirects).toContainEqual({
     source: "/discover",
     destination: "/apps?compatibility=discover",

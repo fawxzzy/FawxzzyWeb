@@ -3,7 +3,8 @@
 // Truth rules (owner decision 2026-11-30):
 // - Every bullet, stack line, summary and skill line is copied verbatim from the owner's resume
 //   bullet bank (`Resume/_tools/masters/gen_specs.py`; ids in the trailing comments). Never retype,
-//   reword or "improve" a claim here; change the bank first.
+//   reword or "improve" a claim here; change the bank first. One documented exception: mz2 uses the
+//   MASTER_RECORD.md wording (see its comment).
 // - A proof chip is a figure re-measured in its repository on `proofAsOf`; a figure that cannot be
 //   re-measured is dropped, not carried over.
 // - Account counts are limited to the two approved phrasings inside the web1 and mz3 bullets.
@@ -54,9 +55,13 @@ export const portfolioResume: { href: string | null; label: string } = {
   label: "Resume",
 };
 
+// The one public contact address: it feeds the Contact section and the Person JSON-LD (via
+// `portfolioContact.email`). Already published on this site in every legal policy
+// (src/config/legal.ts). Switching the portfolio address is a one-line change here.
+export const portfolioEmail = "fawxzzy@gmail.com";
+
 export const portfolioContact = {
-  // Already published on this site in every legal policy (src/config/legal.ts).
-  email: "fawxzzy@gmail.com",
+  email: portfolioEmail,
   github: { href: "https://github.com/fawxzzy", label: "GitHub" },
   linkedin: { href: "https://www.linkedin.com/in/zachariahredfield/", label: "LinkedIn" },
 } as const;
@@ -90,8 +95,10 @@ export const portfolioProjects: readonly PortfolioProject[] = [
     bullets: [
       // mz1
       "Ported an Unreal Engine maze game to TypeScript and Phaser 3 for browsers, with seeded generation and a belief-graph explorer agent.",
-      // mz2
-      "Launched an endless mode: collect shards to unlock each level's end tile, from level 10.",
+      // mz2: the ONE documented verbatim exception. The bank reads `each level's end tile`, which
+      // overstates (79 of 90 levels lock between L10 and L99; every level locks from L100), so this
+      // line uses the owner-approved wording in Resume/01_Masters/MASTER_RECORD.md (answer 6) verbatim.
+      "Launched an endless mode: collect shards to unlock the end tile, from level 10.",
       // mz3
       "Added OAuth 2.0 (PKCE) account sign-in with JWT claim checks, plus Supabase progression and game-mode leaderboard RPCs; 20+ players with saved progression.",
       // mz4

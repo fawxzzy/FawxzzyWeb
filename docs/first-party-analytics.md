@@ -91,7 +91,7 @@ adoption, public rendering, and observed browser acceptance remain separate deci
 ## Compatibility retirement
 
 `/discover`, `/trove`, and the old Fitness and Mazer Vercel origins remain compatibility redirects.
-(`/` also redirects to `/apps`, but it is the site root, not a compatibility source.)
+(On the account host only, `/` also redirects to `/apps`; it is the site root, not a compatibility source.)
 Their destinations add a one-use `compatibility` marker; the destination product records it once
 and removes it from the address bar. A route or origin may be retired only after a declared
 observation window has zero matching compatibility events, rollback evidence is retained, and a

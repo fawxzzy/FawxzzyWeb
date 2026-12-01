@@ -6,6 +6,7 @@ import {
   portfolioContact,
   portfolioDescription,
   portfolioEducation,
+  portfolioEmail,
   portfolioExperience,
   portfolioGames,
   portfolioPerson,
@@ -84,6 +85,24 @@ const doNotUse: readonly [RegExp, string][] = [
   [/\b(sole|solely|single-handedly)\b/i, "sole-ownership claims"],
   [/tiktok/i, "TikTok (removed site-wide 2026-11-13)"],
   [/\b\d{3}[-. ]\d{3}[-. ]\d{4}\b/, "a phone number"],
+  // MASTER_RECORD.md truth rule: no employer product names, ticket keys, MR numbers or work email.
+  // The record names the categories, not a list, so these are Vertafore's public product names.
+  [
+    /\b(AMS ?360|Sagitta|ImageRight|QQ ?Catalyst|Sircon|PL Rating|BenefitPoint|MGA Systems|WorkSmart|RiskMatch|AgencyOne|Agency Platform|Producer Manager|Surefyre)\b/i,
+    "an employer product name",
+  ],
+  // FEMA Independent Study course codes (IS-100, IS-321, ...) are certificate titles, not tickets.
+  [/\b(?!IS-\d{3}\b)[A-Z][A-Z0-9]+-\d+\b/, "a ticket key"],
+  [/(?:^|\s)!\d+\b|\bMRs? ?#?\d+\b/i, "a merge-request number"],
+  [/@vertafore\b|\bvertafore\.com\b/i, "a work email address"],
+];
+
+// MASTER_RECORD.md: no "led", "owned" or "sole" for a teammate's work. Each allowed use is pinned
+// by its exact full text, so any new use anywhere fails until it is reviewed and listed here.
+const ownershipWords = /\b(led|lead|leads|leading|owned|owns|sole|solely|single-handedly)\b/i;
+const allowedOwnershipLines: readonly string[] = [
+  // AmeriCorps FEMA Corps, the member's own working groups (verbatim from the bullet bank).
+  "Presented 44 data-metric graphs to stakeholders, drafted 2 leadership reports on a field-office to recovery-office transition and led working groups.",
 ];
 
 test("portfolio copy avoids every do-not-use claim", () => {
@@ -97,25 +116,52 @@ test("portfolio copy avoids every do-not-use claim", () => {
   }
 });
 
+test("the do-not-use patterns catch the record's banned forms", () => {
+  const caught = (text: string) => doNotUse.some(([pattern]) => pattern.test(text));
+  for (const bad of [
+    "Fixed a defect in AMS360 renewals.",
+    "Closed CXP-1234 in one sprint.",
+    "Shipped the fix in MR !482.",
+    "Reach me at zach.redfield@vertafore.com.",
+  ]) {
+    expect(caught(bad), `"${bad}" must fail the copy check`).toBe(true);
+  }
+  expect(caught("IS-100, IS-200, IS-700 and IS-800, FEMA Emergency Management Institute (Feb 2024)")).toBe(false);
+});
+
+test("led, owned and sole appear only in reviewed lines", () => {
+  const copy = allPortfolioCopy();
+  const flagged = copy.filter((text) => ownershipWords.test(text));
+  expect(flagged).toEqual([...allowedOwnershipLines]);
+  for (const bad of ["Led the migration.", "Owned the release train.", "Sole developer of the service."]) {
+    expect(ownershipWords.test(bad), `"${bad}" must fail the ownership check`).toBe(true);
+  }
+});
+
+// MASTER_RECORD.md: Python in the past tense only ("have written Python", never "I write Python").
+// A Python line passes only as a dated certificate, the labelled skills entry, or a sentence that
+// opens with a past-tense verb that is not a bare tool claim; no present tense or bare use anywhere.
+const pythonPresentOrBare =
+  /\b(?:I\s+)?(?:write|writes|writing|use|uses|using|used|code|codes|coding|know|knows|script|scripts|scripting|develop|develops|developing)\s+(?:in\s+|with\s+)?Python\b|\bPython\s+(?:developer|engineer|programmer)\b/i;
+const pythonPastOpening = /^(?!Used\b)(?:[A-Z][a-z]+ed|Built|Wrote|Ran|Made|Taught)\b/;
+function pythonLineIsPastTense(text: string) {
+  const datedCertificate = portfolioEducation.certifications.includes(text as never) && /\(\w{3} \d{4}\)$/.test(text);
+  const labelledPast = text.includes("Python (prior projects)");
+  if (datedCertificate) return true;
+  if (pythonPresentOrBare.test(text)) return false;
+  return labelledPast || pythonPastOpening.test(text);
+}
+
 test("Python appears only in the past tense", () => {
   const pythonLines = allPortfolioCopy().filter((text) => /python/i.test(text));
   // Guard against a vacuous pass: the record mentions Python in several places.
   expect(pythonLines.length).toBeGreaterThanOrEqual(4);
 
   for (const text of pythonLines) {
-    const pastTenseClaim = /^[A-Z][a-z]+ed\b/.test(text);
-    const labelledPast = text.includes("Python (prior projects)");
-    // A certificate title with its completion date, e.g. "Introduction to Python, ... (May 2024)".
-    const datedCertificate = portfolioEducation.certifications.includes(text as never);
-    expect(
-      pastTenseClaim || labelledPast || datedCertificate,
-      `"${text}" must present Python in the past tense`,
-    ).toBe(true);
-    if (!datedCertificate) {
-      expect(text, `"${text}" must not claim present-tense Python`).not.toMatch(
-        /\b(I write|writes|writing|codes in|uses|using) Python\b/i,
-      );
-    }
+    expect(pythonLineIsPastTense(text), `"${text}" must present Python in the past tense`).toBe(true);
+  }
+  for (const bad of ["Used Python", "Write Python", "I write Python", "Uses Python for tooling.", "Python developer"]) {
+    expect(pythonLineIsPastTense(bad), `"${bad}" must fail the past-tense check`).toBe(false);
   }
 });
 
@@ -137,9 +183,15 @@ test("account claims stay within the two approved phrasings", () => {
   }
 });
 
-test("contact uses only addresses already published on this site", async () => {
-  const legal = await readFile(resolve(process.cwd(), "src", "config", "legal.ts"), "utf8");
-  expect(legal).toContain(portfolioContact.email);
+test("contact reads one email constant and only declared profile links", async () => {
+  // One constant feeds the Contact section and the Person JSON-LD, so switching the address is a
+  // one-line change in src/data/portfolio.ts (the render test checks both outputs use it).
+  expect(portfolioContact.email).toBe(portfolioEmail);
+  expect(portfolioEmail).toMatch(/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i);
+  expect(portfolioEmail).not.toMatch(/vertafore/i);
+  const page = await readFile(resolve(process.cwd(), "src", "app", "page.tsx"), "utf8");
+  expect(page).toContain("email: portfolioContact.email");
+  expect(page).not.toMatch(/@[a-z0-9-]+\.[a-z]{2,}/i);
   expect(portfolioContact.linkedin.href).toBe("https://www.linkedin.com/in/zachariahredfield/");
   expect(portfolioContact.github.href).toBe("https://github.com/fawxzzy");
   // No resume file ships until the owner publishes one.
@@ -189,7 +241,9 @@ test("the portfolio home renders the dossier in order with working anchors", asy
   await expect(page.locator(".portfolio-timeline").first().locator(":scope > li h3")).toHaveText(
     portfolioProjects.map((project) => project.name),
   );
-  await expect(page.locator('a[href="mailto:fawxzzy@gmail.com"]')).toHaveCount(1);
+  await expect(page.locator('main a[href^="mailto:"]')).toHaveCount(1);
+  await expect(page.locator(`a[href="mailto:${portfolioEmail}"]`)).toHaveCount(1);
+  await expect(page.locator("#contact")).toContainText(portfolioEmail);
   await expect(page.locator("time").first()).toHaveAttribute("datetime", proofAsOf.dateTime);
 
   // External destinations are only the declared contact and project links.
@@ -213,6 +267,7 @@ test("the portfolio home renders the dossier in order with working anchors", asy
   expect(person.name).toBe(portfolioPerson.name);
   expect(person.jobTitle).toBe("Software Engineer");
   expect(person.sameAs).toEqual([portfolioContact.linkedin.href, portfolioContact.github.href]);
+  expect(person.email).toBe(`mailto:${portfolioEmail}`);
 });
 
 test("the portfolio home fits small phones with full-size touch targets", async ({ page }) => {
