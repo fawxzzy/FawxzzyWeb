@@ -1,37 +1,40 @@
 import type { Metadata } from "next";
-import { CompatibilityRoute } from "@/components/system/compatibility-route";
-import { productIdentity } from "@/config/product";
-import { publicPageMetadata } from "@/lib/seo";
+import { PortfolioExperience } from "@/components/portfolio/portfolio-experience";
+import { StructuredData } from "@/components/seo/structured-data";
+import {
+  portfolioContact,
+  portfolioDescription,
+  portfolioPerson,
+} from "@/data/portfolio";
+import { personStructuredData, publicPageMetadata, siteStructuredData } from "@/lib/seo";
 
-// Fawxzzy has no separate home page: the root opens the Apps catalog. Production sends `/` to
-// `/apps` through the vercel.json redirect before this page is served; this static fallback
-// keeps `/` working (and moving on to Apps) on hosts that ignore vercel.json, such as the
-// local static server used by tests.
-const appsMetadata = publicPageMetadata({
-  title: productIdentity.publicName,
-  description: productIdentity.description,
-  path: productIdentity.appsPath,
+const metadataBase = publicPageMetadata({
+  title: `${portfolioPerson.name}, ${portfolioPerson.title}`,
+  description: portfolioDescription,
+  path: "/",
 });
 
 export const metadata: Metadata = {
-  ...appsMetadata,
-  title: { absolute: productIdentity.publicName },
-  robots: {
-    index: false,
-    follow: true,
-  },
+  ...metadataBase,
+  // The portfolio is the site home: keep the owner's name as the full document title.
+  title: { absolute: `${portfolioPerson.name} | ${portfolioPerson.title}` },
 };
 
-export default function RootRedirectPage() {
+export default function HomePage() {
   return (
-    <CompatibilityRoute
-      actionLabel="Browse apps"
-      description="Fawxzzy opens on the app catalog."
-      destination={productIdentity.appsPath}
-      identity="home"
-      label={productIdentity.publicName}
-      redirectToDestination
-      title="Opening Apps."
-    />
+    <>
+      <StructuredData data={siteStructuredData()} id="fawxzzy-site-structured-data" />
+      <StructuredData
+        data={personStructuredData({
+          description: portfolioDescription,
+          email: portfolioContact.email,
+          jobTitle: portfolioPerson.title,
+          name: portfolioPerson.name,
+          sameAs: [portfolioContact.linkedin.href, portfolioContact.github.href],
+        })}
+        id="fawxzzy-person-structured-data"
+      />
+      <PortfolioExperience />
+    </>
   );
 }

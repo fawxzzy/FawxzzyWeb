@@ -29,7 +29,6 @@ const deployment = (rollback = false) => ({ id: rollback ? identity.rollbackDepl
 const page = (canonical) => `<html><head>${canonical ? `<link rel="canonical" href="${canonical}">` : ''}<meta name="robots" content="noindex, nofollow"></head><body><p>Projects is private.</p></body></html>`;
 const digest = (body) => createHash('sha256').update(body, 'utf8').digest('hex');
 const followedPublicRedirects = {
-  '/': 'https://fawxzzy.com/apps',
   '/apps/fitness': 'https://fitness.fawxzzy.com/',
   '/apps/mazer': 'https://mazer.fawxzzy.com/',
   '/discover': 'https://fawxzzy.com/apps?compatibility=discover',

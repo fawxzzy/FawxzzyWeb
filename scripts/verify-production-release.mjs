@@ -132,7 +132,6 @@ export function verifyProjectsPublicHtml(html, expectedDigest, snapshot = loadCa
 
 // Final response URLs after following the exact committed public redirects.
 const publicRedirectResponses = Object.freeze({
-  '/': 'https://fawxzzy.com/apps',
   '/apps/fitness': 'https://fitness.fawxzzy.com/',
   '/apps/mazer': 'https://mazer.fawxzzy.com/',
   '/discover': 'https://fawxzzy.com/apps?compatibility=discover',

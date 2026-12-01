@@ -19,17 +19,21 @@ async function assertRoute(baseUrl, path, expectedText) {
   return html;
 }
 export async function assertSiteSmoke(baseUrl) {
-  // Fawxzzy has no home page. Vercel redirects `/` to Apps before the file is served; this
-  // static fallback must still answer and hand visitors on to Apps.
-  const rootHtml = await assertRoute(baseUrl, "/", "Opening Apps.");
-  if (!rootHtml.includes('http-equiv="refresh" content="0;url=/apps"')) {
-    throw new Error("The root fallback did not ask the browser to continue to Apps.");
+  // `/` is the portfolio home (owner decision 2026-11-30): a real static page, not a redirect.
+  const rootHtml = await assertRoute(baseUrl, "/", "Zachariah Redfield");
+  if (rootHtml.includes('http-equiv="refresh"') || rootHtml.includes("data-compatibility-identity")) {
+    throw new Error("The root still rendered the retired Apps redirect fallback.");
   }
-  if (!rootHtml.includes('data-compatibility-identity="home"')) {
-    throw new Error("The root fallback did not render its compatibility identity.");
-  }
-  if (!rootHtml.includes('href="/apps"')) {
-    throw new Error("The root fallback did not link directly to the canonical Apps page.");
+  for (const required of [
+    "Software Engineer",
+    'id="projects"',
+    'id="contact"',
+    'href="mailto:fawxzzy@gmail.com"',
+    'id="fawxzzy-person-structured-data"',
+  ]) {
+    if (!rootHtml.includes(required)) {
+      throw new Error(`The portfolio home is missing ${required}.`);
+    }
   }
   for (const retired of [
     "Built by Fawxzzy.",
@@ -37,13 +41,14 @@ export async function assertSiteSmoke(baseUrl) {
     "/brand/fawxzzy-banner-v2-hero.webp",
     "creator-profile",
     "storefront-hero",
+    "tiktok.com",
   ]) {
     if (rootHtml.includes(retired)) {
-      throw new Error(`The root fallback still rendered retired Home content: ${retired}.`);
+      throw new Error(`The portfolio home rendered retired Home content: ${retired}.`);
     }
   }
   if (rootHtml.includes("data-app-card") || rootHtml.includes("data-app-launcher")) {
-    throw new Error("The root fallback duplicated the app catalog instead of pointing to it.");
+    throw new Error("The portfolio home duplicated the app catalog instead of linking to it.");
   }
   const appsHtml = await assertRoute(
     baseUrl,
@@ -102,8 +107,11 @@ export async function assertSiteSmoke(baseUrl) {
   if (!appsHtml.includes('href="https://account.fawxzzy.com/account"')) {
     throw new Error("The app catalog did not link to the canonical Fawxzzy account.");
   }
-  if (appsHtml.includes(">Home</a>") || appsHtml.includes(">Discover</a>")) {
-    throw new Error("The shared navigation or footer still exposed a retired Home or Discover link.");
+  if (!appsHtml.includes('href="/">Home</a>')) {
+    throw new Error("The shared navigation did not link Home to the portfolio at /.");
+  }
+  if (appsHtml.includes(">Discover</a>")) {
+    throw new Error("The shared navigation or footer still exposed a retired Discover link.");
   }
   if (appsHtml.includes('href="/newsletter"')) {
     throw new Error("The app catalog still linked to the retired newsletter archive.");
