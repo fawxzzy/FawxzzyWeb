@@ -9,15 +9,19 @@ decoration—to establish hierarchy.
 
 ## Page families
 
-Shared identity does not require identical composition. Active public routes use three
+Shared identity does not require identical composition. Active public routes use four
 page families:
 
-1. Product catalog: the Apps and Trove compatibility routes.
-2. Compatibility and provenance: the root and Discover fallbacks and retired editorial history.
-3. Utility and system: Login, confirmation, callback, reset, Account, and 404 recovery.
+1. Portfolio: the root home (`/`), Layout A "Dossier" (owner decision 2026-11-30).
+2. Product catalog: the Apps and Trove compatibility routes.
+3. Compatibility and provenance: the Discover fallback and retired editorial history.
+4. Utility and system: Login, confirmation, callback, reset, Account, and 404 recovery.
 
 Wave 1 established the catalog family; its brand-and-marketing family (the Home route) was
-retired when the Home page was removed on 2026-11-13. The retired Wave 2A product-detail and
+retired when the Home page was removed on 2026-11-13. The 2026-11-30 portfolio home is a new
+family, not a return of that storefront: one narrow (45rem) reading column on the shared
+ambient background, built only from the shared site nav, `surface-panel`, `catalog-button`
+and `meta-chip` primitives, with content owned by `src/data/portfolio.ts`. The retired Wave 2A product-detail and
 Wave 2B editorial families remain historical provenance only.
 The secure utility shell gives Login, confirmation, callback, and reset a focused
 task layout; the Account dashboard remains the operational branch of the same
@@ -52,6 +56,8 @@ styles belong to the narrowest established owner:
 - `src/styles/page-families/account-forms.css` owns the account page one-viewport lock and
   the Mazer authorization loader (`.oauth-bare`). It was split out because `utility.css` is
   at its line-count cap; it loads right after it.
+- `src/styles/page-families/portfolio.css` owns the portfolio home dossier: hero,
+  section jump links, timeline entries, dated proof chips, link chips, skills and contact.
 - `src/styles/page-families/auth-surface.css` owns Auth Surface v2: every sign-in, account,
   recovery, status, 404 and crash screen.
 - `src/styles/page-families/product-detail.css` retains historical Fitness and Mazer
@@ -159,7 +165,8 @@ below the fold; planned Mazer imagery must say `Preview`, `In development`, and
 ## Navigation and footer
 
 The shared primary navigation is sticky, preserves one active destination, and
-keeps 44px targets at 320px and wider. Account entry points live in the footer
+keeps 44px targets at 320px and wider. It links Home (the portfolio), Apps, the
+owner-only Projects board when signed in as the owner, and Account. Account entry points live in the footer
 during this wave so the narrow primary navigation remains uncluttered.
 
 The current footer uses only Apps and Account. Home, Newsletter, build-log,

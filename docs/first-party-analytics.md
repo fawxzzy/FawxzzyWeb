@@ -33,8 +33,8 @@ and is not proof of authentication. The global storefront listener remains disab
 Local browser tests exercise this path only on an approved loopback origin with the existing
 `auth_test=session` synthetic adapter; that branch is unavailable on deployed origins.
 Unknown website paths still normalize to `/`, and unknown collector routes are rejected.
-The website has no home page; `/` remains in the closed route vocabulary only as that
-normalization fallback and because the collector and table still accept it.
+`/` is the portfolio home (2026-11-30) and is also that normalization fallback; the
+collector and table already accept it.
 
 ## Retired `tiktok_open` event
 

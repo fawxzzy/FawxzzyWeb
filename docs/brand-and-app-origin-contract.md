@@ -79,7 +79,7 @@ authentication, billing, or account mutation.
 
 ## Website and account host split
 
-`https://fawxzzy.com` is the public storefront and owns Apps (the site root redirects there), legal pages, and the public
+`https://fawxzzy.com` is the public site and owns the portfolio home (the site root), Apps, legal pages, and the public
 Projects boards at `/projects` (canonical `https://fawxzzy.com/projects`, kept `noindex`).
 `https://account.fawxzzy.com` is only for the account, log in, sign out, reset, and auth screens.
 

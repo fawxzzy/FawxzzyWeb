@@ -270,9 +270,9 @@ redirects must be admitted individually in a future packet; do not add a broad p
   (apply is a gated Supabase write; rollback drops only the v3 and note-success functions).
 - The website-context post-auth return URL carries a one-time `signedIn` (and sign-out `signedOut`)
   presentation parameter. The public website no longer consumes it: its only consumer was the Sign in
-  action on the Home page, which was removed (2026-11-13), and `/` now redirects to Apps.
+  action on the Home page, which was removed (2026-11-13). `/` is now the portfolio home (2026-11-30).
   No cookie, user identifier, access token, or refresh token crosses the origin boundary.
-- Successful website-context login returns to `https://fawxzzy.com/`, which redirects to Apps. A signed-out Account visit
+- Successful website-context login returns to `https://fawxzzy.com/`, the portfolio home. A signed-out Account visit
   routes to the contextual login screen. Successful password replacement clears the recovery
   session and returns to login.
 
