@@ -86,31 +86,30 @@ test("first-party analytics stays closed, anonymous, and provider-gated", async 
   expect(client).not.toContain("document.cookie");
 });
 
-test("root has no home page and continues to the Apps catalog", async ({ page }) => {
-  // Vercel redirects `/` before the static file is served; the static fallback asks the
-  // browser to continue to Apps, so local and non-Vercel hosts land in the same place.
-  await page.goto("/");
-  await expect(page).toHaveURL(/\/apps$/);
+test("root is the portfolio home and stays a static, indexable page", async ({ page }) => {
+  // Owner decision 2026-11-30: `/` is the Layout A "Dossier" portfolio for the owner, not a redirect.
+  const response = await page.goto("/");
+  expect(response?.ok()).toBe(true);
+  await expect(page).toHaveURL(/127\.0\.0\.1:\d+\/$/);
 
-  await expect(page).toHaveTitle("Apps | Fawxzzy");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Apps");
+  await expect(page).toHaveTitle("Zachariah Redfield | Software Engineer");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Zachariah Redfield");
   await expect(page.locator('meta[name="apple-mobile-web-app-title"]')).toHaveAttribute(
     "content",
     "Fawxzzy",
   );
   await expect(page.locator("body")).not.toContainText("FawxzzyWeb");
+  await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     "href",
-    `${productIdentity.canonicalOrigin}/apps`,
+    productIdentity.canonicalOrigin,
   );
 
-  const fallback = await page.request.get("/");
-  expect(fallback.ok()).toBe(true);
-  const fallbackHtml = await fallback.text();
-  expect(fallbackHtml).toContain('http-equiv="refresh" content="0;url=/apps"');
-  expect(fallbackHtml).toContain('data-compatibility-identity="home"');
-  expect(fallbackHtml).not.toContain("Built by Fawxzzy.");
-  expect(fallbackHtml).not.toContain("Creator. Builder. Fitness. Gamer.");
+  const html = await (await page.request.get("/")).text();
+  expect(html).not.toContain('http-equiv="refresh"');
+  expect(html).not.toContain("data-compatibility-identity");
+  expect(html).not.toContain("Built by Fawxzzy.");
+  expect(html).not.toContain("Creator. Builder. Fitness. Gamer.");
 });
 
 test("the header shows the live-count slot instead of the brand text and opens no live connection off production", async ({ page }) => {
@@ -120,7 +119,7 @@ test("the header shows the live-count slot instead of the brand text and opens n
   const primaryNav = page.getByRole("navigation", { name: "Primary" });
   // The visible "Fawxzzy" label is gone: the brand link is the logo alone, still named for assistive tech.
   await expect(primaryNav.locator(".site-nav__brand-label")).toHaveCount(0);
-  await expect(primaryNav.getByRole("link", { name: "Fawxzzy apps" })).toHaveAttribute("href", "/apps");
+  await expect(primaryNav.getByRole("link", { name: "Fawxzzy home" })).toHaveAttribute("href", "/");
   const brandWidth = await primaryNav.locator(".site-nav__brand").evaluate((element) => element.getBoundingClientRect().width);
   expect(brandWidth).toBeLessThan(64);
   // The slot is a dim dot with no number, not a link, and not on the keyboard path.
@@ -135,15 +134,18 @@ test("the header shows the live-count slot instead of the brand text and opens n
   await expect(presence).toHaveAttribute("data-state", "idle");
 });
 
-test("the shared shell has no Home or social-profile surface", async ({ page }) => {
+test("the shared shell links Home and Apps and has no social-profile surface", async ({ page }) => {
   await page.goto("/apps");
 
   const primaryNav = page.getByRole("navigation", { name: "Primary" });
   await expect(primaryNav).toContainText("Fawxzzy");
-  await expect(primaryNav.getByRole("link", { name: "Home", exact: true })).toHaveCount(0);
-  await expect(primaryNav.getByRole("link", { name: "Fawxzzy apps" })).toHaveAttribute(
+  await expect(primaryNav.getByRole("link", { name: "Home", exact: true })).toHaveAttribute(
     "href",
-    "/apps",
+    "/",
+  );
+  await expect(primaryNav.getByRole("link", { name: "Fawxzzy home" })).toHaveAttribute(
+    "href",
+    "/",
   );
   await expect(primaryNav.getByRole("link", { name: "Apps", exact: true })).toHaveAttribute(
     "href",
@@ -182,9 +184,8 @@ test("public discovery files expose only canonical indexable routes", async ({
   for (const route of expectedRoutes) {
     expect(sitemap).toContain(`<loc>${new URL(route, productIdentity.canonicalOrigin).href}</loc>`);
   }
-  // The root has no page of its own: it redirects to Apps, so it is not a sitemap entry.
-  expect(sitemap).not.toContain(`<loc>${productIdentity.canonicalOrigin}</loc>`);
-  expect(sitemap).not.toContain(`<loc>${productIdentity.canonicalOrigin}/</loc>`);
+  // The root is the portfolio home: it is the first sitemap entry.
+  expect(sitemap).toContain(`<loc>${productIdentity.canonicalOrigin}/</loc>`);
   for (const excluded of [
     "/discover",
     "/trove",
@@ -214,6 +215,7 @@ test("public routes carry social metadata and grounded structured data", async (
   page,
 }) => {
   const publicRoutes = [
+    { path: "/", image: productIdentity.linkPreview.url },
     { path: "/apps", image: productIdentity.linkPreview.url },
     { path: "/discover", image: productIdentity.linkPreview.url },
   ];
@@ -640,7 +642,8 @@ test("provider redirects preserve permanent and reversible compatibility boundar
   const vercelConfig = JSON.parse(await readFile(resolve(process.cwd(), "vercel.json"), "utf8"));
   const readme = await readFile(resolve(process.cwd(), "README.md"), "utf8");
 
-  expect(readme).toContain("Real static fallback pages exist only for `/`, `/discover`, and `/trove`");
+  expect(readme).toContain("Real static fallback pages exist only for `/discover` and `/trove`");
+  expect(readme).toContain("`/` is the portfolio home");
   expect(readme).toContain("paths are provider-only redirects");
   expect(readme).toContain("local and non-Vercel static hosts intentionally return 404");
 
@@ -659,11 +662,18 @@ test("provider redirects preserve permanent and reversible compatibility boundar
     destination: "https://mazer.fawxzzy.com",
     permanent: true,
   });
-  expect(vercelConfig.redirects).toContainEqual({
-    source: "/",
-    destination: "/apps",
-    permanent: false,
-  });
+  // The apex root is the portfolio home (2026-11-30). The only `/` redirect allowed is the
+  // reversible one scoped to the account host, which keeps account.fawxzzy.com/ on Apps.
+  expect(
+    vercelConfig.redirects.filter((redirect: { source: string }) => redirect.source === "/"),
+  ).toEqual([
+    {
+      source: "/",
+      has: [{ type: "host", value: "account.fawxzzy.com" }],
+      destination: "/apps",
+      permanent: false,
+    },
+  ]);
   expect(vercelConfig.redirects).toContainEqual({
     source: "/discover",
     destination: "/apps?compatibility=discover",
@@ -678,6 +688,7 @@ test("provider redirects preserve permanent and reversible compatibility boundar
 
 test("public routes load without browser errors or framework overlays", async ({ context }, testInfo) => {
   for (const route of [
+    "/",
     "/apps",
     "/discover",
     "/trove",
@@ -711,6 +722,7 @@ test("public routes load without browser errors or framework overlays", async ({
 });
 
 for (const route of [
+  "/",
   "/apps",
   "/discover",
   "/trove",
@@ -727,11 +739,13 @@ for (const route of [
 
 test("primary navigation adapts without clipping from 320px through desktop", async ({ page }) => {
   const routes = [
+    "/",
     "/apps",
     "/discover",
     "/trove",
   ];
   const destinations = [
+    ["Home", "/"],
     ["Apps", "/apps"],
   ] as const;
 
@@ -857,6 +871,7 @@ test("primary navigation stays viewport-sticky while the document owns scrolling
   await page.setViewportSize({ width: 390, height: 520 });
 
   for (const route of [
+    "/",
     "/apps",
     "/discover",
   ]) {

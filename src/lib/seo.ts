@@ -5,6 +5,7 @@ import type { CatalogApp } from "@/data/apps";
 const defaultSocialImage = productIdentity.linkPreview;
 
 export const publicIndexableRoutes = [
+  "/",
   productIdentity.appsPath,
   "/privacy",
   "/terms",
@@ -82,6 +83,48 @@ export function siteStructuredData() {
         name: productIdentity.publicName,
         publisher: { "@id": organizationId },
         url: productIdentity.canonicalOrigin,
+      },
+    ],
+  };
+}
+
+type PersonStructuredDataInput = {
+  description: string;
+  email: string;
+  jobTitle: string;
+  name: string;
+  sameAs: readonly string[];
+};
+
+// Person markup for the portfolio home. Facts come only from `src/data/portfolio.ts`.
+export function personStructuredData({
+  description,
+  email,
+  jobTitle,
+  name,
+  sameAs,
+}: PersonStructuredDataInput) {
+  const homeUrl = absolutePublicUrl("/");
+
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@id": `${productIdentity.canonicalOrigin}/#person`,
+        "@type": "Person",
+        description,
+        email: `mailto:${email}`,
+        jobTitle,
+        name,
+        sameAs: [...sameAs],
+        url: homeUrl,
+      },
+      {
+        "@id": `${homeUrl}#profile`,
+        "@type": "ProfilePage",
+        mainEntity: { "@id": `${productIdentity.canonicalOrigin}/#person` },
+        name: `${name}, ${jobTitle}`,
+        url: homeUrl,
       },
     ],
   };

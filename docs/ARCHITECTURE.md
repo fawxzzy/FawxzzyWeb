@@ -21,7 +21,7 @@ Short map of the repository. Details live in the linked docs; this file only poi
 
 ## Deploy and hosts
 
-- Hosting is Vercel. `vercel.json` sets `git.deploymentEnabled: false` (no git-triggered deploys), security headers, the `/signout/ping` rewrite and the route redirects (`/` to `/apps`, `/apps/fitness` to the Fitness origin, `/apps/mazer` to the Mazer origin).
+- Hosting is Vercel. `vercel.json` sets `git.deploymentEnabled: false` (no git-triggered deploys), security headers, the `/signout/ping` rewrite and the route redirects (`/` to `/apps` on the `account.fawxzzy.com` host only, `/apps/fitness` to the Fitness origin, `/apps/mazer` to the Mazer origin).
 - The account surface runs on its own host, `account.fawxzzy.com`; `https://fitness.fawxzzy.com` and `https://mazer.fawxzzy.com` are separate product origins. See `docs/shared-account-portal-phase1.md` and `docs/auth-surface-family.md`.
 - Production deploy and rollback rules: `docs/deployment-safety.md`, `docs/release-evidence.md`, `docs/fawxzzyweb-migration-and-rollback.md`.
 

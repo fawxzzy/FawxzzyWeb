@@ -51,8 +51,8 @@ inside the optional technical-details disclosure.
   metadata pointing to `/apps`; it does not render the catalog or load trailers.
 - `/discover` uses the same lightweight compatibility treatment with canonical
   metadata pointing to `/apps`; it does not duplicate the catalog or load product media.
-- `/` has no home page: it is the same compatibility treatment (canonical `/apps`,
-  no-index) plus an immediate meta refresh to Apps. Vercel redirects `/` before it is served.
+- `/` is the portfolio home (2026-11-30): a static, indexable page with its own
+  canonical URL; no provider redirect and no meta refresh.
 
 ## Static-export decision
 

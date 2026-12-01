@@ -1168,7 +1168,7 @@ test("public navigation exposes the shared account host without duplicating auth
 }) => {
   await page.goto("/apps");
   const navigation = page.getByRole("navigation", { name: "Primary" });
-  await expect(navigation.getByRole("link", { name: "Home", exact: true })).toHaveCount(0);
+  await expect(navigation.getByRole("link", { name: "Home", exact: true })).toHaveAttribute("href", "/");
   await expect(navigation.getByRole("link", { name: "Apps", exact: true })).toHaveAttribute(
     "href",
     "/apps",
@@ -1179,7 +1179,7 @@ test("public navigation exposes the shared account host without duplicating auth
     "href",
     accountUrls.account,
   );
-  await expect(navigation.locator("a")).toHaveCount(3);
+  await expect(navigation.locator("a")).toHaveCount(4);
 });
 
 test("login accepts a legacy short password and maps adapter errors safely", async ({ browserName, page }) => {

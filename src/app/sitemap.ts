@@ -9,9 +9,14 @@ export const dynamic = "force-static";
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     {
+      url: absolutePublicUrl("/"),
+      changeFrequency: "monthly",
+      priority: 1,
+    },
+    {
       url: absolutePublicUrl(productIdentity.appsPath),
       changeFrequency: "weekly",
-      priority: 1,
+      priority: 0.9,
       images: apps.map((app) => absolutePublicUrl(app.display.poster.src)),
     },
     ...Object.values(legalCenter.documents).map((document) => ({

@@ -6,7 +6,7 @@ import { accountUrls } from "@/config/account";
 import { productIdentity } from "@/config/product";
 
 type SiteNavProps = {
-  current: "account" | "apps" | "projects";
+  current: "account" | "apps" | "home" | "projects";
 };
 
 export function SiteNav({ current }: SiteNavProps) {
@@ -14,9 +14,9 @@ export function SiteNav({ current }: SiteNavProps) {
     <nav aria-label="Primary" className="site-nav surface-panel">
       <div className="site-nav__lead">
         <StaticLink
-          aria-label={`${productIdentity.publicName} apps`}
+          aria-label={`${productIdentity.publicName} home`}
           className="site-nav__brand"
-          href={productIdentity.appsPath}
+          href="/"
         >
           <Image
             alt=""
@@ -32,6 +32,9 @@ export function SiteNav({ current }: SiteNavProps) {
         <PresenceCounter />
       </div>
       <div className="site-nav__links">
+        <StaticLink aria-current={current === "home" ? "page" : undefined} href="/">
+          Home
+        </StaticLink>
         <StaticLink
           aria-current={current === "apps" ? "page" : undefined}
           href={productIdentity.appsPath}

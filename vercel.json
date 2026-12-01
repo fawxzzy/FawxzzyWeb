@@ -35,6 +35,12 @@
   "redirects": [
     {
       "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "account.fawxzzy.com"
+        }
+      ],
       "destination": "/apps",
       "permanent": false
     },

@@ -5,8 +5,8 @@ articles, ratings, offers, download packages, or product-domain cutovers.
 
 ## Indexing contract
 
-The generated sitemap contains only the canonical Apps catalog and the legal
-pages. The root redirects to Apps and has no page of its own, so it is not listed.
+The generated sitemap contains the portfolio home (`/`), the canonical Apps catalog
+and the legal pages.
 Account/Auth routes and the Discover and Trove compatibility routes are excluded.
 `robots.txt` allows the public site, points to the canonical sitemap, and explicitly disallows those private or compatibility
 surfaces. Route-level `noindex` metadata remains defense in depth for Trove and
@@ -36,8 +36,9 @@ the root and Apps. LCP and transferred-byte values are observations, not laborat
 guarantees; CI records them on every exact head so change can be reviewed. The
 deterministic gate sums the uncompressed JavaScript assets referenced by the
 optimized Apps HTML and permits at most ten-percent growth over the measured
-source baseline. The baseline file keeps its historical `/` measurements; the gate no
-longer budgets `/` because it is now a redirect fallback with no page of its own.
+source baseline. The baseline file keeps its historical `/` measurements; the gate does
+not budget `/`, which became the portfolio home on 2026-11-30 and has no measured,
+approved budget yet.
 
 ## Media isolation
 
