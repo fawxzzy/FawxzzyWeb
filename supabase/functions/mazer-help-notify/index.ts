@@ -1,7 +1,7 @@
 import { handleHelpNotifyRequest } from "./handler.mjs";
 
 // Mazer Help notification. Called by the database trigger and the pg_cron sweep (pg_net),
-// authenticated by the x-mazer-notify-secret header (verify_jwt = false in supabase/config.toml).
+// authenticated by a per-call HMAC (x-mazer-notify-ts + x-mazer-notify-sig) (verify_jwt = false in supabase/config.toml).
 Deno.serve((request: Request) =>
   handleHelpNotifyRequest(request, {
     env: {

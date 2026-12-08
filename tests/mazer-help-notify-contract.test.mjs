@@ -10,9 +10,12 @@ import {
   FINISH_TIMEOUT_MS,
   handleHelpNotifyRequest,
   MAX_BODY_BYTES,
-  SECRET_HEADER,
+  MAX_SKEW_SECONDS,
   SEND_BUDGET_MS,
-  secretMatches,
+  SIG_HEADER,
+  signRequest,
+  signatureValid,
+  TS_HEADER,
 } from "../supabase/functions/mazer-help-notify/handler.mjs";
 import {
   cleanMessage,
@@ -82,10 +85,24 @@ function network({ claim = { status: "claimed", row: row() }, send = { ok: true,
   return { calls, fetchImpl };
 }
 
-function request({ method = "POST", secret = DUMMY_SECRET, body = { id: ID }, headers = {} } = {}) {
+// A fixed clock keeps the 300 s window edges exact. NOW_S is the unix second the function believes it is.
+const NOW_S = 1_800_000_000;
+const NOW_MS = NOW_S * 1000;
+const now = () => NOW_MS;
+
+/**
+ * Signed by default (what the SQL side sends). Overrides: `key` signs with another key, `signId` signs another id,
+ * `ts` sets the timestamp, `sig` replaces the signature, and a null ts or sig omits that header.
+ */
+async function request({ method = "POST", key = DUMMY_SECRET, body = { id: ID }, headers = {}, ts = NOW_S, sig, signId } = {}) {
+  const bodyId = typeof body === "object" && body !== null && typeof body.id === "string" ? body.id : ID;
+  const signature = sig === undefined ? await signRequest(key, signId ?? bodyId, ts) : sig;
+  const auth = {};
+  if (ts !== null) auth[TS_HEADER] = String(ts);
+  if (signature !== null) auth[SIG_HEADER] = signature;
   return new Request(`${SUPABASE_URL}/functions/v1/mazer-help-notify`, {
     method,
-    headers: { "Content-Type": "application/json", ...(secret === null ? {} : { [SECRET_HEADER]: secret }), ...headers },
+    headers: { "Content-Type": "application/json", ...auth, ...headers },
     body: method === "GET" || method === "HEAD" ? undefined : typeof body === "string" ? body : JSON.stringify(body),
   });
 }
@@ -95,7 +112,7 @@ async function run(requestInit, net = network(), env = ENV) {
   const original = console.error;
   console.error = (...args) => errors.push(args.join(" "));
   try {
-    const response = await handleHelpNotifyRequest(request(requestInit), { env, fetchImpl: net.fetchImpl });
+    const response = await handleHelpNotifyRequest(await request(requestInit), { env, fetchImpl: net.fetchImpl, now });
     const text = await response.text();
     return { response, text, net, errors };
   } finally {
@@ -119,25 +136,128 @@ test("only POST is accepted", async () => {
   assert.equal(result.net.calls.length, 0);
 });
 
-test("a missing or wrong secret is a 401 with no body detail and touches nothing", async () => {
-  for (const secret of [null, "", "wrong-secret", DUMMY_SECRET.toUpperCase(), DUMMY_SECRET.slice(0, -1)]) {
-    const result = await run({ secret });
-    assert.equal(result.response.status, 401, String(secret));
-    assert.deepEqual(JSON.parse(result.text), { error: "unauthorized" });
-    assert.equal(result.net.calls.length, 0);
-    assertNoLeak(result, String(secret));
+async function assertRejected(init, label) {
+  const result = await run(init);
+  assert.equal(result.response.status, 401, label);
+  assert.deepEqual(JSON.parse(result.text), { error: "unauthorized" }, label);
+  assert.equal(result.net.calls.length, 0, label);
+  assertNoLeak(result, label);
+  return result;
+}
+
+test("a valid signature is accepted", async () => {
+  const result = await run({});
+  assert.equal(result.response.status, 200);
+  assert.deepEqual(JSON.parse(result.text), { status: "sent" });
+});
+
+test("the signature scheme is HMAC-SHA256 over <id>.<ts>, lowercase hex, keyed by the secret as UTF-8 (computed independently)", async () => {
+  const { createHmac } = await import("node:crypto");
+  const expected = createHmac("sha256", Buffer.from(DUMMY_SECRET, "utf8")).update(`${ID}.${NOW_S}`, "utf8").digest("hex");
+  assert.equal(await signRequest(DUMMY_SECRET, ID, NOW_S), expected);
+  assert.match(expected, /^[0-9a-f]{64}$/);
+  const result = await run({ sig: expected });
+  assert.equal(result.response.status, 200);
+});
+
+test("a wrong signature, wrong key or altered signature is a uniform 401 that touches nothing", async () => {
+  const good = await signRequest(DUMMY_SECRET, ID, NOW_S);
+  const flipped = (good[0] === "0" ? "1" : "0") + good.slice(1);
+  for (const [label, init] of [
+    ["wrong key", { key: "another-dummy-key-0123456789" }],
+    ["flipped first char", { sig: flipped }],
+    ["truncated", { sig: good.slice(0, -1) }],
+    ["too long", { sig: good + "0" }],
+    ["uppercase hex", { sig: good.toUpperCase() }],
+    ["not hex", { sig: "z".repeat(64) }],
+    ["empty", { sig: "" }],
+    ["signature of the secret itself", { sig: DUMMY_SECRET }],
+  ]) {
+    await assertRejected(init, label);
   }
 });
 
-test("secretMatches is exact and refuses empty values", async () => {
-  assert.equal(await secretMatches(DUMMY_SECRET, DUMMY_SECRET), true);
-  assert.equal(await secretMatches("x", DUMMY_SECRET), false);
-  assert.equal(await secretMatches(null, DUMMY_SECRET), false);
-  assert.equal(await secretMatches("", ""), false);
+test("the signed id must be the body id", async () => {
+  const other = "11111111-2222-4333-8444-555555555555";
+  await assertRejected({ signId: other }, "signed another id");
+  await assertRejected({ body: { id: other } , sig: await signRequest(DUMMY_SECRET, ID, NOW_S) }, "body id swapped after signing");
+  // Signed over the exact string sent: an upper-case id signed as upper-case is accepted, signed as lower-case is not.
+  const upper = ID.toUpperCase();
+  const accepted = await run({ body: { id: upper } });
+  assert.equal(accepted.response.status, 200);
+  await assertRejected({ body: { id: upper }, signId: ID }, "case differs from signed id");
+});
+
+test("missing ts or sig is a uniform 401", async () => {
+  await assertRejected({ ts: null }, "no ts");
+  await assertRejected({ sig: null }, "no sig");
+  await assertRejected({ ts: null, sig: null }, "neither");
+});
+
+test("a ts that is not a plain integer is a 401 even when the signature matches that text", async () => {
+  for (const ts of ["", "abc", "1.5", "-1", "+1800000000", "1800000000.0", " 1800000000", "1e9", "0x10", "999999999999999999"]) {
+    const sig = await signRequest(DUMMY_SECRET, ID, ts);
+    await assertRejected({ ts, sig }, `ts=${JSON.stringify(ts)}`);
+  }
+});
+
+test("the 300 s window is inclusive at the edge and closed one second beyond, past and future", async () => {
+  assert.equal(MAX_SKEW_SECONDS, 300);
+  for (const offset of [0, -299, -300, 299, 300]) {
+    const result = await run({ ts: NOW_S + offset });
+    assert.equal(result.response.status, 200, String(offset));
+  }
+  for (const offset of [-301, 301, -3600, 86_400]) {
+    await assertRejected({ ts: NOW_S + offset }, String(offset));
+  }
+});
+
+test("a replayed signature is only good for its own id and its own window", async () => {
+  const sig = await signRequest(DUMMY_SECRET, ID, NOW_S - 10);
+  const replay = await handleHelpNotifyRequest(await request({ ts: NOW_S - 10, sig }), {
+    env: ENV,
+    fetchImpl: network().fetchImpl,
+    now: () => NOW_MS + 400_000,
+  });
+  assert.equal(replay.status, 401);
+});
+
+test("the old x-mazer-notify-secret header alone is rejected and its value never echoed", async () => {
+  const result = await assertRejected({ ts: null, sig: null, headers: { "x-mazer-notify-secret": DUMMY_SECRET } }, "old header only");
+  assert.ok(!result.text.includes("x-mazer-notify-secret"));
+  // Even next to bad signing headers the old header grants nothing.
+  await assertRejected({ sig: "0".repeat(64), headers: { "x-mazer-notify-secret": DUMMY_SECRET } }, "old header plus bad signature");
+});
+
+test("signatureValid refuses empty secret, missing id and malformed inputs", async () => {
+  const sig = await signRequest(DUMMY_SECRET, ID, NOW_S);
+  const base = { secret: DUMMY_SECRET, id: ID, ts: String(NOW_S), sig, nowMs: NOW_MS };
+  assert.equal(await signatureValid(base), true);
+  for (const patch of [{ secret: "" }, { secret: undefined }, { id: null }, { id: "" }, { ts: null }, { sig: null }, { sig: undefined }]) {
+    assert.equal(await signatureValid({ ...base, ...patch }), false, JSON.stringify(patch));
+  }
+});
+
+test("a rejected request logs a fixed phrase without the secret, signature, headers or body", async () => {
+  const sig = "f".repeat(64);
+  const result = await assertRejected({ sig }, "log");
+  assert.deepEqual(result.errors, ["mazer-help-notify: rejected: bad or missing signature"]);
+  for (const text of result.errors) assert.ok(!text.includes(sig) && !text.includes(ID));
+});
+
+test("a body that is not exactly {id: uuid} is a 401 when unsigned and a 400 when signed", async () => {
+  await assertRejected({ body: "not json", sig: "0".repeat(64) }, "garbage unsigned");
+  await assertRejected({ body: { id: ID, extra: 1 }, sig: "0".repeat(64) }, "extra key unsigned");
+  const signed = await signRequest(DUMMY_SECRET, ID, NOW_S);
+  const extra = await run({ body: { id: ID, extra: 1 }, sig: signed });
+  assert.equal(extra.response.status, 400);
+  assert.equal(extra.net.calls.length, 0);
+  const notUuid = await run({ body: { id: "nope" } });
+  assert.equal(notUuid.response.status, 400);
 });
 
 test("a missing function secret is a configuration error, never an open door", async () => {
-  const result = await run({ secret: "" }, network(), { ...ENV, MAZER_HELP_NOTIFY_SECRET: undefined });
+  const result = await run({}, network(), { ...ENV, MAZER_HELP_NOTIFY_SECRET: undefined });
   assert.equal(result.response.status, 500);
   assert.equal(result.net.calls.length, 0);
 });
@@ -177,7 +297,15 @@ test("the body must be exactly {id: uuid}", async () => {
   ];
   for (const body of bad) {
     const result = await run({ body });
-    assert.equal(result.response.status, 400, JSON.stringify(body).slice(0, 60));
+    // A body carrying no string id (or too large to read) cannot be signed, so it is the uniform 401; one that carries a
+    // signed string id but is not exactly {id: uuid} is a 400.
+    const text = typeof body === "string" ? body : JSON.stringify(body);
+    let signable = false;
+    try {
+      const parsed = JSON.parse(text);
+      signable = Boolean(parsed) && typeof parsed === "object" && typeof parsed.id === "string" && text.length <= MAX_BODY_BYTES;
+    } catch {}
+    assert.equal(result.response.status, signable ? 400 : 401, text.slice(0, 60));
     assert.equal(result.net.calls.length, 0);
   }
 });

@@ -4,11 +4,15 @@ import { renderHelpEmail, RowError } from "./render.mjs";
 
 /**
  * Mazer Help notification: the database trigger and the pg_cron sweep call this
- * with `{"id": "<uuid>"}` and a shared secret header. The function claims the row
+ * with `{"id": "<uuid>"}` and a per-call HMAC signature (the shared secret is only
+ * ever an HMAC key and is never sent, so a leaked pg_net queue row exposes nothing). The function claims the row
  * (atomic, capped, in SQL), emails the owner through Resend, then records the result.
  *
  * Contract (docs/runbooks/mazer-help-notify.md):
- *  - POST only; `x-mazer-notify-secret` compared in constant time; 401 otherwise.
+ *  - POST only; `x-mazer-notify-ts` (integer unix seconds, within 300 s either way) and
+ *    `x-mazer-notify-sig` (lowercase hex HMAC-SHA256 over `<id>.<ts>`, key = the secret
+ *    as UTF-8) are verified in constant time, the signed id is the body id; a uniform
+ *    401 says nothing about which part failed. The old static secret header is not read.
  *  - Body is exactly `{"id": <uuid>}`.
  *  - 200 `{"status":"sent"|"skip"|"capped"}`; 502 `{"status":"failed"}` when the
  *    claim, send or finish step failed (the row stays retryable, the sweep retries).
@@ -17,7 +21,9 @@ import { renderHelpEmail, RowError } from "./render.mjs";
  *  - The whole request stays inside a 5 s budget: claim 1 s + send 2.5 s + finish 1 s.
  */
 
-export const SECRET_HEADER = "x-mazer-notify-secret";
+export const TS_HEADER = "x-mazer-notify-ts";
+export const SIG_HEADER = "x-mazer-notify-sig";
+export const MAX_SKEW_SECONDS = 300;
 export const DEFAULT_TO = "fawxzzy@gmail.com";
 export const CLAIM_TIMEOUT_MS = 1_000;
 export const SEND_BUDGET_MS = 2_500;
@@ -58,30 +64,66 @@ function configProblem(env) {
   return null;
 }
 
-async function sha256(value) {
-  return new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)));
+const encoder = new TextEncoder();
+const HEX_SIG = /^[0-9a-f]{64}$/;
+const UNIX_SECONDS = /^[0-9]{1,12}$/;
+
+async function hmacSha256(secret, message) {
+  const key = await crypto.subtle.importKey("raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return new Uint8Array(await crypto.subtle.sign("HMAC", key, encoder.encode(message)));
 }
 
-/** Constant-time on the secret: both sides are hashed to 32 bytes first, so the length does not leak either. */
-export async function secretMatches(provided, expected) {
-  const [a, b] = await Promise.all([sha256(provided ?? ""), sha256(expected)]);
-  return constantTimeEqual(a, b) && typeof provided === "string" && provided.length > 0;
+function toHex(bytes) {
+  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
-async function readBody(request) {
+function fromHex(hex) {
+  const out = new Uint8Array(32);
+  for (let index = 0; index < 32; index += 1) out[index] = Number.parseInt(hex.slice(index * 2, index * 2 + 2), 16);
+  return out;
+}
+
+/** Lowercase hex HMAC-SHA256 over `<id>.<ts>`; the exact scheme the SQL side computes. */
+export async function signRequest(secret, id, ts) {
+  return toHex(await hmacSha256(secret, `${id}.${ts}`));
+}
+
+/**
+ * True only when ts is a plain integer within MAX_SKEW_SECONDS of now, sig is 64 lowercase hex
+ * characters and equals HMAC-SHA256(secret, "<id>.<ts>") (constant-time compare). Callers answer
+ * every false the same way.
+ */
+export async function signatureValid({ secret, id, ts, sig, nowMs }) {
+  if (typeof secret !== "string" || secret.length === 0 || typeof id !== "string" || id.length === 0) return false;
+  const timeOk = typeof ts === "string" && UNIX_SECONDS.test(ts) && Math.abs(nowMs - Number(ts) * 1000) <= MAX_SKEW_SECONDS * 1000;
+  const sigShaped = typeof sig === "string" && HEX_SIG.test(sig);
+  const expected = await hmacSha256(secret, `${id}.${typeof ts === "string" ? ts : ""}`);
+  const equal = constantTimeEqual(sigShaped ? fromHex(sig) : new Uint8Array(32), expected);
+  return timeOk && sigShaped && equal;
+}
+
+/** Raw body text, or null when it is larger than MAX_BODY_BYTES. */
+async function readBodyText(request) {
   const declared = Number(request.headers.get("content-length"));
   if (Number.isFinite(declared) && declared > MAX_BODY_BYTES) return null;
   const text = await request.text();
-  if (new TextEncoder().encode(text).length > MAX_BODY_BYTES) return null;
+  return encoder.encode(text).length > MAX_BODY_BYTES ? null : text;
+}
+
+function parseBody(text) {
   try {
     const parsed = JSON.parse(text);
-    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
-    const keys = Object.keys(parsed);
-    if (keys.length !== 1 || keys[0] !== "id" || typeof parsed.id !== "string" || !UUID.test(parsed.id)) return null;
-    return parsed.id.toLowerCase();
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : null;
   } catch {
     return null;
   }
+}
+
+/** The id exactly as sent (signed as-is) when the body is exactly {"id": <uuid>}, else null. */
+function strictId(parsed) {
+  if (!parsed) return null;
+  const keys = Object.keys(parsed);
+  return keys.length === 1 && keys[0] === "id" && typeof parsed.id === "string" && UUID.test(parsed.id) ? parsed.id : null;
 }
 
 /** One PostgREST RPC call into schema `mazer` with the service-role key. Returns parsed JSON or throws a code. */
@@ -123,17 +165,28 @@ export function errorCode(error) {
 
 /**
  * @param {Request} request
- * @param {{ env: Record<string,string|undefined>, fetchImpl: typeof fetch }} deps
+ * @param {{ env: Record<string,string|undefined>, fetchImpl: typeof fetch, now?: () => number }} deps
  */
-export async function handleHelpNotifyRequest(request, { env, fetchImpl }) {
+export async function handleHelpNotifyRequest(request, { env, fetchImpl, now = Date.now }) {
   if (request.method !== "POST") return reply(405, { error: "method_not_allowed" });
 
   if (!env.MAZER_HELP_NOTIFY_SECRET) {
     console.error("mazer-help-notify: configuration problem: missing MAZER_HELP_NOTIFY_SECRET");
     return reply(500, { error: "not_configured" });
   }
-  if (!(await secretMatches(request.headers.get(SECRET_HEADER), env.MAZER_HELP_NOTIFY_SECRET))) {
-    console.error("mazer-help-notify: rejected: bad or missing secret");
+  // The signature covers the id, so the body is read first; anything unauthenticated gets the same 401.
+  const bodyText = await readBodyText(request);
+  const parsed = bodyText === null ? null : parseBody(bodyText);
+  const signedId = parsed && typeof parsed.id === "string" ? parsed.id : null;
+  const authentic = await signatureValid({
+    secret: env.MAZER_HELP_NOTIFY_SECRET,
+    id: signedId,
+    ts: request.headers.get(TS_HEADER),
+    sig: request.headers.get(SIG_HEADER),
+    nowMs: now(),
+  });
+  if (!authentic) {
+    console.error("mazer-help-notify: rejected: bad or missing signature");
     return reply(401, { error: "unauthorized" });
   }
 
@@ -143,8 +196,9 @@ export async function handleHelpNotifyRequest(request, { env, fetchImpl }) {
     return reply(500, { error: "not_configured" });
   }
 
-  const id = await readBody(request);
-  if (!id) return reply(400, { error: "bad_request" });
+  const rawId = strictId(parsed);
+  if (!rawId) return reply(400, { error: "bad_request" });
+  const id = rawId.toLowerCase();
 
   let claim;
   try {
