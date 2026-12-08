@@ -119,9 +119,10 @@ test('the privacy policies describe the website and Mazer live online counts, an
   }
   const platform = documents.platformPrivacy.sections.flatMap((section) => section.paragraphs);
   assert.equal(platform.filter((paragraph) => paragraph.startsWith('While the Fawxzzy website is open and visible')).length, 1);
+  // Both privacy policies changed on 2026-12-07 (Help email delivery); the terms keep 2026-11-28.
   for (const key of ['platformPrivacy', 'mazerPrivacy']) {
-    assert.equal(documents[key].version, '2026-11-28');
-    assert.equal(documents[key].lastUpdated.dateTime, '2026-11-28');
+    assert.equal(documents[key].version, '2026-12-07');
+    assert.equal(documents[key].lastUpdated.dateTime, '2026-12-07');
   }
 });
 
@@ -130,8 +131,9 @@ test('all four policies name the individual operator and the support email, and 
   const { documents } = await loadLegalCenter();
   for (const key of ['platformPrivacy', 'platformTerms', 'mazerPrivacy', 'mazerTerms']) {
     const doc = documents[key];
-    assert.equal(doc.version, '2026-11-28', key);
-    assert.equal(doc.lastUpdated.dateTime, '2026-11-28', key);
+    const expected = key.endsWith('Privacy') ? '2026-12-07' : '2026-11-28';
+    assert.equal(doc.version, expected, key);
+    assert.equal(doc.lastUpdated.dateTime, expected, key);
     const section = doc.sections.filter((entry) => entry.heading === 'Operator and contact');
     assert.equal(section.length, 1, key + ' has one operator section');
     const text = section[0].paragraphs.join(' ');
@@ -146,5 +148,15 @@ test('all four policies name the individual operator and the support email, and 
   const helpText = help.paragraphs.join(' ');
   for (const claim of ['email address you type', 'your message', 'so we can reply', 'account identifier if you are signed in']) {
     assert.ok(helpText.includes(claim), claim);
+  }
+  // Help email delivery (mazer-help-notify): the stored fields, the support inbox and both providers are disclosed.
+  for (const claim of ['the category you pick', 'device type', 'installed app or in a browser tab', 'screen size', 'reference code',
+    'normally also sent by email to the Fawxzzy support inbox (fawxzzy@gmail.com)', 'Resend', 'Google (Gmail)', 'reply address is set to your email address when it is a usable address',
+    'It does not store your IP address, user agent, or a device identifier']) {
+    assert.ok(helpText.includes(claim), 'help: ' + claim);
+  }
+  for (const key of ['platformPrivacy', 'mazerPrivacy']) {
+    const all = documents[key].sections.flatMap((entry) => entry.paragraphs).join(' ');
+    assert.ok(all.includes('Resend') && all.includes('Google (Gmail)'), key + ' names the email providers');
   }
 });

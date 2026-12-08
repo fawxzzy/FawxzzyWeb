@@ -83,11 +83,12 @@ const accountRoutes = [
   ["/reset-password", `Reset password | ${productIdentity.publicName}`],
 ] as const;
 
+// Privacy policies were revised 2026-12-07 (Help email delivery); the terms keep 2026-11-28.
 const legalRoutes = [
-  ["/privacy", `Privacy Policy | ${productIdentity.publicName}`, "platform-privacy"],
-  ["/terms", `Terms of Service | ${productIdentity.publicName}`, "platform-terms"],
-  ["/legal/mazer/privacy", `Mazer Privacy Policy | ${productIdentity.publicName}`, "mazer-privacy"],
-  ["/legal/mazer/terms", `Mazer Terms of Service | ${productIdentity.publicName}`, "mazer-terms"],
+  ["/privacy", `Privacy Policy | ${productIdentity.publicName}`, "platform-privacy", "2026-12-07", "December 7, 2026"],
+  ["/terms", `Terms of Service | ${productIdentity.publicName}`, "platform-terms", "2026-11-28", "November 28, 2026"],
+  ["/legal/mazer/privacy", `Mazer Privacy Policy | ${productIdentity.publicName}`, "mazer-privacy", "2026-12-07", "December 7, 2026"],
+  ["/legal/mazer/terms", `Mazer Terms of Service | ${productIdentity.publicName}`, "mazer-terms", "2026-11-28", "November 28, 2026"],
 ] as const;
 
 const oauthState = "s".repeat(43);
@@ -2593,7 +2594,7 @@ test("Fitness callbacks do not redirect when the secure consumer session fails",
 });
 
 test("the public legal center publishes all versioned canonical documents", async ({ page }) => {
-  for (const [route, title, documentId] of legalRoutes) {
+  for (const [route, title, documentId, version, dateLabel] of legalRoutes) {
     await page.goto(route);
     await expect(page).toHaveTitle(title);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
@@ -2601,8 +2602,8 @@ test("the public legal center publishes all versioned canonical documents", asyn
       `${productIdentity.canonicalOrigin}${route}`,
     );
     const document = page.locator(`[data-legal-document="${documentId}"]`);
-    await expect(document).toHaveAttribute("data-legal-version", "2026-11-28");
-    await expect(document.getByText("Last updated")).toContainText("November 28, 2026");
+    await expect(document).toHaveAttribute("data-legal-version", version);
+    await expect(document.getByText("Last updated")).toContainText(dateLabel);
     await expect(document.getByRole("heading", { name: "Operator and contact" })).toBeVisible();
     await expect(document).toContainText("Zachariah John Harold Redfield, an individual");
     await expect(document).toContainText("fawxzzy@gmail.com");
