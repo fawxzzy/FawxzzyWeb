@@ -36,7 +36,7 @@ The Mazer Privacy Policy has a "Help messages" section describing what the in-ap
 
 Publish order: this wording describes behaviour that exists only after the Mazer SQL is applied and the function is deployed (runbook). Deploy the portal with this text after the function is live and the signed test call has passed, and BEFORE the trigger and cron sweep are created, so no real player message is emailed before the policy says so. Merging does not deploy the portal, but any later routine Web deploy from main would publish this text early: hold Web deploys until then, or accept that.
 
-All four documents were versioned and dated 2026-11-28 for the operator wording change. The two privacy policies were revised again on 2026-12-07 (Help email delivery, new stored fields, Resend and Google as providers) and carry version and date `2026-12-07`; the two terms keep `2026-11-28`. `legalCenter.lastUpdated` is the fallback date and is unchanged.
+All four documents were versioned and dated 2026-11-28 for the operator wording change. The two privacy policies were revised again on 2026-12-07 (Help email delivery, new stored fields, Resend and Google as providers) and carry version and date `2026-12-07`; the two terms keep `2026-11-28`. The Mazer privacy policy was revised once more on 2026-12-08 (the Mazer Help form no longer has an email box: the account email is stored and replied to, and nothing typed is described) and carries version and date `2026-12-08`; the platform privacy policy stays `2026-12-07`. Publish order: that wording describes the form only after the Mazer build without the email box is live. `legalCenter.lastUpdated` is the fallback date and is unchanged.
 
 ## Live online counts
 

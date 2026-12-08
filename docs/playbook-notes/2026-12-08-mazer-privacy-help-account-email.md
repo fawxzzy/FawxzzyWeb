@@ -1,0 +1,7 @@
+## 2026-12-08 - Mazer Privacy: Help form has no email box (account email only)
+
+- Type: public Privacy copy + its contract tests and docs (no code path, no deploy effect by itself)
+- WHAT changed: `src/config/legal.ts` Mazer Privacy "Help messages" section no longer says a player types an email address or that Help can be used signed out. It now says Mazer stores the message and the email address of the player's account, the account identifier, and the same device facts as before; the support email's reply address is the account email. The Mazer policy is versioned and dated `2026-12-08`; the platform policy stays `2026-12-07`, the terms stay `2026-11-28`. `tests/presence-contract.test.mjs` pins the new version/date, the new claims, and that the stale phrases ("email address you type", "you can be signed in or not", "the email address above") are gone. `tests/e2e/account-portal.spec.ts` and `docs/legal-center.md` follow the new date.
+- WHY it changed: Mazer removed the Help form's email box (Zac, 2026-12-08: no account exists without an email, so the form always replies to the account email). A policy sentence that describes a field that no longer exists is wrong, even though the new behaviour stores less.
+- Rule: a wording change bumps version and date together, and the new wording is published only after the behaviour it describes is live (here: after the Mazer build with no email box is aliased).
+- Scope: copy and tests only. No database, secret, DNS or env change.

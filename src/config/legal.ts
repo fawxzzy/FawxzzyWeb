@@ -99,7 +99,7 @@ export const legalCenter = {
     },
     mazerPrivacy: {
       description: "How Mazer uses the shared Fawxzzy account and gameplay information.",
-      lastUpdated: { dateTime: "2026-12-07", label: "December 7, 2026" },
+      lastUpdated: { dateTime: "2026-12-08", label: "December 8, 2026" },
       eyebrow: "Mazer legal",
       id: "mazer-privacy",
       path: "/legal/mazer/privacy",
@@ -134,8 +134,8 @@ export const legalCenter = {
         {
           heading: "Help messages",
           paragraphs: [
-            "If you send a message through the Help form in Mazer, you can be signed in or not. Mazer stores the email address you type, or the email address of your account if you are signed in and leave it out, and your message so we can reply to you. It also stores the category you pick, the game build, your level, and your game mode when available, and your account identifier if you are signed in. It also stores your device type (iOS, Android, or desktop), whether Mazer was open as an installed app or in a browser tab, and your screen size, and it gives the message a reference code that is shown to you. It does not store your IP address, user agent, or a device identifier with the message.",
-            "Each Help message is normally also sent by email to the Fawxzzy support inbox (fawxzzy@gmail.com) so we can see and answer it. That email contains your message, the email address above, and the details listed above, and its reply address is set to your email address when it is a usable address. It is delivered through an email delivery provider (Resend) and received through Google (Gmail), and those providers process it under their own terms. If a delivery attempt fails, it is retried automatically for up to three days; the saved message does not depend on the email arriving.",
+            "If you send a message through the Help form in Mazer, Mazer stores your message and the email address of your account so we can reply to you; there is no separate email box on the form. It also stores the category you pick, the game build, your level, and your game mode when available, and your account identifier. It also stores your device type (iOS, Android, or desktop), whether Mazer was open as an installed app or in a browser tab, and your screen size, and it gives the message a reference code that is shown to you. It does not store your IP address, user agent, or a device identifier with the message.",
+            "Each Help message is normally also sent by email to the Fawxzzy support inbox (fawxzzy@gmail.com) so we can see and answer it. That email contains your message, the email address of your account, and the details listed above, and its reply address is set to your account email address when it is a usable address. It is delivered through an email delivery provider (Resend) and received through Google (Gmail), and those providers process it under their own terms. If a delivery attempt fails, it is retried automatically for up to three days; the saved message does not depend on the email arriving.",
           ],
         },
         {
@@ -146,7 +146,7 @@ export const legalCenter = {
         },
       ],
       title: "Mazer Privacy Policy",
-      version: "2026-12-07",
+      version: "2026-12-08",
     },
     mazerTerms: {
       description: "Terms for playing Mazer with a shared Fawxzzy account.",
