@@ -32,9 +32,11 @@ This future gate is a design and release requirement. It grants no payment, prov
 
 Each of the four documents has one "Operator and contact" section (pinned by `tests/presence-contract.test.mjs`). It names the operator as Zachariah John Harold Redfield, an individual, operating Fawxzzy (platform documents) or Mazer (Mazer documents), and gives `fawxzzy@gmail.com` as the contact address (Zac, 2026-11-28; the same identity and address the Fitness policies use). No company, entity, postal address, or governing-law claim is made because none is decided. If an entity is formed, update all four documents and Fitness together.
 
-The Mazer Privacy Policy has a "Help messages" section describing what the in-app Help form stores in `mazer.mazer_help_requests` (sender email, message, build id, level, game mode, and the account id when signed in; no IP, user agent, or device id). Keep it in step with that table and `mazer_submit_help_request_v1` in the Mazer repo.
+The Mazer Privacy Policy has a "Help messages" section describing what the in-app Help form stores in `mazer.mazer_help_requests` (sender email or, when signed in and left blank, the account email; message; category; build id; level; game mode; device type, installed-app or browser tab and screen size; a reference code; the account id when signed in; no IP, user agent, or device id) and that each message is also emailed to `fawxzzy@gmail.com` through Resend and Google (Gmail) by the `mazer-help-notify` edge function (`docs/runbooks/mazer-help-notify.md`). Keep it in step with that table, `mazer_submit_help_request_v1`/`_v2` in the Mazer repo, and the function. Both privacy policies name Resend and Google (Gmail) as providers.
 
-All four documents were versioned and dated 2026-11-28 for this wording change (`legalCenter.lastUpdated` is the fallback date).
+Publish order: this wording describes behaviour that exists only after the Mazer SQL is applied and the function is deployed (runbook). Deploy the portal with this text after the function is live, not before.
+
+All four documents were versioned and dated 2026-11-28 for the operator wording change. The two privacy policies were revised again on 2026-12-07 (Help email delivery, new stored fields, Resend and Google as providers) and carry version and date `2026-12-07`; the two terms keep `2026-11-28`. `legalCenter.lastUpdated` is the fallback date and is unchanged.
 
 ## Live online counts
 

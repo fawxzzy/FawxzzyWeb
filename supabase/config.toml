@@ -12,3 +12,6 @@ verify_jwt = false
 
 [functions.auth-send-email]
 verify_jwt = false
+
+[functions.mazer-help-notify]
+verify_jwt = false

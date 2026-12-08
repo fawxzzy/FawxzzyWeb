@@ -6,7 +6,7 @@ export const legalCenter = {
   documents: {
     platformPrivacy: {
       description: "How Fawxzzy handles information across the website and shared account service.",
-      lastUpdated: { dateTime: "2026-11-28", label: "November 28, 2026" },
+      lastUpdated: { dateTime: "2026-12-07", label: "December 7, 2026" },
       eyebrow: "Fawxzzy legal",
       id: "platform-privacy",
       path: "/privacy",
@@ -30,7 +30,7 @@ export const legalCenter = {
         {
           heading: "Service providers and retention",
           paragraphs: [
-            "Supabase provides account and application data services. Vercel provides web hosting and request delivery. These providers may process ordinary technical request information needed to operate and secure their services.",
+            "Supabase provides account and application data services. Vercel provides web hosting and request delivery. Messages sent through the Mazer Help form are also emailed to our support inbox through an email delivery provider (Resend) and Google (Gmail); the Mazer Privacy Policy describes that. These providers may process ordinary technical request information needed to operate and secure their services.",
             "We keep information only as long as reasonably needed to provide the service, protect it, meet legal obligations, and resolve disputes. We do not sell personal information or use it for advertising.",
           ],
         },
@@ -48,7 +48,7 @@ export const legalCenter = {
         },
       ],
       title: "Privacy Policy",
-      version: "2026-11-28",
+      version: "2026-12-07",
     },
     platformTerms: {
       description: "Terms for the Fawxzzy website and shared account service.",
@@ -99,7 +99,7 @@ export const legalCenter = {
     },
     mazerPrivacy: {
       description: "How Mazer uses the shared Fawxzzy account and gameplay information.",
-      lastUpdated: { dateTime: "2026-11-28", label: "November 28, 2026" },
+      lastUpdated: { dateTime: "2026-12-07", label: "December 7, 2026" },
       eyebrow: "Mazer legal",
       id: "mazer-privacy",
       path: "/legal/mazer/privacy",
@@ -120,7 +120,7 @@ export const legalCenter = {
         {
           heading: "How information is used",
           paragraphs: [
-            "Information is used to sign you in, preserve progress, restore supported settings, improve reliability and gameplay, and protect the service. Supabase provides account and data services, and Vercel provides hosting and request delivery.",
+            "Information is used to sign you in, preserve progress, restore supported settings, improve reliability and gameplay, and protect the service. Supabase provides account and data services, and Vercel provides hosting and request delivery. Messages you send through Help are also handled by an email delivery provider (Resend) and Google (Gmail), as described under Help messages.",
             "While Mazer is open and visible in your browser and you are signed in, it may open an anonymous live connection to Supabase so the game menu can show how many players are online. Each tab uses a random identifier that exists only in memory, and only the total number is shown. No name, account identifier, or cookie is sent, nothing is stored, and the connection ends when the game is hidden or closed or you sign out.",
           ],
         },
@@ -134,7 +134,8 @@ export const legalCenter = {
         {
           heading: "Help messages",
           paragraphs: [
-            "If you send a message through the Help form in Mazer, you can be signed in or not. Mazer stores the email address you type and your message so we can reply to you. It also stores the game build, your level, and your game mode when available, and your account identifier if you are signed in. It does not store your IP address, user agent, or a device identifier with the message.",
+            "If you send a message through the Help form in Mazer, you can be signed in or not. Mazer stores the email address you type, or the email address of your account if you are signed in and leave it out, and your message so we can reply to you. It also stores the category you pick, the game build, your level, and your game mode when available, and your account identifier if you are signed in. It also stores your device type (iOS, Android, or desktop), whether Mazer was open as an installed app or in a browser tab, and your screen size, and it gives the message a reference code that is shown to you. It does not store your IP address, user agent, or a device identifier with the message.",
+            "Each Help message is also sent by email to the Fawxzzy support inbox (fawxzzy@gmail.com) so we can see and answer it. That email contains your message, the email address above, and the details listed above, and its reply address is set to your email address. It is delivered through an email delivery provider (Resend) and received through Google (Gmail), and those providers process it under their own terms. If a delivery attempt fails, it is retried automatically for up to three days; the saved message does not depend on the email arriving.",
           ],
         },
         {
@@ -145,7 +146,7 @@ export const legalCenter = {
         },
       ],
       title: "Mazer Privacy Policy",
-      version: "2026-11-28",
+      version: "2026-12-07",
     },
     mazerTerms: {
       description: "Terms for playing Mazer with a shared Fawxzzy account.",

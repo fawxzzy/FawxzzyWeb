@@ -5,10 +5,12 @@ export const RESEND_ENDPOINT = "https://api.resend.com/emails";
 export const SEND_TIMEOUT_MS = 3_500;
 
 export class SendError extends Error {
-  constructor(message, status) {
+  constructor(message, status, providerStatus) {
     super(message);
     this.name = "SendError";
     this.status = status;
+    // HTTP status the provider answered with; undefined when it was unreachable. A number only, never a body.
+    this.providerStatus = providerStatus;
   }
 }
 
@@ -21,7 +23,7 @@ export function isSafeFromAddress(value) {
  * Send one message. Throws SendError with a secret-free message. The Resend
  * response body is never echoed to callers (it can contain recipient data).
  */
-export async function sendViaResend({ fetchImpl, apiKey, from, message, idempotencyKey }) {
+export async function sendViaResend({ fetchImpl, apiKey, from, message, idempotencyKey, timeoutMs = SEND_TIMEOUT_MS }) {
   let response;
   try {
     response = await fetchImpl(RESEND_ENDPOINT, {
@@ -37,11 +39,13 @@ export async function sendViaResend({ fetchImpl, apiKey, from, message, idempote
         subject: message.subject,
         html: message.html,
         text: message.text,
+        // Optional; only the help-notify sender sets it (a validated single address).
+        ...(message.replyTo ? { reply_to: message.replyTo } : {}),
       }),
-      signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
+      signal: AbortSignal.timeout(Math.min(SEND_TIMEOUT_MS, Math.max(1, timeoutMs))),
     });
   } catch {
     throw new SendError("Email provider unreachable", 502);
   }
-  if (!response.ok) throw new SendError(`Email provider returned HTTP ${response.status}`, 502);
+  if (!response.ok) throw new SendError(`Email provider returned HTTP ${response.status}`, 502, response.status);
 }

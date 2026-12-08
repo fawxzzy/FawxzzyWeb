@@ -1,0 +1,8 @@
+## 2026-12-07 - Mazer Help notify edge function (source only) and Privacy text
+
+- Type: Edge Function source (`supabase/functions/mazer-help-notify/`, not deployed) + tests + runbook + public Privacy copy
+- WHAT changed: New edge function `mazer-help-notify` (POST `{"id": uuid}` with a shared-secret header) claims a Help row through the Mazer RPC `mazer_claim_help_notification_v1`, emails the owner through Resend with Reply-To set to the player, and records the result through `mazer_finish_help_notification_v1`. `resend.mjs` gains an optional `reply_to`, an optional `timeoutMs` and `SendError.providerStatus`. `src/config/legal.ts`: both privacy policies disclose that Help messages are emailed to `fawxzzy@gmail.com` through Resend and Google (Gmail) and name the new stored fields; both are versioned and dated 2026-12-07 (terms unchanged).
+- WHY it changed: The owner must be told when a player sends Help without asking anyone. The row stays the source of truth; email is asynchronous and retryable. The old Privacy text named Supabase and Vercel only.
+- Rule: A policy sentence that describes a behaviour is published only after that behaviour is live; wording changes bump version and date together (pinned by `tests/presence-contract.test.mjs`).
+- Failure Mode avoided: a shared Resend quota lets a public form starve auth mail; the hard send caps live in the SQL claim function, not in the (stateless) edge function.
+- Scope: Source and local regression only. No deploy, secret, database or Vercel effect (`vercel.json` `git.deploymentEnabled = false`). Matching SQL is a separate proposal in the Mazer repo.
