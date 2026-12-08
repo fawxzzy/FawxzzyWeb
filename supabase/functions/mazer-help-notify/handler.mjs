@@ -26,7 +26,7 @@ export const MAX_BODY_BYTES = 256;
 
 const JSON_HEADERS = { "Content-Type": "application/json" };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const SKIP_REASONS = new Set(["already_sent", "not_found", "attempts_exhausted"]);
+const SKIP_REASONS = new Set(["already_sent", "not_found", "attempts_exhausted", "in_progress", "skipped"]);
 const SENDER_ADDRESS = /([^\s<>@]+@[^\s<>@]+\.[^\s<>@]+?)>?$/;
 
 function reply(status, body) {

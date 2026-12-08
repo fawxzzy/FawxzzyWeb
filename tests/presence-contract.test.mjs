@@ -151,7 +151,7 @@ test('all four policies name the individual operator and the support email, and 
   }
   // Help email delivery (mazer-help-notify): the stored fields, the support inbox and both providers are disclosed.
   for (const claim of ['the category you pick', 'device type', 'installed app or in a browser tab', 'screen size', 'reference code',
-    'sent by email to the Fawxzzy support inbox (fawxzzy@gmail.com)', 'Resend', 'Google (Gmail)', 'reply address is set to your email address',
+    'normally also sent by email to the Fawxzzy support inbox (fawxzzy@gmail.com)', 'Resend', 'Google (Gmail)', 'reply address is set to your email address when it is a usable address',
     'It does not store your IP address, user agent, or a device identifier']) {
     assert.ok(helpText.includes(claim), 'help: ' + claim);
   }

@@ -231,7 +231,7 @@ test("the sender and recipient follow MAZER_HELP_NOTIFY_FROM / _TO when set", as
 });
 
 test("skip answers 200, sends nothing and never calls finish", async () => {
-  for (const reason of ["already_sent", "not_found", "attempts_exhausted"]) {
+  for (const reason of ["already_sent", "not_found", "attempts_exhausted", "in_progress", "skipped"]) {
     const net = network({ claim: { status: "skip", reason } });
     const result = await run({}, net);
     assert.equal(result.response.status, 200);
@@ -241,6 +241,16 @@ test("skip answers 200, sends nothing and never calls finish", async () => {
   }
   const odd = await run({}, network({ claim: { status: "skip", reason: `<script>${PLAYER_EMAIL}` } }));
   assert.deepEqual(JSON.parse(odd.text), { status: "skip", reason: "unknown" });
+});
+
+test("in_progress and skipped claim reasons are passed through, not folded into unknown", async () => {
+  for (const reason of ["in_progress", "skipped"]) {
+    const net = network({ claim: { status: "skip", reason } });
+    const result = await run({}, net);
+    assert.equal(result.response.status, 200);
+    assert.deepEqual(JSON.parse(result.text), { status: "skip", reason });
+    assert.equal(sends(net).length, 0);
+  }
 });
 
 test("capped answers 200 with the retry hint, sends nothing and never calls finish", async () => {

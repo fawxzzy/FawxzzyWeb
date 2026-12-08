@@ -25,7 +25,7 @@ A mail failure never loses or blocks a message: the insert has already happened,
 
 ### Budget
 
-The caller (`pg_net`) waits 5 s by default. Timeouts: claim 1 s, send 2.5 s, finish 1 s (worst case 4.5 s). Each call has its own `AbortSignal` timeout.
+The caller (`pg_net`) waits 10 s (the SQL sets `timeout_milliseconds := 10000`). Timeouts: claim 1 s, send 2.5 s, finish 1 s (worst case 4.5 s). Each call has its own `AbortSignal` timeout.
 
 ## Names (both sides must match)
 
@@ -48,8 +48,8 @@ The caller (`pg_net`) waits 5 s by default. Timeouts: claim 1 s, send 2.5 s, fin
 4. Set the other function secrets by name from your own terminal or the Dashboard: `RESEND_API_KEY` and `AUTH_EMAIL_FROM` already exist for `auth-send-email`; `MAZER_HELP_NOTIFY_FROM` and `MAZER_HELP_NOTIFY_TO` are optional.
 5. Deploy: `supabase functions deploy mazer-help-notify --project-ref bxtcuhkotumitoqtrcej` (check Dashboard > Edge Functions > mazer-help-notify > JWT verification is off).
 6. **Signed test invoke** before the trigger exists: POST `{"id":"<uuid of a test row>"}` with the header from your own terminal. Expected: no header or a wrong header -> 401; a pending test row -> 200 `{"status":"sent"}` and one email with Reply-To set; the same id again -> 200 `{"status":"skip","reason":"already_sent"}`.
-7. Create the trigger (last step in the SQL README). Send one real Help message from Mazer; confirm the email and that the row shows `sent`.
-8. Publish the portal with the updated Privacy text (`src/config/legal.ts`, version `2026-12-07`) only after step 7: the text says the email is sent.
+7. **Publish the portal with the updated Privacy text** (`src/config/legal.ts`, version `2026-12-07`) now: after the signed test call (step 6) and BEFORE the trigger and the cron sweep exist, so real player messages never reach Resend/Gmail before the policy says so. Note: merging this PR does not deploy the portal, but any later routine Web deploy from main would publish the new text early. Hold Web deploys until the function is live and tested (step 6), or accept the text being public early.
+8. Create the trigger and the cron sweep (last step in the SQL README). Send one real Help message from Mazer; confirm the email and that the row shows `sent`.
 
 ## Rollback
 
