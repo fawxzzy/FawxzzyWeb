@@ -119,10 +119,11 @@ test('the privacy policies describe the website and Mazer live online counts, an
   }
   const platform = documents.platformPrivacy.sections.flatMap((section) => section.paragraphs);
   assert.equal(platform.filter((paragraph) => paragraph.startsWith('While the Fawxzzy website is open and visible')).length, 1);
-  // Both privacy policies changed on 2026-12-07 (Help email delivery); the terms keep 2026-11-28.
-  for (const key of ['platformPrivacy', 'mazerPrivacy']) {
-    assert.equal(documents[key].version, '2026-12-07');
-    assert.equal(documents[key].lastUpdated.dateTime, '2026-12-07');
+  // The platform privacy policy changed on 2026-12-07 (Help email delivery) and the Mazer one again on 2026-12-08 (the Help form
+  // has no email box; replies go to the account email); the terms keep 2026-11-28.
+  for (const [key, date] of [['platformPrivacy', '2026-12-07'], ['mazerPrivacy', '2026-12-08']]) {
+    assert.equal(documents[key].version, date);
+    assert.equal(documents[key].lastUpdated.dateTime, date);
   }
 });
 
@@ -131,7 +132,7 @@ test('all four policies name the individual operator and the support email, and 
   const { documents } = await loadLegalCenter();
   for (const key of ['platformPrivacy', 'platformTerms', 'mazerPrivacy', 'mazerTerms']) {
     const doc = documents[key];
-    const expected = key.endsWith('Privacy') ? '2026-12-07' : '2026-11-28';
+    const expected = key === 'mazerPrivacy' ? '2026-12-08' : key.endsWith('Privacy') ? '2026-12-07' : '2026-11-28';
     assert.equal(doc.version, expected, key);
     assert.equal(doc.lastUpdated.dateTime, expected, key);
     const section = doc.sections.filter((entry) => entry.heading === 'Operator and contact');
@@ -146,12 +147,14 @@ test('all four policies name the individual operator and the support email, and 
   const help = documents.mazerPrivacy.sections.find((entry) => entry.heading === 'Help messages');
   assert.ok(help, 'Mazer privacy has a Help messages section');
   const helpText = help.paragraphs.join(' ');
-  for (const claim of ['email address you type', 'your message', 'so we can reply', 'account identifier if you are signed in']) {
+  for (const claim of ['the email address of your account', 'your message', 'so we can reply', 'your account identifier']) {
     assert.ok(helpText.includes(claim), claim);
   }
+  // The Help form has no email box any more (2026-12-08): the policy must not describe a typed address.
+  assert.doesNotMatch(helpText, /email address you type|you can be signed in or not|the email address above/u, 'help text describes no typed email');
   // Help email delivery (mazer-help-notify): the stored fields, the support inbox and both providers are disclosed.
   for (const claim of ['the category you pick', 'device type', 'installed app or in a browser tab', 'screen size', 'reference code',
-    'normally also sent by email to the Fawxzzy support inbox (fawxzzy@gmail.com)', 'Resend', 'Google (Gmail)', 'reply address is set to your email address when it is a usable address',
+    'normally also sent by email to the Fawxzzy support inbox (fawxzzy@gmail.com)', 'Resend', 'Google (Gmail)', 'reply address is set to your account email address when it is a usable address',
     'It does not store your IP address, user agent, or a device identifier']) {
     assert.ok(helpText.includes(claim), 'help: ' + claim);
   }

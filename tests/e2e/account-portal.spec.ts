@@ -83,11 +83,12 @@ const accountRoutes = [
   ["/reset-password", `Reset password | ${productIdentity.publicName}`],
 ] as const;
 
-// Privacy policies were revised 2026-12-07 (Help email delivery); the terms keep 2026-11-28.
+// The platform privacy policy was revised 2026-12-07 (Help email delivery); the Mazer privacy policy again 2026-12-08 (the Help form
+// no longer has an email box: replies go to the account email); the terms keep 2026-11-28.
 const legalRoutes = [
   ["/privacy", `Privacy Policy | ${productIdentity.publicName}`, "platform-privacy", "2026-12-07", "December 7, 2026"],
   ["/terms", `Terms of Service | ${productIdentity.publicName}`, "platform-terms", "2026-11-28", "November 28, 2026"],
-  ["/legal/mazer/privacy", `Mazer Privacy Policy | ${productIdentity.publicName}`, "mazer-privacy", "2026-12-07", "December 7, 2026"],
+  ["/legal/mazer/privacy", `Mazer Privacy Policy | ${productIdentity.publicName}`, "mazer-privacy", "2026-12-08", "December 8, 2026"],
   ["/legal/mazer/terms", `Mazer Terms of Service | ${productIdentity.publicName}`, "mazer-terms", "2026-11-28", "November 28, 2026"],
 ] as const;
 
