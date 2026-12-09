@@ -16,11 +16,11 @@ assert(
   "package.json must pin the supported Node.js major to 24.x.",
 );
 assert(
-  packageJson.dependencies?.next === "16.2.11",
-  "Next.js must remain on the audited 16.2.11 patch.",
+  packageJson.dependencies?.next === "16.4.6",
+  "Next.js must remain on the audited 16.4.6 patch.",
 );
 assert(
-  packageJson.devDependencies?.["eslint-config-next"] === "16.2.11",
+  packageJson.devDependencies?.["eslint-config-next"] === "16.4.6",
   "eslint-config-next must match the audited Next.js patch.",
 );
 
