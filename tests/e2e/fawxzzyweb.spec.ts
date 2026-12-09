@@ -632,11 +632,41 @@ test("route and root error boundaries use explicit shared recovery states", asyn
     expect(source).not.toContain("@/lib/auth/copy-matrix");
     expect(source).not.toMatch(/Something went wrong/i);
   }
-  expect(routeError).toContain("unstable_retry()");
-  expect(globalError).toContain("unstable_retry()");
+  // Try again is proven by the rendering test below, not by source text. Unstable framework props
+  // (Next.js renamed `unstable_retry` to `retry` in 16.3 and dropped the old name) must not come back.
+  for (const source of [routeError, globalError]) expect(source).not.toMatch(/\bunstable_/);
   expect(globalError).toContain("<html lang=\"en\">");
   expect(globalError).not.toContain("error.message");
 });
+
+// A render fault (test origin only, src/components/system/render-fault-probe.tsx) shows each crash
+// screen; Try again must re-render the page once the fault is gone. Fails if the boundary calls a prop
+// the installed Next.js does not pass (the 16.4 `unstable_retry` break).
+for (const { kind, boundary, globalScreen } of [
+  { kind: "route", boundary: "error.tsx", globalScreen: false },
+  { kind: "root", boundary: "global-error.tsx", globalScreen: true },
+] as const) {
+  test(`the ${boundary} crash screen recovers with Try again`, async ({ page }) => {
+    const pageErrors: string[] = [];
+    page.on("pageerror", (error) => pageErrors.push(error.message));
+
+    await page.goto(`/apps?render_fault=${kind}`);
+    const crash = page.locator('[data-auth-surface="crash"]');
+    await expect(crash).toBeVisible();
+    // The root fault must reach global-error (it replaces the whole document), the route fault error.tsx.
+    await expect(page.locator(".system-page--global")).toHaveCount(globalScreen ? 1 : 0);
+    await expect(crash.getByText("Could not load")).toBeVisible();
+
+    await page.evaluate(() => window.sessionStorage.setItem("fawxzzy.render-fault", "off"));
+    await crash.getByRole("button", { name: "Try again", exact: true }).click();
+
+    await expect(crash).toHaveCount(0);
+    await expect(
+      page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Apps", exact: true }),
+    ).toBeVisible();
+    expect(pageErrors.filter((message) => !message.startsWith("Test render fault"))).toEqual([]);
+  });
+}
 
 test("provider redirects preserve permanent and reversible compatibility boundaries", async () => {
   const vercelConfig = JSON.parse(await readFile(resolve(process.cwd(), "vercel.json"), "utf8"));
