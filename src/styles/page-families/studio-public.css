@@ -858,6 +858,29 @@
   }
 }
 
+/* The owner's Projects tab makes four tabs. They must stay on one row at every phone width, so
+   the tabs tighten in steps instead of the last one wrapping under the rest (measured with the
+   live online count showing, which is what widens the brand side). */
+@media (max-width: 440px) {
+  .site-nav__links a {
+    padding-inline: 0.5rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .site-nav__links a {
+    padding-inline: 0.4rem;
+    font-size: 0.76rem;
+  }
+}
+
+@media (max-width: 330px) {
+  .site-nav__links a {
+    padding-inline: 0.25rem;
+    font-size: 0.72rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .product-showcase,
   .product-showcase__media img {

@@ -233,7 +233,6 @@
 
   .site-nav__links {
     flex: 1;
-    flex-wrap: wrap;
     justify-content: flex-end;
     gap: 0;
   }
