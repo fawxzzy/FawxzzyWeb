@@ -1,0 +1,28 @@
+# Dependency + package manager artifacts
+node_modules/
+
+# Build outputs and coverage
+.next/
+out/
+dist/
+build/
+coverage/
+
+# Test reports and captures
+playwright-report/
+test-results/
+visual-evidence/
+
+# Tool/runtime caches and transient state
+.playbook/
+.cache/
+.tmp/
+tmp/
+.vercel/
+
+# VCS internals
+.git/
+
+# Generated bundles (non-authoritative for architecture)
+src/data/project-board-preview.generated.json
+src/server/projects/owner-board.generated.mjs
