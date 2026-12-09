@@ -4,6 +4,7 @@ import type { CatalogApp, CatalogProductStory } from "@/data/apps";
 import { AmbientBrandBackground } from "@/components/ambient/ambient-brand-background";
 import { TrailerPlayer } from "@/components/catalog/trailer-player";
 import { SiteFooter } from "@/components/site/site-footer";
+import { SiteHomeLink } from "@/components/site/site-home-link";
 import { SiteNav } from "@/components/site/site-nav";
 import { StaticLink } from "@/components/site/static-link";
 
@@ -109,9 +110,9 @@ export function AppDetailExperience({ app }: AppDetailExperienceProps) {
 
       <div className="shell-container app-detail-shell">
         <SiteNav current="apps" />
-        <StaticLink className="app-detail-back" href="/">
+        <SiteHomeLink className="app-detail-back">
           <span aria-hidden="true">←</span> Back home
-        </StaticLink>
+        </SiteHomeLink>
 
         <section aria-labelledby="app-detail-title" className="app-detail-hero app-detail-hero--store">
           <div className="app-detail-hero__copy">

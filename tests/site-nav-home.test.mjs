@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
@@ -49,6 +49,20 @@ test("the nav's wolf mark and Home tab both use the swapping link, never a bare 
   assert.equal(uses.length, 2, "brand mark and Home tab");
   assert.doesNotMatch(nav, /href="\/"/);
   assert.doesNotMatch(nav, /StaticLink[^>]*href=\{?["']\/["']\}?/);
+});
+
+test("no component renders a bare relative root link: every way home goes through SiteHomeLink", () => {
+  // Same class as the nav bug: on account.fawxzzy.com a plain href="/" lands on Apps. The app
+  // detail page's "Back home" link had the same bare "/" and was found by this sweep (2026-12-09).
+  const offenders = [];
+  for (const entry of readdirSync(resolve(root, "src"), { recursive: true })) {
+    const path = String(entry).replaceAll("\\", "/");
+    if (!path.endsWith(".tsx")) continue;
+    const text = read(`src/${path}`);
+    if (/\bhref=(?:"\/"|'\/'|\{\s*["'`]\/["'`]\s*\})/u.test(text)) offenders.push(`src/${path}`);
+  }
+  assert.deepEqual(offenders, [], "use <SiteHomeLink> for a link to the main site's home");
+  assert.match(read("src/components/catalog/app-detail-experience.tsx"), /<SiteHomeLink className="app-detail-back">/);
 });
 
 test("the home swap runs only after hydration, so the static HTML still says /", () => {
