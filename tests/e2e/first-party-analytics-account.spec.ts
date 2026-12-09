@@ -81,7 +81,8 @@ test("another account route does not emit a Projects event", async ({ context, p
   test.skip(!hasCollector, "requires the isolated dummy collector build");
   const fixture = await accountFixture(context);
   await page.goto("/account?auth_test=session");
-  await expect(page.getByRole("main")).toBeVisible();
+  // The account screen itself, not <main>: the crash and not-found screens render a <main> too.
+  await expect(page.locator('[data-auth-surface="account-status"]')).toBeVisible();
   expect(fixture.events).toEqual([]);
 });
 

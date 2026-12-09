@@ -20,6 +20,7 @@
     "test:discovery-performance": "node scripts/assert-discovery-performance.mjs",
     "test:release-evidence": "node scripts/assert-release-evidence.mjs",
     "test:runtime-hygiene": "node scripts/assert-runtime-hygiene.mjs",
+    "test:repo-hygiene": "node --test tests/repo-hygiene.test.mjs",
     "test:style-architecture": "node scripts/assert-style-architecture.mjs",
     "test:visual-regression": "node scripts/assert-visual-regression.mjs",
     "data:project-board-owner": "node scripts/export-project-board-owner.mjs",
@@ -50,7 +51,7 @@
     "playbook:ai-context": "node scripts/playbook-runtime.mjs ai-context",
     "playbook:index": "node scripts/playbook-runtime.mjs index",
     "playbook:test": "node --test tests/playbook-runtime.test.mjs",
-    "verify": "npm run lint && npm run test:analytics && npm run test:auth-email && npm run test:mazer-help-notify && npm run test:username-signin && npm run test:account-copy && npm run test:account-change && npm run test:password-reset && npm run test:account-signout && npm run test:operations-ingest && npm run test:owner-projects && npm run test:presence && npm run test:site-nav && npm run test:auth-key-guard && npm run test:deployment-binding && npm run test:runtime-hygiene && npm run test:style-architecture && npm run test:release-evidence && npm run test:project-board-owner-export && npm run test:project-board-preview && npm run build && npm run test:discovery-performance && npm run test:owner-board-static && npm run smoke:lifeline && npm run test:visual-regression && npm run test:e2e"
+    "verify": "npm run lint && npm run test:analytics && npm run test:auth-email && npm run test:mazer-help-notify && npm run test:username-signin && npm run test:account-copy && npm run test:account-change && npm run test:password-reset && npm run test:account-signout && npm run test:operations-ingest && npm run test:owner-projects && npm run test:presence && npm run test:site-nav && npm run test:auth-key-guard && npm run test:deployment-binding && npm run test:runtime-hygiene && npm run test:repo-hygiene && npm run test:style-architecture && npm run test:release-evidence && npm run test:project-board-owner-export && npm run test:project-board-preview && npm run build && npm run test:discovery-performance && npm run test:owner-board-static && npm run smoke:lifeline && npm run test:visual-regression && npm run test:e2e"
   },
   "dependencies": {
     "@supabase/realtime-js": "2.109.0",
@@ -72,6 +73,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "node-html-parser": "7.1.0",
     "sharp": "0.35.5",
     "tailwindcss": "^4",
     "typescript": "^5"

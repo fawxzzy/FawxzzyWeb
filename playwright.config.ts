@@ -18,6 +18,8 @@ if (e2eGroup !== undefined && !["slow", "fast"].includes(e2eGroup)) {
 
 export default defineConfig({
   testDir: "./tests/e2e",
+  // One output folder per test port, so two copies of the suite (3210 and 4312) never write the same trace zips.
+  outputDir: `test-results/port-${testPort}`,
   ...(e2eGroup === "slow" ? { testMatch: slowSpecs } : {}),
   ...(e2eGroup === "fast" ? { testIgnore: slowSpecs } : {}),
   fullyParallel: false,
