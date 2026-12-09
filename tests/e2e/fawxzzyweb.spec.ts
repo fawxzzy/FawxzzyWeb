@@ -849,11 +849,13 @@ test("owner navigation keeps Home, Apps, Projects and Account on one row at phon
   baseURL,
   page,
 }) => {
-  await context.addCookies([{ name: "fawxzzy_owner_hint", value: "1", url: baseURL ?? "http://127.0.0.1:3210" }]);
+  // The test origin is a local-test account origin, so the tab needs the server's owner answer (stubbed,
+  // as in first-party-analytics-account.spec.ts) rather than the hint cookie the main site uses.
+  await context.route(`${baseURL}/api/projects/access`, (route) => route.fulfill({ status: 200, json: { owner: true } }));
 
   for (const width of [320, 360, 375, 390, 430]) {
     await page.setViewportSize({ width, height: 844 });
-    await page.goto("/apps");
+    await page.goto("/apps?auth_test=session");
     const nav = page.getByRole("navigation", { name: "Primary" });
     await expect(nav.getByRole("link", { name: "Projects", exact: true })).toBeVisible();
     await nav.locator(".site-nav__presence").evaluate((presence) => {
