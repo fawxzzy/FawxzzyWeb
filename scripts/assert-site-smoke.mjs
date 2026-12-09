@@ -28,7 +28,7 @@ export async function assertSiteSmoke(baseUrl) {
     "Software Engineer",
     'id="projects"',
     'id="contact"',
-    'href="mailto:fawxzzy@gmail.com"',
+    'href="mailto:zjhredfield@icloud.com"',
     'id="fawxzzy-person-structured-data"',
   ]) {
     if (!rootHtml.includes(required)) {

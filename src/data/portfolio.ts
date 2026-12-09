@@ -55,10 +55,11 @@ export const portfolioResume: { href: string | null; label: string } = {
   label: "Resume",
 };
 
-// The one public contact address: it feeds the Contact section and the Person JSON-LD (via
-// `portfolioContact.email`). Already published on this site in every legal policy
+// The portfolio home's career address (Zac, 2026-12-08): it feeds the home page's Contact
+// section and the Person JSON-LD on that same page (via `portfolioContact.email`) and nothing
+// else. Every legal policy, Help and product-support surface keeps `fawxzzy@gmail.com`
 // (src/config/legal.ts). Switching the portfolio address is a one-line change here.
-export const portfolioEmail = "fawxzzy@gmail.com";
+export const portfolioEmail = "zjhredfield@icloud.com";
 
 export const portfolioContact = {
   email: portfolioEmail,

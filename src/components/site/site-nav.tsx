@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { OwnerProjectsLink } from "@/components/site/owner-projects-link";
 import { PresenceCounter } from "@/components/site/presence-counter";
+import { SiteHomeLink } from "@/components/site/site-home-link";
 import { StaticLink } from "@/components/site/static-link";
 import { accountUrls } from "@/config/account";
 import { productIdentity } from "@/config/product";
@@ -13,10 +14,9 @@ export function SiteNav({ current }: SiteNavProps) {
   return (
     <nav aria-label="Primary" className="site-nav surface-panel">
       <div className="site-nav__lead">
-        <StaticLink
+        <SiteHomeLink
           aria-label={`${productIdentity.publicName} home`}
           className="site-nav__brand"
-          href="/"
         >
           <Image
             alt=""
@@ -28,13 +28,11 @@ export function SiteNav({ current }: SiteNavProps) {
             width={800}
           />
           <span className="sr-only">{productIdentity.publicName}</span>
-        </StaticLink>
+        </SiteHomeLink>
         <PresenceCounter />
       </div>
       <div className="site-nav__links">
-        <StaticLink aria-current={current === "home" ? "page" : undefined} href="/">
-          Home
-        </StaticLink>
+        <SiteHomeLink aria-current={current === "home" ? "page" : undefined}>Home</SiteHomeLink>
         <StaticLink
           aria-current={current === "apps" ? "page" : undefined}
           href={productIdentity.appsPath}

@@ -841,6 +841,54 @@ test("primary navigation adapts without clipping from 320px through desktop", as
   await expect(primaryNav.locator('a[aria-current="page"]')).toHaveCount(1);
 });
 
+// 2026-12-08: the owner's fourth tab (Projects) wrapped under the brand at 320 and 360px once the live
+// "N online" count was showing. The count only renders on production origins, so this test stands the
+// live markup in (the same markup `presence-counter.tsx` renders) and requires one row of four tabs.
+test("owner navigation keeps Home, Apps, Projects and Account on one row at phone widths", async ({
+  context,
+  baseURL,
+  page,
+}) => {
+  await context.addCookies([{ name: "fawxzzy_owner_hint", value: "1", url: baseURL ?? "http://127.0.0.1:3210" }]);
+
+  for (const width of [320, 360, 375, 390, 430]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/apps");
+    const nav = page.getByRole("navigation", { name: "Primary" });
+    await expect(nav.getByRole("link", { name: "Projects", exact: true })).toBeVisible();
+    await nav.locator(".site-nav__presence").evaluate((presence) => {
+      presence.setAttribute("data-state", "live");
+      presence.innerHTML =
+        '<span aria-hidden="true" class="site-nav__presence-dot"></span><span class="site-nav__presence-count">12<span class="site-nav__presence-word"> online</span></span>';
+    });
+
+    const rows = await nav.evaluate((element) => {
+      const links = [...element.querySelectorAll<HTMLElement>(".site-nav__links a")].map((link) => {
+        const rect = link.getBoundingClientRect();
+        return { left: rect.left, right: rect.right, top: Math.round(rect.top), text: link.textContent?.trim() };
+      });
+      const navRect = element.getBoundingClientRect();
+      const lead = element.querySelector<HTMLElement>(".site-nav__lead")?.getBoundingClientRect();
+      return { lead: lead?.right ?? 0, links, navLeft: navRect.left, navRight: navRect.right };
+    });
+
+    expect(rows.links.map((link) => link.text), `tabs at ${width}px`).toEqual([
+      "Home",
+      "Apps",
+      "Projects",
+      "Account",
+    ]);
+    expect(new Set(rows.links.map((link) => link.top)).size, `one row at ${width}px`).toBe(1);
+    expect(rows.links[0].left, `tabs clear the brand at ${width}px`).toBeGreaterThanOrEqual(rows.lead);
+    expect(rows.links[3].right, `tabs inside the nav at ${width}px`).toBeLessThanOrEqual(rows.navRight);
+    const scroll = await page.evaluate(() => ({
+      client: document.documentElement.clientWidth,
+      scroll: document.documentElement.scrollWidth,
+    }));
+    expect(scroll.scroll, `no sideways scroll at ${width}px`).toBeLessThanOrEqual(scroll.client);
+  }
+});
+
 test("app names stay inside their store cards", async ({
   page,
 }) => {
