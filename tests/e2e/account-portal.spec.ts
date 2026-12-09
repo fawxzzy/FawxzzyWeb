@@ -2905,6 +2905,8 @@ test("account routes fit an iPhone-class viewport and expose visible focus state
       dimensions.clientWidth,
     );
     expect(dimensions.minimumTargetHeight, `${route} touch targets`).toBeGreaterThanOrEqual(44);
+    // <main id="main-content"> is also the crash screen's root, so rule the crash screen out explicitly.
+    await expect(page.locator('[data-auth-surface="crash"]')).toHaveCount(0);
     await expect(page.locator("main#main-content")).toBeVisible();
     await page.locator("main a, main button, main input").first().focus();
     await expect(page.locator(":focus")).toBeVisible();

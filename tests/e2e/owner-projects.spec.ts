@@ -35,11 +35,15 @@ async function serverFixture(page: Page, reply: Reply) {
   return { calls, external };
 }
 
+// The catalog page's own heading. The nav (and its Apps link) is also rendered by the crash and not-found
+// screens, so only this proves /apps itself rendered before the nav assertions below mean anything.
+const catalogHeading = (page: Page) => page.getByRole("heading", { level: 1, name: "Apps", exact: true });
 const projectsLink = (page: Page) => page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Projects" });
 
 test("signed out: no Projects tab, no board data, and no request to the owner endpoints", async ({ page }) => {
   const server = await serverFixture(page, "owner");
   await page.goto("/apps?auth_test=success");
+  await expect(catalogHeading(page)).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Apps", exact: true })).toBeVisible();
   await expect(projectsLink(page)).toHaveCount(0);
 
@@ -150,7 +154,7 @@ test("the owner sees the tab and every board; the static page itself carries no 
 const HINT = "fawxzzy_owner_hint";
 const hint = async (page: Page) => (await page.context().cookies()).find((cookie) => cookie.name === HINT)?.value;
 
-test("the account site records the owner hint for the owner and clears it for everyone else", async ({ page }) => {
+test("the account site records the owner hint for the owner and clears it for everyone else", async ({ page, baseURL }) => {
   await serverFixture(page, "owner");
   await page.goto("/apps?auth_test=session");
   await expect(projectsLink(page)).toBeVisible();
@@ -158,7 +162,7 @@ test("the account site records the owner hint for the owner and clears it for ev
 
   const other = await page.context().browser()!.newContext();
   const otherPage = await other.newPage();
-  await other.addCookies([{ name: HINT, value: "1", url: "http://127.0.0.1:3210" }]);
+  await other.addCookies([{ name: HINT, value: "1", url: baseURL! }]);
   await serverFixture(otherPage, "other-account");
   await otherPage.goto("/apps?auth_test=session");
   await expect.poll(() => hint(otherPage)).toBeUndefined();
@@ -182,12 +186,13 @@ test("signing in as the owner records the hint before leaving, and signing out c
   expect(await hint(page)).toBeUndefined();
 });
 
-test("main-site pages show a Projects link to the account site only while the owner hint is present", async ({ page, context }) => {
+test("main-site pages show a Projects link to the account site only while the owner hint is present", async ({ page, context, baseURL }) => {
+  // The local server runs on the port Playwright was configured with (FAWXZZYWEB_TEST_PORT, 3210 or 4312).
   const calls: string[] = [];
   const proxy = async (route: import("@playwright/test").Route) => {
     const url = new URL(route.request().url());
     if (url.pathname.startsWith("/api/")) { calls.push(url.pathname); return route.abort(); }
-    const response = await route.fetch({ url: `http://127.0.0.1:3210${url.pathname}${url.search}` });
+    const response = await route.fetch({ url: `${baseURL}${url.pathname}${url.search}` });
     return route.fulfill({ response });
   };
   await page.route("https://fawxzzy.com/**", proxy);
@@ -195,6 +200,7 @@ test("main-site pages show a Projects link to the account site only while the ow
   await page.route("https://**/*", (route) => (new URL(route.request().url()).origin === "https://fawxzzy.com" ? proxy(route) : route.abort()));
 
   await page.goto("https://fawxzzy.com/apps");
+  await expect(catalogHeading(page)).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Apps", exact: true })).toBeVisible();
   await expect(projectsLink(page)).toHaveCount(0);
 

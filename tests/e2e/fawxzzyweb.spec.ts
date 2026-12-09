@@ -661,9 +661,10 @@ for (const { kind, boundary, globalScreen } of [
     await crash.getByRole("button", { name: "Try again", exact: true }).click();
 
     await expect(crash).toHaveCount(0);
-    await expect(
-      page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Apps", exact: true }),
-    ).toBeVisible();
+    // Recovered means the catalog page itself is back. The nav is no proof: the route crash screen
+    // (error.tsx) and not-found render SiteNav too, so assert elements only the catalog page renders.
+    await expect(page.getByRole("heading", { level: 1, name: "Apps", exact: true })).toBeVisible();
+    await expect(page.locator("#catalog")).toBeVisible();
     expect(pageErrors.filter((message) => !message.startsWith("Test render fault"))).toEqual([]);
   });
 }
@@ -792,6 +793,8 @@ test("primary navigation adapts without clipping from 320px through desktop", as
       expect(dimensions.scrollWidth, `${route} at ${width}px`).toBeLessThanOrEqual(
         dimensions.clientWidth,
       );
+      // <main id="main-content"> is also the crash screen's root, so rule the crash screen out explicitly.
+      await expect(page.locator('[data-auth-surface="crash"]')).toHaveCount(0);
       await expect(page.locator("main#main-content")).toBeVisible();
 
       const primaryNav = page.getByRole("navigation", { name: "Primary" });

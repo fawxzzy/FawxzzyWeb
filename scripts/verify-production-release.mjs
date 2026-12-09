@@ -2,7 +2,7 @@
 import { pathToFileURL } from 'node:url';
 import { createHash } from 'node:crypto';
 import { readOwnerBoardSnapshot } from '../src/server/projects/owner-board-file.mjs';
-import htmlParser from 'next/dist/compiled/node-html-parser/index.js';
+import htmlParser from 'node-html-parser';
 import { assertKeys, assertReleaseIdentity, assertProjectObservation, assertDeploymentObservation,
   assertCanonicalAliasBindings, requireCondition } from './recover-production-release.mjs';
 

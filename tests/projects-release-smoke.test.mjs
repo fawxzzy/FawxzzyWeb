@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { scanForOwnerBoard } from '../scripts/assert-owner-board-not-static.mjs';
-import { loadCandidateProjectSnapshot, projectSnapshotDigest, verifyProjectsPublicHtml } from '../scripts/verify-production-release.mjs';
+import { hasExactCanonicalLink, loadCandidateProjectSnapshot, projectSnapshotDigest, verifyProjectsPublicHtml } from '../scripts/verify-production-release.mjs';
 
 const snapshot = loadCandidateProjectSnapshot();
 const digest = projectSnapshotDigest(snapshot);
@@ -59,4 +60,33 @@ test('the static-export scan finds owner board text in any file type and passes 
       rmSync(path.join(root, name));
     }
   } finally { rmSync(root, { force: true, recursive: true }); }
+});
+
+// Real pages from a production static build, saved under tests/fixtures/release-html (no network). They pin the
+// parsing the release verifier does with the direct node-html-parser dependency: the canonical link on the
+// head and the robots meta / project markup on the Projects shell. Regenerate by copying out/apps.html and
+// out/projects.html from a fresh `npm run build`.
+const savedPage = (name) => readFileSync(fileURLToPath(new URL(`./fixtures/release-html/${name}`, import.meta.url)), 'utf8');
+const appsHtml = savedPage('apps.html');
+const projectsHtml = savedPage('projects.html');
+
+test('the canonical-link check parses a real saved page and stays strict', () => {
+  assert.ok(appsHtml.length > 20_000 && projectsHtml.length > 20_000, 'fixtures are whole pages, not stubs');
+  assert.equal(hasExactCanonicalLink(appsHtml, 'https://fawxzzy.com/apps'), true);
+  assert.equal(hasExactCanonicalLink(projectsHtml, 'https://fawxzzy.com/projects'), true);
+  assert.equal(hasExactCanonicalLink(appsHtml, 'https://fawxzzy.com/projects'), false, 'wrong target');
+  assert.equal(hasExactCanonicalLink(appsHtml.replace(/<link rel="canonical"[^>]*>/u, ''), 'https://fawxzzy.com/apps'), false, 'missing');
+  const link = '<link rel="canonical" href="https://fawxzzy.com/apps"/>';
+  assert.ok(appsHtml.includes(link), 'fixture carries the exact canonical link');
+  assert.equal(hasExactCanonicalLink(appsHtml.replace(link, link + link), 'https://fawxzzy.com/apps'), false, 'two canonical links');
+  assert.equal(hasExactCanonicalLink(appsHtml.replace(link, '<link rel="canonical" rel="canonical" href="https://fawxzzy.com/apps"/>'),
+    'https://fawxzzy.com/apps'), false, 'duplicate attribute');
+});
+
+test('the Projects shell check parses a real saved page and stays strict', () => {
+  assert.deepEqual(verifyProjectsPublicHtml(projectsHtml, digest, snapshot), { noindex: true, boardCount: 0, publicCardCount: 0 });
+  assert.ok(projectsHtml.includes('<meta name="robots" content="noindex, nofollow"/>'), 'fixture is the real noindex shell');
+  assert.throws(() => verifyProjectsPublicHtml(projectsHtml.replace('noindex, nofollow', 'index, follow'), digest, snapshot), /no board data/u);
+  assert.throws(() => verifyProjectsPublicHtml(projectsHtml.replace('</body>', '<div class="project-card"></div></body>'), digest, snapshot), /no board data/u);
+  assert.throws(() => verifyProjectsPublicHtml(projectsHtml.replace('</body>', `<p>${card.id}</p></body>`), digest, snapshot), /no board data/u);
 });
