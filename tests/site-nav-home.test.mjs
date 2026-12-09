@@ -85,3 +85,75 @@ test("the home smoke script requires the career mailto; the page and its Person 
   assert.match(read("src/app/page.tsx"), /email: portfolioContact\.email/);
   assert.match(read("src/components/portfolio/portfolio-experience.tsx"), /mailto:\$\{portfolioContact\.email\}/);
 });
+
+/**
+ * 2026-12-09: https://fawxzzy.com/login said "Sign-in is unavailable right now" while
+ * https://account.fawxzzy.com/login worked. Every account page is in the one static export, so the
+ * hub serves it too, but `resolvePortalAuthAdapter` only runs live on the account origin and the
+ * hub copy fell to `setup-pending`. Owner decision: the hub sends account pages to the account
+ * host. Same class as the Home link above: one origin check (`classifyRuntimeOrigin`) decides.
+ */
+const { accountHostRedirectUrl } = loadPortalModule("src/config/account.ts");
+
+test("on the hub every account page goes to the same address on the account host, query and hash kept", () => {
+  const cases = [
+    ["https://fawxzzy.com/login", "https://account.fawxzzy.com/login"],
+    ["https://fawxzzy.com/login?returnTo=%2Faccount", "https://account.fawxzzy.com/login?returnTo=%2Faccount"],
+    ["https://fawxzzy.com/login?app=fitness&intent=signup", "https://account.fawxzzy.com/login?app=fitness&intent=signup"],
+    ["https://fawxzzy.com/account", "https://account.fawxzzy.com/account"],
+    ["https://fawxzzy.com/reset-password?recovery=1&app=mazer", "https://account.fawxzzy.com/reset-password?recovery=1&app=mazer"],
+    ["https://fawxzzy.com/signout?app=fitness", "https://account.fawxzzy.com/signout?app=fitness"],
+    ["https://fawxzzy.com/auth/callback?code=abc#state=x", "https://account.fawxzzy.com/auth/callback?code=abc#state=x"],
+    ["https://fawxzzy.com/auth/confirm?token_hash=t&type=signup", "https://account.fawxzzy.com/auth/confirm?token_hash=t&type=signup"],
+    ["https://fawxzzy.com/oauth/authorize?authorization_id=abc", "https://account.fawxzzy.com/oauth/authorize?authorization_id=abc"],
+  ];
+  for (const [from, to] of cases) assert.equal(accountHostRedirectUrl(from), to, from);
+});
+
+test("the account host, local, preview and foreign origins never redirect (no loop on the account host)", () => {
+  for (const href of [
+    "https://account.fawxzzy.com/login",
+    "https://account.fawxzzy.com/login?returnTo=%2Faccount",
+    "http://127.0.0.1:3210/login",
+    "http://localhost:3000/account",
+    "https://fawxzzyweb-abc123.vercel.app/login",
+    "https://account.fawxzzy.com.evil.test/login",
+    "https://evil.test/login",
+    "not a url",
+    "",
+  ]) {
+    assert.equal(accountHostRedirectUrl(href), null, href);
+  }
+});
+
+test("a hub path that starts with // cannot move the redirect off the account host", () => {
+  const target = new URL(accountHostRedirectUrl("https://fawxzzy.com//evil.test/login?x=1"));
+  assert.equal(target.origin, "https://account.fawxzzy.com");
+  assert.equal(target.pathname, "//evil.test/login");
+  assert.equal(target.search, "?x=1");
+});
+
+test("every portal page and the Mazer authorization page leave the hub before any Auth work starts", () => {
+  const hook = read("src/components/account/use-account-host-redirect.ts");
+  assert.match(hook, /accountHostRedirectUrl\(window\.location\.href\)/);
+  assert.match(hook, /window\.location\.replace\(target\)/);
+  const portal = read("src/components/account/account-portal.tsx");
+  assert.match(
+    portal,
+    /export function AccountPortal[\s\S]*?const leavingForAccountHost = useAccountHostRedirect\(\);\s*if \(leavingForAccountHost\) return null;\s*switch \(mode\)/,
+  );
+  const oauth = read("src/components/account/mazer-oauth-authorization.tsx");
+  assert.match(oauth, /hydrated && !leavingForAccountHost \? resolvePortalAuthAdapter\(window\.location\) : null/);
+  // Every route that renders the portal or the authorization page is covered by those two.
+  for (const page of [
+    "src/app/login/page.tsx",
+    "src/app/account/page.tsx",
+    "src/app/reset-password/page.tsx",
+    "src/app/signout/page.tsx",
+    "src/app/auth/callback/page.tsx",
+    "src/app/auth/confirm/page.tsx",
+  ]) {
+    assert.match(read(page), /<AccountPortal mode="/, page);
+  }
+  assert.match(read("src/app/oauth/authorize/page.tsx"), /<MazerOAuthAuthorization \/>/);
+});

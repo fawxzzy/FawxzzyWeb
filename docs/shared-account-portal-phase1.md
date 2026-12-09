@@ -53,6 +53,14 @@ Live Supabase adapter creation is limited to the exact canonical account origin 
 local development origins below. The public apex, `www`, every Vercel Preview, foreign host, and
 unlisted local port remain setup-pending even when public Supabase configuration is present.
 
+The public apex does not render its setup-pending copy of an account page (owner decision
+2026-12-09): `/login`, `/account`, `/reset-password`, `/signout`, `/auth/callback`,
+`/auth/confirm` and `/oauth/authorize` on `https://fawxzzy.com` leave, after hydration and before
+any Auth work, for the same path, query and hash on `https://account.fawxzzy.com`
+(`accountHostRedirectUrl` in `src/config/account.ts`, used by `useAccountHostRedirect`). `www`
+already 308s to the apex at the provider. The account origin, local test origins, Previews and
+foreign hosts never redirect, so the account host cannot loop. `/projects` keeps its own redirect.
+
 Browser key admission is fail-closed at two boundaries. Before Next.js can inline public
 configuration into a browser bundle, the build accepts only a modern `sb_publishable_...` key in
 the documented format or a well-formed legacy JWT whose decoded role is exactly `anon`. The same
