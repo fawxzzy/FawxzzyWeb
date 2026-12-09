@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { FirstPartyAnalytics } from "@/components/analytics/first-party-analytics";
+import { RenderFaultProbe } from "@/components/system/render-fault-probe";
 import { productIdentity } from "@/config/product";
 import "./globals.css";
 
@@ -95,6 +96,7 @@ export default function RootLayout({
         </a>
         <div className="safe-area-main">{children}</div>
         <FirstPartyAnalytics />
+        <RenderFaultProbe kind="root" />
       </body>
     </html>
   );

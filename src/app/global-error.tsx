@@ -8,10 +8,11 @@ import "./globals.css";
 
 type GlobalErrorProps = {
   error: Error & { digest?: string };
-  unstable_retry: () => void;
+  reset: () => void;
+  retry: () => void;
 };
 
-export default function GlobalError({ error, unstable_retry }: GlobalErrorProps) {
+export default function GlobalError({ error, retry }: GlobalErrorProps) {
   useEffect(() => {
     console.error("Fawxzzy root rendering failed.", error);
   }, [error]);
@@ -24,7 +25,7 @@ export default function GlobalError({ error, unstable_retry }: GlobalErrorProps)
           <div className="shell-container system-shell system-shell--global">
             <AuthStatus
               context={accountExperienceContexts.website}
-              dock={<AuthDock onClick={() => unstable_retry()}>{STATUS_COPY.tryAgain}</AuthDock>}
+              dock={<AuthDock onClick={() => retry()}>{STATUS_COPY.tryAgain}</AuthDock>}
               notice={PAGE_CRASH_NOTICE}
               state="crash"
               surface="crash"

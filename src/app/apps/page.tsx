@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { CatalogExperience } from "@/components/catalog/catalog-experience";
 import { StructuredData } from "@/components/seo/structured-data";
+import { RenderFaultProbe } from "@/components/system/render-fault-probe";
 import { productIdentity } from "@/config/product";
 import { apps } from "@/data/apps";
 import { catalogAppsStructuredData, publicPageMetadata, siteStructuredData } from "@/lib/seo";
@@ -21,6 +22,7 @@ export default function AppsPage() {
         id="fawxzzy-app-catalog-structured-data"
       />
       <CatalogExperience />
+      <RenderFaultProbe kind="route" />
     </>
   );
 }

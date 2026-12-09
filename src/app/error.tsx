@@ -10,10 +10,11 @@ import { PAGE_CRASH_NOTICE, STATUS_COPY } from "@/lib/auth/status-copy";
 
 type RouteErrorProps = {
   error: Error & { digest?: string };
-  unstable_retry: () => void;
+  reset: () => void;
+  retry: () => void;
 };
 
-export default function RouteError({ error, unstable_retry }: RouteErrorProps) {
+export default function RouteError({ error, retry }: RouteErrorProps) {
   useEffect(() => {
     console.error("Fawxzzy route rendering failed.", error);
   }, [error]);
@@ -25,7 +26,7 @@ export default function RouteError({ error, unstable_retry }: RouteErrorProps) {
         <SiteNav current="apps" />
         <AuthStatus
           context={accountExperienceContexts.website}
-          dock={<AuthDock onClick={() => unstable_retry()}>{STATUS_COPY.tryAgain}</AuthDock>}
+          dock={<AuthDock onClick={() => retry()}>{STATUS_COPY.tryAgain}</AuthDock>}
           notice={PAGE_CRASH_NOTICE}
           state="crash"
           surface="crash"
