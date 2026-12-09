@@ -272,6 +272,32 @@ export function isLiveAccountAdapterOrigin(rawOrigin: string) {
  */
 export const accountProjectsUrl = `${accountContract.canonicalOrigin}/projects`;
 
+/**
+ * Where an account-only page (sign-in, account, reset, sign-out, the email-link landings, Mazer
+ * authorization) should send this browser instead of rendering. Those pages are in every
+ * deployment's static export, so the public hub (fawxzzy.com; www.fawxzzy.com already 308s to it
+ * at the provider) serves them too, but the Auth adapter runs only on the account origin and the
+ * hub copy showed "Sign-in is unavailable right now". On the hub the answer is the same path,
+ * query and hash on the account origin (a `returnTo`, `app` or link token survives). Every other
+ * origin (the account origin itself, local test, preview, foreign) gets null, so the account host
+ * can never loop. The path is set on a URL object, never parsed relative to a base, so a path
+ * that starts with "//" cannot change the host.
+ */
+export function accountHostRedirectUrl(rawHref: string): string | null {
+  let current: URL;
+  try {
+    current = new URL(rawHref);
+  } catch {
+    return null;
+  }
+  if (classifyRuntimeOrigin(current.origin) !== "hub") return null;
+  const target = new URL(accountContract.canonicalOrigin);
+  target.pathname = current.pathname;
+  target.search = current.search;
+  target.hash = current.hash;
+  return target.href;
+}
+
 export function accountCanonicalUrl(path: string) {
   return new URL(path, accountContract.canonicalOrigin).href;
 }

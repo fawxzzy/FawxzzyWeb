@@ -7,6 +7,7 @@ import {
   classifyRuntimeOrigin,
 } from "@/config/account";
 import { resolvePortalAuthAdapter } from "@/lib/auth/browser-adapter";
+import { useAccountHostRedirect } from "@/components/account/use-account-host-redirect";
 import { loaderHoldRemainingMs } from "@/lib/auth/mazer-loader-timing";
 import { MAZER_LOADER_ICON_DATA_URI } from "@/components/account/mazer-loader-icon";
 import {
@@ -94,9 +95,13 @@ export function MazerOAuthAuthorization() {
   const [busy, setBusy] = useState(false);
   const [state, setState] = useState<AuthorizationState>({ kind: "loading" });
   const hydrated = useSyncExternalStore(emptySubscribe, () => true, () => false);
+  // On the public hub the request leaves for the account origin with its authorization_id intact
+  // (the loader stays up), instead of bouncing back to Mazer with "unavailable". No resolution means
+  // the flow below never starts there.
+  const leavingForAccountHost = useAccountHostRedirect();
   const resolution = useMemo(
-    () => hydrated ? resolvePortalAuthAdapter(window.location) : null,
-    [hydrated],
+    () => hydrated && !leavingForAccountHost ? resolvePortalAuthAdapter(window.location) : null,
+    [hydrated, leavingForAccountHost],
   );
 
   useEffect(() => {

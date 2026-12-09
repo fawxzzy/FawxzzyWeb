@@ -15,6 +15,7 @@ import {
   sanitizePostAuthReturnTarget,
   sanitizeReturnTarget,
 } from "@/config/account-return";
+import { useAccountHostRedirect } from "@/components/account/use-account-host-redirect";
 import { syncOwnerHint, writeOwnerHint } from "@/lib/projects/owner-hint-sync";
 import {
   callbackReceiptKey,
@@ -2619,6 +2620,11 @@ function SignOutPanel({
 export function AccountPortal({ mode }: { mode: PortalMode }) {
   const resolution = useAdapterResolution();
   const context = useAccountExperienceContext();
+  // On the public hub every portal page leaves for the account origin (same path, query and hash)
+  // instead of showing "Sign-in is unavailable". Nothing mounts meanwhile, so no panel reads,
+  // scrubs or acts on the address before it is carried over.
+  const leavingForAccountHost = useAccountHostRedirect();
+  if (leavingForAccountHost) return null;
 
   switch (mode) {
     case "login":
