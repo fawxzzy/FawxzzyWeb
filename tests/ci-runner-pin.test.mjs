@@ -73,6 +73,11 @@ test('the composite setup action is the only place that installs Playwright syst
   const action = readFileSync(path.join(root, '.github', 'actions', 'setup', 'action.yml'), 'utf8');
   assert.match(action, /playwright install --with-deps chromium webkit/u);
   assert.match(action, /playwright install-deps chromium webkit/u);
+  // Browser builds are per distro release; a cache saved on one image must not be restored on another
+  // (webkit from ubuntu-26.04 cannot load libicudata.so.78 on ubuntu-24.04).
+  const cacheKey = /key:\s*(playwright-[^\n]+)/u.exec(action)?.[1] ?? '';
+  assert.match(cacheKey, /steps\.pw\.outputs\.os/u, 'the Playwright cache key must include the runner OS release');
+  assert.match(action, /os-release/u);
   for (const file of workflowFiles) {
     const direct = splitJobs(read(file)).map(analyzeJob).filter((job) => job.installsDirectly);
     assert.deepEqual(direct.map((job) => job.id), [], `${file} installs system packages outside the setup action; pin and cover it here`);
