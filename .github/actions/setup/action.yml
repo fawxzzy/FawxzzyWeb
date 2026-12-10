@@ -24,7 +24,11 @@ runs:
       if: inputs.browsers == 'true'
       id: pw
       shell: bash
-      run: echo "version=$(npx playwright --version | tr ' ' '-')" >> "$GITHUB_OUTPUT"
+      run: |
+        echo "version=$(npx playwright --version | tr ' ' '-')" >> "$GITHUB_OUTPUT"
+        # Playwright downloads a build per distro release (webkit links against that release's libicu), so the
+        # cache must be keyed by it: a cache saved on ubuntu-26.04 fails to launch on ubuntu-24.04.
+        echo "os=$(. /etc/os-release && echo "${ID}-${VERSION_ID}")" >> "$GITHUB_OUTPUT"
 
     - name: Cache Playwright browsers
       if: inputs.browsers == 'true'
@@ -32,7 +36,7 @@ runs:
       uses: actions/cache@v6
       with:
         path: ~/.cache/ms-playwright
-        key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}-chromium-webkit
+        key: playwright-${{ steps.pw.outputs.os }}-${{ steps.pw.outputs.version }}-chromium-webkit
 
     - name: Install browsers
       if: inputs.browsers == 'true' && steps.pw-cache.outputs.cache-hit != 'true'
