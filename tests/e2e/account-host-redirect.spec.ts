@@ -122,11 +122,26 @@ test("a hub page that is not an account page stays on the hub", async ({ context
   expect(accountHits).toEqual([]);
 });
 
-test("with JavaScript on, the no-JavaScript card never shows on the account host", async ({ context, page }) => {
+test("with JavaScript on, the no-JavaScript rule is inert and the panel shows", async ({ context, page }) => {
   await fixture(context, { accountHostServesBuild: true });
   await page.goto(`${ACCOUNT}/login`);
   await expect(page.getByRole("textbox", { name: "Email or username" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "JavaScript is off" })).toHaveCount(0);
+  // The panel after the noscript card is displayed (not display: none)...
+  const panel = page.locator("[data-auth-noscript] ~ .auth-surface, [data-auth-noscript] ~ [data-auth-js-panel]");
+  await expect(panel).toHaveCount(1);
+  await expect(panel).toBeVisible();
+  expect(await panel.evaluate((element) => getComputedStyle(element).display)).not.toBe("none");
+  // ...and the hide rule is not in any applied stylesheet (noscript content is inert text here).
+  const hideRuleApplied = await page.evaluate(() =>
+    Array.from(document.styleSheets).some((sheet) => {
+      try {
+        return Array.from(sheet.cssRules).some((rule) => rule.cssText.includes("data-auth-noscript"));
+      } catch {
+        return false;
+      }
+    }),
+  );
+  expect(hideRuleApplied).toBe(false);
 });
 
 test.describe("with JavaScript off", () => {
@@ -157,10 +172,12 @@ test.describe("with JavaScript off", () => {
         const card = page.locator('[data-auth-surface="noscript"]');
         await expect(card.locator(".auth-title")).toHaveText("JavaScript is off");
         await expect(card.locator(".auth-title")).toBeVisible();
-        await expect(card.locator(".auth-lead")).toHaveText("Your Fawxzzy account needs JavaScript. Turn it on, then tap Continue.");
-        await expect(card.locator("a.auth-dock__button")).toHaveText("Continue");
-        await expect(card.locator("a.auth-dock__button")).toBeVisible();
-        await expect(card.locator("a.auth-dock__button")).toHaveAttribute("href", `${ACCOUNT}${bare}`);
+        await expect(card.locator(".auth-lead")).toHaveText("Your account needs JavaScript. Turn it on, then reload this page.");
+        // No link: without JavaScript a link cannot carry the query or hash; a reload keeps both.
+        await expect(card.locator("a, button")).toHaveCount(0);
+        const panel = page.locator("[data-auth-noscript] ~ .auth-surface, [data-auth-noscript] ~ [data-auth-js-panel]");
+        await expect(panel).toHaveCount(1);
+        await expect(panel).toBeHidden();
         // The panel that cannot work without JavaScript is hidden: no field, no Mazer loader.
         await expect(page.locator("main input:visible, main form:visible")).toHaveCount(0);
         await expect(page.locator(".oauth-bare:visible")).toHaveCount(0);
@@ -170,6 +187,26 @@ test.describe("with JavaScript off", () => {
       });
     }
   }
+
+  test("the card hides only the panel; another sibling stays visible", async ({ context, page }) => {
+    await fixture(context, { accountHostServesBuild: true });
+    // Serve the real /login HTML with an extra element right after the card, so it is a later
+    // sibling of the noscript element just like the panel (a "~ *" rule would hide it too).
+    await context.route(`${ACCOUNT}/login`, async (route) => {
+      const response = await route.fetch({ url: `${localOrigin}/login` });
+      const html = await response.text();
+      const withSibling = html.replace(
+        /(<noscript data-auth-noscript="">[\s\S]*?<\/noscript>)/,
+        '$1<p data-e2e-sibling="">Another part of the page</p>',
+      );
+      expect(withSibling).not.toBe(html);
+      await route.fulfill({ response, body: withSibling });
+    });
+    await page.goto(`${ACCOUNT}/login`);
+    await expect(page.locator('[data-auth-surface="noscript"] .auth-title')).toBeVisible();
+    await expect(page.locator("[data-e2e-sibling]")).toBeVisible();
+    await expect(page.locator("[data-auth-noscript] ~ .auth-surface, [data-auth-noscript] ~ [data-auth-js-panel]")).toBeHidden();
+  });
 
   test("/operations still forwards to /projects", async ({ context, page }) => {
     await fixture(context, { accountHostServesBuild: true });

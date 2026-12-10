@@ -194,7 +194,7 @@ export const AUTH_COPY = {
     deleteWarning: "Deleting your account removes:",
     pageNotFound: STATUS_COPY.pageNotFoundLead,
     startAgainIn: (app: AuthAppName) => `Go back to ${app} and tap Sign in to start again.`,
-    needsJavaScript: "Your Fawxzzy account needs JavaScript. Turn it on, then tap Continue.",
+    needsJavaScript: "Your account needs JavaScript. Turn it on, then reload this page.",
   },
   field: {
     identifier: "Email or username",

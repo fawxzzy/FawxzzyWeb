@@ -155,7 +155,7 @@ test("every portal page and the Mazer authorization page leave the hub before an
  * scans src/app for every page that renders the portal or the Mazer authorization page and fails
  * when the list and the pages disagree in either direction.
  */
-const { accountHostOnlyPaths, isAccountHostOnlyPath, accountCanonicalUrl, accountHostOnlyUrl, accountUrls } =
+const { accountHostOnlyPaths, isAccountHostOnlyPath, accountCanonicalUrl, accountUrls } =
   loadPortalModule("src/config/account.ts");
 
 function appPages(dir = "src/app") {
@@ -237,7 +237,6 @@ test("a recovery token in the hash survives the hub redirect byte for byte", () 
 
 test("cross-host URL builders refuse a path that could name another host", () => {
   assert.equal(accountCanonicalUrl("/login"), "https://account.fawxzzy.com/login");
-  assert.equal(accountHostOnlyUrl("oauthAuthorize"), "https://account.fawxzzy.com/oauth/authorize");
   for (const bad of ["//evil.test/login", "evil.test/login", "https://evil.test/", "/\\evil.test", ""]) {
     assert.throws(() => accountCanonicalUrl(bad), /root-relative site path/, bad);
   }
@@ -251,22 +250,27 @@ test("cross-host URL builders refuse a path that could name another host", () =>
 /**
  * With JavaScript off an account page used to show a sign-in form that cannot submit (and the hub
  * cannot redirect). Every account-only page renders the noscript card directly before its panel;
- * the card hides what follows and links to the same page on the account host. No meta refresh: the
- * same HTML is served on the account host, where it would reload forever.
+ * the card hides only the panel (an Auth surface or data-auth-js-panel; never every later sibling) and asks for a
+ * reload with JavaScript on: a reload keeps the query and hash, a link would drop them. No meta
+ * refresh: the same HTML is served on the account host, where it would reload forever.
  */
 test("every account-only page shows the no-JavaScript card instead of a dead panel", () => {
   const card = read("src/components/account/account-host-noscript.tsx");
   assert.match(card, /<noscript data-auth-noscript="">/);
-  assert.match(card, /\[data-auth-noscript\]~\*\{display:none!important\}/);
-  assert.match(card, /<AuthDock href=\{accountHostOnlyUrl\(page\)\}>/);
+  assert.match(
+    card,
+    /"\[data-auth-noscript\]~\.auth-surface,\[data-auth-noscript\]~\[data-auth-js-panel\]\{display:none!important\}"/,
+  );
+  assert.doesNotMatch(card, /~ ?\*/, "the hide rule is scoped to the marked panel, never every later sibling");
+  assert.doesNotMatch(stripCodeComments(card), /AuthDock|href=/, "no link: it would drop the query and hash");
   assert.doesNotMatch(stripCodeComments(card), /http-?equiv|refresh/i, "no meta refresh on account pages");
   const portal = read("src/components/account/account-portal.tsx");
   assert.match(
     portal,
-    /if \(leavingForAccountHost\) return null;[\s\S]*?<AccountHostNoScript page=\{mode\} \/>\s*<PortalPanel /,
+    /if \(leavingForAccountHost\) return null;[\s\S]*?<AccountHostNoScript \/>\s*<PortalPanel /,
   );
   const oauth = read("src/components/account/mazer-oauth-authorization.tsx");
-  assert.match(oauth, /<AccountHostNoScript app="mazer" page="oauthAuthorize" \/>\s*<div aria-busy="true" className="oauth-bare"/);
+  assert.match(oauth, /<AccountHostNoScript app="mazer" \/>\s*<div \{\.\.\.accountHostJsPanelAttribute\} aria-busy="true" className="oauth-bare"/);
 });
 
 test("the /operations forwarder also moves with JavaScript off, to a different path", () => {

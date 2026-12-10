@@ -2628,10 +2628,10 @@ export function AccountPortal({ mode }: { mode: PortalMode }) {
   if (leavingForAccountHost) return null;
 
   // With JavaScript off the panel below cannot work (and the hub cannot redirect): the noscript card
-  // hides it and links to this page on the account host. Inert whenever JavaScript runs.
+  // hides it and asks for a reload with JavaScript on. Inert whenever JavaScript runs.
   return (
     <>
-      <AccountHostNoScript page={mode} />
+      <AccountHostNoScript />
       <PortalPanel context={context} mode={mode} resolution={resolution} />
     </>
   );

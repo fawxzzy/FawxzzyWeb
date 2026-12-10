@@ -276,8 +276,8 @@ export const accountProjectsUrl = `${accountContract.canonicalOrigin}/projects`;
 /**
  * The account-only pages: every route that renders `AccountPortal` (keyed by its `mode`) or the
  * Mazer authorization page. They work only on the account origin, where the Auth adapter runs.
- * This is the one list: `accountHostRedirectUrl` redirects nothing else, the no-JavaScript
- * fallback links to these, and tests/site-nav-home.test.mjs fails when a page under src/app renders
+ * This is the one list: `accountHostRedirectUrl` redirects nothing else, and
+ * tests/site-nav-home.test.mjs fails when a page under src/app renders
  * the portal or the authorization page at a path that is not here (or a path here has no page).
  */
 export const accountHostOnlyPaths = {
@@ -290,19 +290,12 @@ export const accountHostOnlyPaths = {
   oauthAuthorize: "/oauth/authorize",
 } as const;
 
-export type AccountHostOnlyPage = keyof typeof accountHostOnlyPaths;
-
 const accountHostOnlyPathSet = new Set<string>(Object.values(accountHostOnlyPaths));
 
 /** True for an account-only page path, with or without one trailing slash; never a prefix match. */
 export function isAccountHostOnlyPath(pathname: string) {
   const bare = pathname.length > 1 && pathname.endsWith("/") ? pathname.slice(0, -1) : pathname;
   return accountHostOnlyPathSet.has(bare);
-}
-
-/** The bare account-origin address of an account-only page (no query or hash). */
-export function accountHostOnlyUrl(page: AccountHostOnlyPage) {
-  return accountCanonicalUrl(accountHostOnlyPaths[page]);
 }
 
 /**
