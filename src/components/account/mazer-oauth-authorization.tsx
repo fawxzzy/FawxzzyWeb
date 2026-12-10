@@ -8,6 +8,7 @@ import {
 } from "@/config/account";
 import { resolvePortalAuthAdapter } from "@/lib/auth/browser-adapter";
 import { useAccountHostRedirect } from "@/components/account/use-account-host-redirect";
+import { accountHostJsPanelAttribute, AccountHostNoScript } from "@/components/account/account-host-noscript";
 import { loaderHoldRemainingMs } from "@/lib/auth/mazer-loader-timing";
 import { MAZER_LOADER_ICON_DATA_URI } from "@/components/account/mazer-loader-icon";
 import {
@@ -324,15 +325,20 @@ export function MazerOAuthAuthorization() {
     // Mazer's loader, not a card: opaque #02080f from the first paint, the Mazer icon with its soft
     // ring fading in after 150 ms, no text, no scroll. The only text is for screen readers. The icon
     // is an inline data URI so nothing is requested and nothing pops in.
+    // With JavaScript off the loader would spin forever: the noscript card hides it and asks for
+    // a reload with JavaScript on (inert whenever JavaScript runs).
     return (
-      <div aria-busy="true" className="oauth-bare" role="status">
-        <span className="sr-only">Checking your sign-in.</span>
-        <div aria-hidden="true" className="oauth-bare__stage">
-          <span className="oauth-bare__ring" />
-          {/* eslint-disable-next-line @next/next/no-img-element -- inline data URI, sized up front */}
-          <img alt="" className="oauth-bare__icon" decoding="sync" height={256} src={MAZER_LOADER_ICON_DATA_URI} width={256} />
+      <>
+        <AccountHostNoScript app="mazer" />
+        <div {...accountHostJsPanelAttribute} aria-busy="true" className="oauth-bare" role="status">
+          <span className="sr-only">Checking your sign-in.</span>
+          <div aria-hidden="true" className="oauth-bare__stage">
+            <span className="oauth-bare__ring" />
+            {/* eslint-disable-next-line @next/next/no-img-element -- inline data URI, sized up front */}
+            <img alt="" className="oauth-bare__icon" decoding="sync" height={256} src={MAZER_LOADER_ICON_DATA_URI} width={256} />
+          </div>
         </div>
-      </div>
+      </>
     );
   }
   const mazer = accountExperienceContexts.mazer;

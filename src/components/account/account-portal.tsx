@@ -16,6 +16,7 @@ import {
   sanitizeReturnTarget,
 } from "@/config/account-return";
 import { useAccountHostRedirect } from "@/components/account/use-account-host-redirect";
+import { AccountHostNoScript } from "@/components/account/account-host-noscript";
 import { syncOwnerHint, writeOwnerHint } from "@/lib/projects/owner-hint-sync";
 import {
   callbackReceiptKey,
@@ -2626,6 +2627,25 @@ export function AccountPortal({ mode }: { mode: PortalMode }) {
   const leavingForAccountHost = useAccountHostRedirect();
   if (leavingForAccountHost) return null;
 
+  // With JavaScript off the panel below cannot work (and the hub cannot redirect): the noscript card
+  // hides it and asks for a reload with JavaScript on. Inert whenever JavaScript runs.
+  return (
+    <>
+      <AccountHostNoScript />
+      <PortalPanel context={context} mode={mode} resolution={resolution} />
+    </>
+  );
+}
+
+function PortalPanel({
+  context,
+  mode,
+  resolution,
+}: {
+  context: AccountExperienceContext;
+  mode: PortalMode;
+  resolution: ReturnType<typeof useAdapterResolution>;
+}) {
   switch (mode) {
     case "login":
       return <LoginPanel context={context} resolution={resolution} />;

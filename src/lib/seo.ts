@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { productIdentity } from "@/config/product";
+import { assertSiteRootPath } from "@/lib/site-path";
 import type { CatalogApp } from "@/data/apps";
 
 const defaultSocialImage = productIdentity.linkPreview;
@@ -13,7 +14,9 @@ export const publicIndexableRoutes = [
   "/legal/mazer/terms",
 ] as const;
 
+/** The public-origin URL of a fixed site path (see `assertSiteRootPath`: no "//host" path). */
 export function absolutePublicUrl(path: string) {
+  assertSiteRootPath(path);
   return new URL(path, productIdentity.canonicalOrigin).href;
 }
 

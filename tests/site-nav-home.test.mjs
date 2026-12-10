@@ -127,10 +127,11 @@ test("the account host, local, preview and foreign origins never redirect (no lo
 });
 
 test("a hub path that starts with // cannot move the redirect off the account host", () => {
-  const target = new URL(accountHostRedirectUrl("https://fawxzzy.com//evil.test/login?x=1"));
-  assert.equal(target.origin, "https://account.fawxzzy.com");
-  assert.equal(target.pathname, "//evil.test/login");
-  assert.equal(target.search, "?x=1");
+  // Since the allowlist (2026-12-09) such a path is not an account-only page at all, so nothing is
+  // built; the URL-object assignment stays as the second line of defence.
+  for (const href of ["https://fawxzzy.com//evil.test/login?x=1", "https://fawxzzy.com//login", "https://fawxzzy.com///login"]) {
+    assert.equal(accountHostRedirectUrl(href), null, href);
+  }
 });
 
 test("every portal page and the Mazer authorization page leave the hub before any Auth work starts", () => {
@@ -140,20 +141,143 @@ test("every portal page and the Mazer authorization page leave the hub before an
   const portal = read("src/components/account/account-portal.tsx");
   assert.match(
     portal,
-    /export function AccountPortal[\s\S]*?const leavingForAccountHost = useAccountHostRedirect\(\);\s*if \(leavingForAccountHost\) return null;\s*switch \(mode\)/,
+    /export function AccountPortal[\s\S]*?const leavingForAccountHost = useAccountHostRedirect\(\);\s*if \(leavingForAccountHost\) return null;\s/,
   );
   const oauth = read("src/components/account/mazer-oauth-authorization.tsx");
   assert.match(oauth, /hydrated && !leavingForAccountHost \? resolvePortalAuthAdapter\(window\.location\) : null/);
-  // Every route that renders the portal or the authorization page is covered by those two.
-  for (const page of [
-    "src/app/login/page.tsx",
-    "src/app/account/page.tsx",
-    "src/app/reset-password/page.tsx",
-    "src/app/signout/page.tsx",
-    "src/app/auth/callback/page.tsx",
-    "src/app/auth/confirm/page.tsx",
-  ]) {
-    assert.match(read(page), /<AccountPortal mode="/, page);
-  }
-  assert.match(read("src/app/oauth/authorize/page.tsx"), /<MazerOAuthAuthorization \/>/);
+  // Every route that renders the portal or the authorization page is covered by those two (the
+  // route list itself is pinned against accountHostOnlyPaths below).
 });
+
+/**
+ * 2026-12-09 review of #254: the helper used to redirect ANY hub path it was handed. It now
+ * redirects only the account-only pages, and `accountHostOnlyPaths` is the one list of them: this
+ * scans src/app for every page that renders the portal or the Mazer authorization page and fails
+ * when the list and the pages disagree in either direction.
+ */
+const { accountHostOnlyPaths, isAccountHostOnlyPath, accountCanonicalUrl, accountUrls } =
+  loadPortalModule("src/config/account.ts");
+
+function appPages(dir = "src/app") {
+  const out = [];
+  for (const entry of readdirSync(resolve(root, dir), { withFileTypes: true })) {
+    const path = `${dir}/${entry.name}`;
+    if (entry.isDirectory()) out.push(...appPages(path));
+    else if (entry.name === "page.tsx") out.push(path);
+  }
+  return out;
+}
+
+function routeOf(pageFile) {
+  const route = pageFile.slice("src/app".length, -"/page.tsx".length).replace(/\/\([^/]+\)/g, "");
+  return route || "/";
+}
+
+test("accountHostOnlyPaths names exactly the routes that render an account-only page", () => {
+  const found = new Map();
+  for (const page of appPages()) {
+    const source = read(page);
+    const portal = source.match(/<AccountPortal mode="([a-z]+)"/);
+    if (portal) found.set(portal[1], routeOf(page));
+    if (/<MazerOAuthAuthorization \/>/.test(source)) found.set("oauthAuthorize", routeOf(page));
+  }
+  assert.ok(found.size >= 7, `expected at least 7 account-only pages, found ${found.size}`);
+  assert.deepEqual(Object.fromEntries([...found].sort()), Object.fromEntries(Object.entries(accountHostOnlyPaths).sort()));
+});
+
+test("on the hub a page that is not account-only is never redirected", () => {
+  for (const href of [
+    "https://fawxzzy.com/",
+    "https://fawxzzy.com/apps",
+    "https://fawxzzy.com/apps?compatibility=discover",
+    "https://fawxzzy.com/privacy",
+    "https://fawxzzy.com/terms",
+    "https://fawxzzy.com/legal/mazer/privacy",
+    "https://fawxzzy.com/projects",
+    "https://fawxzzy.com/operations",
+    "https://fawxzzy.com/loginx",
+    "https://fawxzzy.com/login-help",
+    "https://fawxzzy.com/login/extra",
+    "https://fawxzzy.com/LOGIN",
+    "https://fawxzzy.com/auth",
+    "https://fawxzzy.com/auth/other",
+    "https://fawxzzy.com/account/extra",
+    "https://fawxzzy.com/oauth",
+    "https://fawxzzy.com//evil.test/login",
+    "https://fawxzzy.com/not-found#access_token=fake",
+  ]) {
+    assert.equal(accountHostRedirectUrl(href), null, href);
+  }
+});
+
+test("every account-only path redirects, with one trailing slash too, path query and hash exact", () => {
+  for (const path of Object.values(accountHostOnlyPaths)) {
+    for (const variant of [path, `${path}/`]) {
+      const suffix = "?a=1&b=%2F#c=d&type=recovery";
+      assert.equal(
+        accountHostRedirectUrl(`https://fawxzzy.com${variant}${suffix}`),
+        `https://account.fawxzzy.com${variant}${suffix}`,
+        variant,
+      );
+    }
+  }
+  assert.equal(isAccountHostOnlyPath("/"), false);
+  assert.equal(isAccountHostOnlyPath("//"), false);
+  // The recovery link the emails carry is the reset page with a query.
+  assert.equal(new URL(accountUrls.recovery).pathname, accountHostOnlyPaths.reset);
+});
+
+test("a recovery token in the hash survives the hub redirect byte for byte", () => {
+  const hash = "#access_token=fake-not-a-real-token.aaa.bbb&expires_at=1&expires_in=3600&refresh_token=fake-refresh&token_type=bearer&type=recovery";
+  assert.equal(
+    accountHostRedirectUrl(`https://fawxzzy.com/reset-password?recovery=1&app=mazer${hash}`),
+    `https://account.fawxzzy.com/reset-password?recovery=1&app=mazer${hash}`,
+  );
+});
+
+test("cross-host URL builders refuse a path that could name another host", () => {
+  assert.equal(accountCanonicalUrl("/login"), "https://account.fawxzzy.com/login");
+  for (const bad of ["//evil.test/login", "evil.test/login", "https://evil.test/", "/\\evil.test", ""]) {
+    assert.throws(() => accountCanonicalUrl(bad), /root-relative site path/, bad);
+  }
+  const { absolutePublicUrl } = loadPortalModule("src/lib/seo.ts");
+  assert.equal(absolutePublicUrl("/apps"), "https://fawxzzy.com/apps");
+  for (const bad of ["//evil.test/x", "x", "https://evil.test/"]) {
+    assert.throws(() => absolutePublicUrl(bad), /root-relative site path/, bad);
+  }
+});
+
+/**
+ * With JavaScript off an account page used to show a sign-in form that cannot submit (and the hub
+ * cannot redirect). Every account-only page renders the noscript card directly before its panel;
+ * the card hides only the panel (an Auth surface or data-auth-js-panel; never every later sibling) and asks for a
+ * reload with JavaScript on: a reload keeps the query and hash, a link would drop them. No meta
+ * refresh: the same HTML is served on the account host, where it would reload forever.
+ */
+test("every account-only page shows the no-JavaScript card instead of a dead panel", () => {
+  const card = read("src/components/account/account-host-noscript.tsx");
+  assert.match(card, /<noscript data-auth-noscript="">/);
+  assert.match(
+    card,
+    /"\[data-auth-noscript\]~\.auth-surface,\[data-auth-noscript\]~\[data-auth-js-panel\]\{display:none!important\}"/,
+  );
+  assert.doesNotMatch(card, /~ ?\*/, "the hide rule is scoped to the marked panel, never every later sibling");
+  assert.doesNotMatch(stripCodeComments(card), /AuthDock|href=/, "no link: it would drop the query and hash");
+  assert.doesNotMatch(stripCodeComments(card), /http-?equiv|refresh/i, "no meta refresh on account pages");
+  const portal = read("src/components/account/account-portal.tsx");
+  assert.match(
+    portal,
+    /if \(leavingForAccountHost\) return null;[\s\S]*?<AccountHostNoScript \/>\s*<PortalPanel /,
+  );
+  const oauth = read("src/components/account/mazer-oauth-authorization.tsx");
+  assert.match(oauth, /<AccountHostNoScript app="mazer" \/>\s*<div \{\.\.\.accountHostJsPanelAttribute\} aria-busy="true" className="oauth-bare"/);
+});
+
+test("the /operations forwarder also moves with JavaScript off, to a different path", () => {
+  const source = read("src/components/operations/operations-redirect.tsx");
+  assert.match(source, /<noscript>\s*<meta content="0;url=\/projects" httpEquiv="refresh" \/>\s*<\/noscript>/);
+});
+
+function stripCodeComments(source) {
+  return source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|\s)\/\/.*$/gm, "$1");
+}

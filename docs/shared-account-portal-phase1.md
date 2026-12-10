@@ -60,6 +60,20 @@ any Auth work, for the same path, query and hash on `https://account.fawxzzy.com
 (`accountHostRedirectUrl` in `src/config/account.ts`, used by `useAccountHostRedirect`). `www`
 already 308s to the apex at the provider. The account origin, local test origins, Previews and
 foreign hosts never redirect, so the account host cannot loop. `/projects` keeps its own redirect.
+The helper redirects only the paths in `accountHostOnlyPaths` (the one list; a unit test pins it to
+the pages under `src/app` that render `AccountPortal` or the Mazer authorization page), so any
+other hub path gets no redirect.
+
+With JavaScript off neither the redirect nor any account panel can run. Every account page then
+shows a "JavaScript is off" status card (`AccountHostNoScript`, copy-matrix words) that asks the
+visitor to turn JavaScript on and reload the page. Only the dead panel is hidden (the Auth surface
+after the card, or the Mazer loader marked `data-auth-js-panel`; no other sibling, and no wrapper
+element, since the utility layout relies on `.account-utility-layout > .auth-surface`). A reload
+keeps the query and hash, and on the hub the
+redirect then carries them to the account host. There is no link: without JavaScript the static
+page cannot read the query or hash, so a link would drop a link token or `returnTo`. There is no
+automatic refresh either: the hub and the account host serve the same static HTML, so a meta
+refresh would reload the account host forever (WebKit reloads even when only the hash differs).
 
 Browser key admission is fail-closed at two boundaries. Before Next.js can inline public
 configuration into a browser bundle, the build accepts only a modern `sb_publishable_...` key in
