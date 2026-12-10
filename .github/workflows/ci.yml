@@ -23,7 +23,9 @@ jobs:
     # Every `npm run verify` step except the final Playwright step (lint, node tests, build, discovery,
     # owner-board-static, lifeline smoke, visual regression). The step list is read from package.json.
     name: Static checks
-    runs-on: ubuntu-latest
+    # Pinned: ubuntu-latest moved to 26.04, where Playwright `install-deps` could not locate its apt packages
+    # (run 48458813870). Revisit when Playwright supports the newer image. tests/ci-runner-pin.test.mjs enforces this.
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -47,7 +49,8 @@ jobs:
     # "fast" is every other spec, so the entries below partition the full 820-test run (13 + 118 + 131 + 558).
     # Per-file wall time dominates, which is why the slow specs are isolated instead of count-sharded.
     name: E2E ${{ matrix.name }}
-    runs-on: ubuntu-latest
+    # Pinned: same reason as Static checks (Playwright system packages are not installable on 26.04).
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
@@ -89,7 +92,8 @@ jobs:
 
   visual-evidence:
     name: Visual evidence
-    runs-on: ubuntu-latest
+    # Pinned: same reason as Static checks (Playwright system packages are not installable on 26.04).
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
         uses: actions/checkout@v7
