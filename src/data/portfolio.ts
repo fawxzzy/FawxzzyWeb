@@ -123,7 +123,7 @@ export const portfolioProjects: readonly PortfolioProject[] = [
       "Kept a human in the loop: every AI-generated change gets a human sign-off before it ships.",
     ],
     proof: [
-      "10 tagged releases (v0.1.3 to v0.79.0)",
+      "7 tagged releases (v0.54.0 to v0.81.0)",
       "MIT license",
       "381 test files",
       "14 CI workflows",
