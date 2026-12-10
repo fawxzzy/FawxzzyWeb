@@ -178,6 +178,8 @@ export const AUTH_COPY = {
     changeEmail: "Change email",
     changeMazerName: "Change Mazer name",
     deleteAccount: "Delete account",
+    // Account pages with JavaScript off (AccountHostNoScript): every account screen needs it.
+    javaScriptOff: "JavaScript is off",
   },
   lead: {
     resetRequest: "We will email a reset link to the address on your account.",
@@ -192,6 +194,7 @@ export const AUTH_COPY = {
     deleteWarning: "Deleting your account removes:",
     pageNotFound: STATUS_COPY.pageNotFoundLead,
     startAgainIn: (app: AuthAppName) => `Go back to ${app} and tap Sign in to start again.`,
+    needsJavaScript: "Your Fawxzzy account needs JavaScript. Turn it on, then tap Continue.",
   },
   field: {
     identifier: "Email or username",

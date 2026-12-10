@@ -94,6 +94,7 @@ test("portal components hold no string literal or JSX text over the length cap",
   for (const file of [
     "src/components/account/account-portal.tsx",
     "src/components/account/mazer-oauth-authorization.tsx",
+    "src/components/account/account-host-noscript.tsx",
     "src/components/account/auth-surface.tsx",
     "src/components/account/auth-status.tsx",
     "src/config/account.ts",

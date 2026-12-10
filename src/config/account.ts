@@ -1,6 +1,7 @@
 import { apps } from "@/data/apps";
 import { authThemes } from "../../supabase/functions/_shared/auth-theme.mjs";
 import { productIdentity } from "@/config/product";
+import { assertSiteRootPath } from "@/lib/site-path";
 
 function requireAppOrigin(slug: "fitness" | "mazer") {
   const app = apps.find((candidate) => candidate.slug === slug);
@@ -273,15 +274,48 @@ export function isLiveAccountAdapterOrigin(rawOrigin: string) {
 export const accountProjectsUrl = `${accountContract.canonicalOrigin}/projects`;
 
 /**
+ * The account-only pages: every route that renders `AccountPortal` (keyed by its `mode`) or the
+ * Mazer authorization page. They work only on the account origin, where the Auth adapter runs.
+ * This is the one list: `accountHostRedirectUrl` redirects nothing else, the no-JavaScript
+ * fallback links to these, and tests/site-nav-home.test.mjs fails when a page under src/app renders
+ * the portal or the authorization page at a path that is not here (or a path here has no page).
+ */
+export const accountHostOnlyPaths = {
+  login: accountContract.loginPath,
+  account: accountContract.accountPath,
+  reset: "/reset-password",
+  signout: "/signout",
+  callback: accountContract.callbackPath,
+  confirm: accountContract.confirmPath,
+  oauthAuthorize: "/oauth/authorize",
+} as const;
+
+export type AccountHostOnlyPage = keyof typeof accountHostOnlyPaths;
+
+const accountHostOnlyPathSet = new Set<string>(Object.values(accountHostOnlyPaths));
+
+/** True for an account-only page path, with or without one trailing slash; never a prefix match. */
+export function isAccountHostOnlyPath(pathname: string) {
+  const bare = pathname.length > 1 && pathname.endsWith("/") ? pathname.slice(0, -1) : pathname;
+  return accountHostOnlyPathSet.has(bare);
+}
+
+/** The bare account-origin address of an account-only page (no query or hash). */
+export function accountHostOnlyUrl(page: AccountHostOnlyPage) {
+  return accountCanonicalUrl(accountHostOnlyPaths[page]);
+}
+
+/**
  * Where an account-only page (sign-in, account, reset, sign-out, the email-link landings, Mazer
  * authorization) should send this browser instead of rendering. Those pages are in every
  * deployment's static export, so the public hub (fawxzzy.com; www.fawxzzy.com already 308s to it
  * at the provider) serves them too, but the Auth adapter runs only on the account origin and the
- * hub copy showed "Sign-in is unavailable right now". On the hub the answer is the same path,
- * query and hash on the account origin (a `returnTo`, `app` or link token survives). Every other
- * origin (the account origin itself, local test, preview, foreign) gets null, so the account host
- * can never loop. The path is set on a URL object, never parsed relative to a base, so a path
- * that starts with "//" cannot change the host.
+ * hub copy showed "Sign-in is unavailable right now". On the hub, for a path in
+ * `accountHostOnlyPaths`, the answer is the same path, query and hash on the account origin (a
+ * `returnTo`, `app` or link token survives). Any other hub path, and every other origin (the
+ * account origin itself, local test, preview, foreign), gets null, so the helper cannot be used to
+ * bounce an arbitrary hub page and the account host can never loop. The path is set on a URL
+ * object, never parsed relative to a base, so a path that starts with "//" cannot change the host.
  */
 export function accountHostRedirectUrl(rawHref: string): string | null {
   let current: URL;
@@ -291,6 +325,7 @@ export function accountHostRedirectUrl(rawHref: string): string | null {
     return null;
   }
   if (classifyRuntimeOrigin(current.origin) !== "hub") return null;
+  if (!isAccountHostOnlyPath(current.pathname)) return null;
   const target = new URL(accountContract.canonicalOrigin);
   target.pathname = current.pathname;
   target.search = current.search;
@@ -298,6 +333,8 @@ export function accountHostRedirectUrl(rawHref: string): string | null {
   return target.href;
 }
 
+/** The account-origin URL of a fixed site path (see `assertSiteRootPath`: no "//host" path). */
 export function accountCanonicalUrl(path: string) {
+  assertSiteRootPath(path);
   return new URL(path, accountContract.canonicalOrigin).href;
 }

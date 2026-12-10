@@ -87,3 +87,93 @@ test("the account host stays on its own sign-in page (no redirect loop)", async 
   await expect(page).toHaveURL(`${ACCOUNT}/login?returnTo=%2Faccount`);
   expect(documentLoads).toEqual([`${ACCOUNT}/login?returnTo=%2Faccount`]);
 });
+
+// 2026-12-09 review of #254. The email-link landing and a recovery token carried in the hash must
+// reach the account host untouched. The token below is an obviously fake value, never a real one.
+const FAKE_RECOVERY_HASH =
+  "#access_token=fake-not-a-real-token.e2e&expires_at=1&expires_in=3600&refresh_token=fake-refresh-e2e&token_type=bearer&type=recovery";
+
+test("the hub sends /auth/confirm to the account host with the whole query intact", async ({ context, page }) => {
+  const { accountHits } = await fixture(context, { accountHostServesBuild: false });
+  const path = "/auth/confirm?token_hash=local-hash-e2e&type=signup&app=fitness&returnTo=https%3A%2F%2Ffitness.fawxzzy.com%2F";
+  await page.goto(`${HUB}${path}`);
+  await expect(page).toHaveURL(`${ACCOUNT}${path}`);
+  expect(accountHits).toEqual([`${ACCOUNT}${path}`]);
+  expect(new URL(page.url()).search).toBe(new URL(`${HUB}${path}`).search);
+});
+
+for (const path of ["/reset-password?recovery=1&app=mazer", "/auth/callback"]) {
+  test(`a recovery token in the hash survives ${path} byte for byte`, async ({ context, page }) => {
+    const { accountHits } = await fixture(context, { accountHostServesBuild: false });
+    await page.goto(`${HUB}${path}${FAKE_RECOVERY_HASH}`);
+    await expect(page.getByRole("heading", { name: "account host stub" })).toBeVisible();
+    expect(page.url()).toBe(`${ACCOUNT}${path}${FAKE_RECOVERY_HASH}`);
+    expect(await page.evaluate(() => window.location.hash)).toBe(FAKE_RECOVERY_HASH);
+    // The hash never goes over the network; only the document request reached the account host.
+    expect(accountHits).toEqual([`${ACCOUNT}${path}`]);
+  });
+}
+
+test("a hub page that is not an account page stays on the hub", async ({ context, page }) => {
+  const { accountHits } = await fixture(context, { accountHostServesBuild: false });
+  await page.goto(`${HUB}/privacy`);
+  await page.waitForTimeout(750);
+  await expect(page).toHaveURL(`${HUB}/privacy`);
+  expect(accountHits).toEqual([]);
+});
+
+test("with JavaScript on, the no-JavaScript card never shows on the account host", async ({ context, page }) => {
+  await fixture(context, { accountHostServesBuild: true });
+  await page.goto(`${ACCOUNT}/login`);
+  await expect(page.getByRole("textbox", { name: "Email or username" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "JavaScript is off" })).toHaveCount(0);
+});
+
+test.describe("with JavaScript off", () => {
+  test.use({ javaScriptEnabled: false });
+
+  const ACCOUNT_PAGES = [
+    ["/login?returnTo=%2Faccount", "/login"],
+    ["/account", "/account"],
+    ["/reset-password?recovery=1", "/reset-password"],
+    ["/signout?app=fitness", "/signout"],
+    ["/auth/callback?code=local-code", "/auth/callback"],
+    ["/auth/confirm?token_hash=local-hash-e2e&type=signup", "/auth/confirm"],
+    ["/oauth/authorize?authorization_id=local-authorization", "/oauth/authorize"],
+  ] as const;
+
+  for (const origin of [HUB, ACCOUNT]) {
+    for (const [path, bare] of ACCOUNT_PAGES) {
+      test(`${origin}${bare} shows the turn-on card, not a dead form, and does not reload`, async ({ context, page }) => {
+        await fixture(context, { accountHostServesBuild: true });
+        const documentLoads: string[] = [];
+        page.on("request", (request) => {
+          if (request.resourceType() === "document" && request.frame() === page.mainFrame()) {
+            documentLoads.push(request.url());
+          }
+        });
+        await page.goto(`${origin}${path}`);
+        // Playwright's text engine skips <noscript> content, so the card is read through its markup.
+        const card = page.locator('[data-auth-surface="noscript"]');
+        await expect(card.locator(".auth-title")).toHaveText("JavaScript is off");
+        await expect(card.locator(".auth-title")).toBeVisible();
+        await expect(card.locator(".auth-lead")).toHaveText("Your Fawxzzy account needs JavaScript. Turn it on, then tap Continue.");
+        await expect(card.locator("a.auth-dock__button")).toHaveText("Continue");
+        await expect(card.locator("a.auth-dock__button")).toBeVisible();
+        await expect(card.locator("a.auth-dock__button")).toHaveAttribute("href", `${ACCOUNT}${bare}`);
+        // The panel that cannot work without JavaScript is hidden: no field, no Mazer loader.
+        await expect(page.locator("main input:visible, main form:visible")).toHaveCount(0);
+        await expect(page.locator(".oauth-bare:visible")).toHaveCount(0);
+        // No automatic refresh: the same HTML is served on the account host, where it would loop.
+        await page.waitForTimeout(750);
+        expect(documentLoads).toEqual([`${origin}${path}`]);
+      });
+    }
+  }
+
+  test("/operations still forwards to /projects", async ({ context, page }) => {
+    await fixture(context, { accountHostServesBuild: true });
+    await page.goto(`${HUB}/operations`);
+    await expect(page).toHaveURL(`${HUB}/projects`);
+  });
+});
