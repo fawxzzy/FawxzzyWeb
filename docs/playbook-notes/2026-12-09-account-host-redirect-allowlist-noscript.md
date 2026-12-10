@@ -1,0 +1,14 @@
+## 2026-12-09 - Account-host redirect: path allowlist, link-token e2e, no-JavaScript card
+
+- Type: Client code + tests + docs (no database, deploy config, DNS or env effect)
+- WHAT changed (follow-ups to the #254 review):
+  - `src/config/account.ts`: `accountHostOnlyPaths` is the one list of account-only pages. `accountHostRedirectUrl` returns null for any hub path not on it (one trailing slash allowed, never a prefix match), so it cannot bounce an arbitrary hub page. Path, query and hash are still copied exactly.
+  - `src/components/account/account-host-noscript.tsx`: with JavaScript off every account page (the six `AccountPortal` modes and Mazer authorization) shows a "JavaScript is off" status card with a Continue link to the same path on the account host; a noscript-only style hides the dead form or the endless Mazer loader. New words are in the copy matrix (`title.javaScriptOff`, `lead.needsJavaScript`).
+  - `src/lib/site-path.ts`: `accountCanonicalUrl` and `absolutePublicUrl` refuse a path that is not single-slash root-relative, because `new URL("//host/x", base)` names another host.
+  - `src/components/operations/operations-redirect.tsx`: `/operations` also forwards to `/projects` with JavaScript off (noscript meta refresh; a different path, so it cannot reload itself).
+  - Tests: `tests/site-nav-home.test.mjs` (allowlist both sides, route list pinned to `src/app`, fake recovery hash, path guard, noscript wiring); `tests/e2e/account-host-redirect.spec.ts` (`/auth/confirm` query intact, fake `#access_token=...&type=recovery` hash byte for byte, non-account hub page stays, JavaScript-off card on all 7 pages on both hosts with no reload).
+- WHY it changed: the #254 review left three low-priority notes: the helper redirected any path; no e2e for the confirm landing or a hash token; with JavaScript off the hub rendered a sign-in form that could not work.
+- Rule: an account page must never show a control that cannot work. A page whose only working path needs JavaScript carries a noscript fallback; a static page served on several hosts must never self-refresh, because the refresh fires on every host that serves it.
+- Failure Mode: a meta refresh to `https://account.fawxzzy.com/<path>` in the shared static export reloads the account host forever with JavaScript off (measured: Chromium stops when the target differs only by hash, WebKit reloads ~90 times a second regardless).
+- Evidence: `node --test tests/site-nav-home.test.mjs`; `npm run test:account-copy`; `npx playwright test tests/e2e/account-host-redirect.spec.ts` (chromium + mobile-webkit); `npm run verify`.
+- Status: source only until merged and deployed. Not verified: live hosts, a real phone. Follow-up: a host-conditional redirect in `vercel.json` would carry query and hash with JavaScript off too (needs an unaliased-build probe; deploy config).
