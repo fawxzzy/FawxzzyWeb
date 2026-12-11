@@ -11,8 +11,6 @@ export const FITNESS_HANDOFF_MASTER_PROJECT_REF = "bxtcuhkotumitoqtrcej";
 
 export const FITNESS_HANDOFF_ACTIVATION = Object.freeze({
   fitnessConsumerMerges: [
-    // Reviewed Fitness main a68b9bc8 (PR285-287: data export schema and settings, P2 cleanups, QA tests; live; the rollback after the PR289 release).
-    "a68b9bc8456a36a3b84d16279dc08e0bdfa1ab2b",
     // Reviewed Fitness main dcb1dfa8 (PR289: Next 15 upgrade; the production build before the aa3e78be release).
     "dcb1dfa8edf79c05bbd7e16603c6e1a08295ed3d",
     // Reviewed Fitness main aa3e78be (live; the rollback after the aea49e1c release).
@@ -21,10 +19,12 @@ export const FITNESS_HANDOFF_ACTIVATION = Object.freeze({
     "aea49e1cd44b44debcc4070c46eb771d5325dbc1",
     // Reviewed Fitness main 8a269459 (the production build before the 2eaa14a8 release).
     "8a2694592012bbc92803b3e99dedc208e2f493a1",
-    // Reviewed Fitness main 2eaa14a8 (PR313-317 fix round; live; the rollback after the e25e953a release).
+    // Reviewed Fitness main 2eaa14a8 (PR313-317 fix round; the production build before the e25e953a release).
     "2eaa14a8ba442d84075adf96a02f74cf304c2a90",
-    // Reviewed Fitness main e25e953a (PR320-324 wave 2: routine archive, bottom tab bar, simpler logger and History, set-up flows, starter plans and calm Today); 2eaa14a8 above is the live rollback.
+    // Reviewed Fitness main e25e953a (PR320-324 wave 2: routine archive, bottom tab bar, simpler logger and History, set-up flows, starter plans and calm Today; live; the rollback after the fe49f4ed release).
     "e25e953ac40b68fe969dde6f167b397d82373e5d",
+    // Reviewed Fitness main fe49f4ed (PR330 routine row bottom sheet, PR331 routine-day Exercise Timer columns); e25e953a above is the live rollback.
+    "fe49f4ed89f52da410a944af778e67cbdc38c955",
   ],
   state: "active",
 } as const satisfies FitnessHandoffActivation);
