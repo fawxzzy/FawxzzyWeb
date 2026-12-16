@@ -42,7 +42,7 @@ export const proofAsOf = { dateTime: "2026-11-30", label: "Nov 30, 2026" } as co
 export const portfolioPerson = {
   name: "Zachariah Redfield",
   title: "Software Engineer",
-  location: "Relocating to San Diego, CA (open to remote)",
+  location: "Michigan · Open to remote (US)",
   // SUM_SW, verbatim.
   summary:
     "Software engineer with 18 months on an enterprise insurance-licensing platform (Java and Spring Boot microservices, Oracle PL/SQL, Kafka, Angular). Ships production batch jobs, data fixes and full-stack changes on an Agile team, root-causes cross-system defects and proves changes with unit, integration and end-to-end tests. Builds and runs four personal products with CI, tested database migrations and AI-assisted delivery. Earlier: FEMA Corps data and GIS work and a B.S. in Game Development.",
