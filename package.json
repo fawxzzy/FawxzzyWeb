@@ -20,7 +20,7 @@
     "test:discovery-performance": "node scripts/assert-discovery-performance.mjs",
     "test:release-evidence": "node scripts/assert-release-evidence.mjs",
     "test:runtime-hygiene": "node scripts/assert-runtime-hygiene.mjs",
-    "test:repo-hygiene": "node --test tests/repo-hygiene.test.mjs",
+    "test:repo-hygiene": "node --test tests/repo-hygiene.test.mjs tests/site-content-location.test.mjs",
     "test:ci-runner-pin": "node --test tests/ci-runner-pin.test.mjs",
     "test:style-architecture": "node scripts/assert-style-architecture.mjs",
     "test:visual-regression": "node scripts/assert-visual-regression.mjs",
