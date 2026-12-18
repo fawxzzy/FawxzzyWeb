@@ -180,7 +180,7 @@ test('the Mazer privacy policy has children, public leaderboard and account dele
     assert.ok(board.includes(claim), 'leaderboard: ' + claim);
   }
   const choices = section('Current commercial status and choices')[0].paragraphs.join(' ');
-  for (const claim of ['Delete account', 'cannot be undone', 'Sign-in logs and backups may keep some data for a while']) {
+  for (const claim of ['Delete account', 'It removes your profile, username and sign-in, your Mazer progress and high scores, and your Fitness workouts, routines and history, and your name leaves the leaderboard', 'Discord feedback and moderation records stay, with no link to you', 'cannot be undone', 'Sign-in logs and backups may keep some data for a while']) {
     assert.ok(choices.includes(claim), 'deletion: ' + claim);
   }
   // Never claim a deletion path the account page does not have, or an age other than the decided 13.
