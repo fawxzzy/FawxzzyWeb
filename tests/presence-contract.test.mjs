@@ -120,8 +120,8 @@ test('the privacy policies describe the website and Mazer live online counts, an
   const platform = documents.platformPrivacy.sections.flatMap((section) => section.paragraphs);
   assert.equal(platform.filter((paragraph) => paragraph.startsWith('While the Fawxzzy website is open and visible')).length, 1);
   // The platform privacy policy changed on 2026-12-07 (Help email delivery) and the Mazer one again on 2026-12-08 (the Help form
-  // has no email box; replies go to the account email); the terms keep 2026-11-28.
-  for (const [key, date] of [['platformPrivacy', '2026-12-07'], ['mazerPrivacy', '2026-12-08']]) {
+  // has no email box; replies go to the account email) and on 2026-12-18 (children, leaderboard names, self-service deletion); the terms keep 2026-11-28.
+  for (const [key, date] of [['platformPrivacy', '2026-12-07'], ['mazerPrivacy', '2026-12-18']]) {
     assert.equal(documents[key].version, date);
     assert.equal(documents[key].lastUpdated.dateTime, date);
   }
@@ -132,7 +132,7 @@ test('all four policies name the individual operator and the support email, and 
   const { documents } = await loadLegalCenter();
   for (const key of ['platformPrivacy', 'platformTerms', 'mazerPrivacy', 'mazerTerms']) {
     const doc = documents[key];
-    const expected = key === 'mazerPrivacy' ? '2026-12-08' : key.endsWith('Privacy') ? '2026-12-07' : '2026-11-28';
+    const expected = key === 'mazerPrivacy' ? '2026-12-18' : key.endsWith('Privacy') ? '2026-12-07' : '2026-11-28';
     assert.equal(doc.version, expected, key);
     assert.equal(doc.lastUpdated.dateTime, expected, key);
     const section = doc.sections.filter((entry) => entry.heading === 'Operator and contact');
@@ -162,4 +162,27 @@ test('all four policies name the individual operator and the support email, and 
     const all = documents[key].sections.flatMap((entry) => entry.paragraphs).join(' ');
     assert.ok(all.includes('Resend') && all.includes('Google (Gmail)'), key + ' names the email providers');
   }
+});
+
+// 2026-12-18 (Zac): the Mazer privacy policy states a minimum age, that leaderboard names are public, and how to delete the account.
+test('the Mazer privacy policy has children, public leaderboard and account deletion text, with no invented claims', async () => {
+  const { documents } = await loadLegalCenter();
+  const doc = documents.mazerPrivacy;
+  const section = (heading) => doc.sections.filter((entry) => entry.heading === heading);
+  assert.equal(section('Children').length, 1);
+  const children = section('Children')[0].paragraphs.join(' ');
+  for (const claim of ['not directed to children under 13', 'at least 13 years old', 'do not knowingly collect personal information from children under 13', 'we will delete the account']) {
+    assert.ok(children.includes(claim), 'children: ' + claim);
+  }
+  assert.equal(section('Leaderboard and your name').length, 1);
+  const board = section('Leaderboard and your name')[0].paragraphs.join(' ');
+  for (const claim of ['The leaderboard is public', 'other players can see the names', 'does not show your email address or account identifier']) {
+    assert.ok(board.includes(claim), 'leaderboard: ' + claim);
+  }
+  const choices = section('Current commercial status and choices')[0].paragraphs.join(' ');
+  for (const claim of ['Delete account', 'cannot be undone', 'Sign-in logs and backups may keep some data for a while']) {
+    assert.ok(choices.includes(claim), 'deletion: ' + claim);
+  }
+  // Never claim a deletion path the account page does not have, or an age other than the decided 13.
+  assert.doesNotMatch(doc.sections.flatMap((entry) => entry.paragraphs).join(' '), /\b(under 16|under 18|16 years|COPPA|GDPR)\b/u);
 });

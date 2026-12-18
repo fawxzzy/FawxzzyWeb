@@ -99,7 +99,7 @@ export const legalCenter = {
     },
     mazerPrivacy: {
       description: "How Mazer uses the shared Fawxzzy account and gameplay information.",
-      lastUpdated: { dateTime: "2026-12-08", label: "December 8, 2026" },
+      lastUpdated: { dateTime: "2026-12-18", label: "December 18, 2026" },
       eyebrow: "Mazer legal",
       id: "mazer-privacy",
       path: "/legal/mazer/privacy",
@@ -125,10 +125,23 @@ export const legalCenter = {
           ],
         },
         {
+          heading: "Leaderboard and your name",
+          paragraphs: [
+            "Your Mazer username and level are shown on the Mazer leaderboard. The leaderboard is public: other players can see the names on it, so choose a username you are comfortable sharing. It shows only a rank, a username, and a level; it does not show your email address or account identifier.",
+          ],
+        },
+        {
+          heading: "Children",
+          paragraphs: [
+            "Mazer is not directed to children under 13, and you must be at least 13 years old to have a Mazer account. We do not knowingly collect personal information from children under 13. If you believe a child under 13 has a Mazer account, contact us using the address under Operator and contact and we will delete the account and its data.",
+          ],
+        },
+        {
           heading: "Current commercial status and choices",
           paragraphs: [
             "Mazer currently has no paid features, subscriptions, virtual currency, or in-game purchases. We do not sell personal information or use Mazer information for advertising.",
-            "You can sign out through the shared account service and email fawxzzy@gmail.com for privacy or account questions, data or account deletion requests, and account recovery.",
+            "You can sign out through the shared account service and email fawxzzy@gmail.com for privacy or account questions and account recovery.",
+            "You can delete your account yourself with Delete account on your Fawxzzy account page. It removes your profile, username, and sign-in, and your Mazer progress and high scores, and your name leaves the leaderboard. It cannot be undone. Sign-in logs and backups may keep some data for a while. If you cannot use the account page, email fawxzzy@gmail.com to ask for deletion.",
           ],
         },
         {
@@ -146,7 +159,7 @@ export const legalCenter = {
         },
       ],
       title: "Mazer Privacy Policy",
-      version: "2026-12-08",
+      version: "2026-12-18",
     },
     mazerTerms: {
       description: "Terms for playing Mazer with a shared Fawxzzy account.",
