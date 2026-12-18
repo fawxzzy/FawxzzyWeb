@@ -41,3 +41,7 @@ All four documents were versioned and dated 2026-11-28 for the operator wording 
 ## Live online counts
 
 Both privacy policies carry one sentence for the signed-in Mazer live online count (MAZER-UI-024): the platform policy under "How we use information" and the Mazer policy under "How information is used". The website's own header-count sentence stays in the platform policy only. The Mazer policy now has its own last-updated date and version (2026-11-13, now 2026-11-28) because its text changed; `tests/presence-contract.test.mjs` pins the claims. Update the sentence whenever Mazer's counter behaviour changes (`docs/ui/MAZER-ONLINE-COUNTER-2026-11-13.md` in the Mazer repo).
+
+## Mazer Privacy 2026-12-18 (children, leaderboard names, deletion)
+
+The Mazer Privacy Policy gained three statements and is versioned and dated `2026-12-18`: a "Children" section (not directed to children under 13, must be at least 13, no knowing collection under 13, the operator deletes such an account on request: the existing minors posture from the legal facts record, not a new age), a "Leaderboard and your name" section (username and level are public; email and account id are never shown), and a self-service deletion paragraph that describes the live Delete account row on `/account` (what it removes follows `AUTH_COPY.deleteList`; sign-in logs and backups may keep some data). The contact address is unchanged until the owner names a fawxzzy.com address and its mail routing exists.
