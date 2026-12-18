@@ -141,7 +141,7 @@ export const legalCenter = {
           paragraphs: [
             "Mazer currently has no paid features, subscriptions, virtual currency, or in-game purchases. We do not sell personal information or use Mazer information for advertising.",
             "You can sign out through the shared account service and email fawxzzy@gmail.com for privacy or account questions and account recovery.",
-            "You can delete your account yourself with Delete account on your Fawxzzy account page. It removes your profile, username, and sign-in, and your Mazer progress and high scores, and your name leaves the leaderboard. It cannot be undone. Sign-in logs and backups may keep some data for a while. If you cannot use the account page, email fawxzzy@gmail.com to ask for deletion.",
+            "You can delete your account yourself with Delete account on your Fawxzzy account page. It removes your profile, username and sign-in, your Mazer progress and high scores, and your Fitness workouts, routines and history, and your name leaves the leaderboard. Discord feedback and moderation records stay, with no link to you. It cannot be undone. Sign-in logs and backups may keep some data for a while. If you cannot use the account page, email fawxzzy@gmail.com to ask for deletion.",
           ],
         },
         {
