@@ -201,7 +201,9 @@ redirects must be admitted individually in a future packet; do not add a broad p
   `mazer.mazer_set_username(p_expected_user_id, p_username)`. A missing profile (P0002 /
   MAZER_PROFILE_MISSING) runs `mazer_ensure_profile` once and retries once. Errors map to plain
   lines: taken (23505) uses the sign-up "That username is taken. Try another." line, invalid (22023)
-  the rules line, mismatch (28000) or an expired session the sign-in-again line, offline the offline
+  the rules line unless the error's DETAIL says `reason=blocked` ("That name is not allowed in Mazer. Pick a different one.") or `reason=reserved` ("That name is saved for Mazer itself. Pick
+  one of your own."), the two refusals the Mazer name rules add (length, charset and letter keep the rules
+  line; the adapter passes the PostgREST `details` through for this), mismatch (28000) or an expired session the sign-in-again line, offline the offline
   line, 42501/403 or a missing backend "Changes are unavailable right now.", 429 the rate line, and
   anything else the save-failed line. No SQL or database change. Known gaps (owner-gated, need SQL): the
   password re-check is a client step, the database function does not demand it, and

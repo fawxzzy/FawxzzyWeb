@@ -56,6 +56,10 @@ export const AUTH_MESSAGES = {
   // Mazer name (account page, MAZER-ACCT-047): the name other players see in Mazer, saved through mazer_set_username.
   "mazer.namedone": ["success", "Mazer name changed. Other players see it now."],
   "mazer.namesame": ["error", "That is already your Mazer name."],
+  // Name rules (leaderboard bad-word list + reserved names), told apart by the database's `reason=` detail.
+  // Neither line names the matched word or rule, so the list is never revealed.
+  "mazer.nameblocked": ["error", "That name is not allowed in Mazer. Pick a different one."],
+  "mazer.namereserved": ["error", "That name is saved for Mazer itself. Pick one of your own."],
   "reset.sentany": ["success", "If that account exists, we sent a reset link to its email."],
   // Signed-out reset by username: the same line whether or not the username has an account.
   "reset.sentuser": ["success", "If that username has an account, we sent a reset link to its email."],

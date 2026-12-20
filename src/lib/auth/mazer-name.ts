@@ -23,7 +23,7 @@ export const MAZER_PROFILE_TABLE = "mazer_profiles";
 
 export type MazerNameProblem = { id: AuthMessageId };
 
-type ProviderErrorShape = { code?: unknown; status?: unknown; message?: unknown };
+type ProviderErrorShape = { code?: unknown; status?: unknown; message?: unknown; details?: unknown };
 
 function shape(error: unknown): ProviderErrorShape {
   return typeof error === "object" && error !== null ? (error as ProviderErrorShape) : {};
@@ -42,6 +42,26 @@ function status(error: unknown) {
 function message(error: unknown) {
   const value = shape(error).message;
   return typeof value === "string" ? value : "";
+}
+
+function details(error: unknown) {
+  const value = shape(error).details;
+  return typeof value === "string" ? value : "";
+}
+
+/** Why the database refused a name (SQLSTATE 22023 `MAZER_USERNAME_INVALID`, DETAIL `reason=<reason>`). */
+export type MazerNameRefusal = "length" | "charset" | "letter" | "blocked" | "reserved";
+
+const REFUSAL_REASONS: readonly string[] = ["length", "charset", "letter", "blocked", "reserved"];
+
+/**
+ * Reads the machine reason from the provider error's `details` (PostgREST puts the DETAIL there; the
+ * message is read too in case a client folds it in). Anything else, or no reason at all (an older
+ * database before the name rules apply), is null and keeps the general "letters, numbers" line.
+ */
+export function mazerNameRefusalReason(error: unknown): MazerNameRefusal | null {
+  const found = /(?:^|[\s,;])reason=([a-z]+)(?![a-z])/.exec(`${details(error)} ${message(error)}`);
+  return found && REFUSAL_REASONS.includes(found[1]) ? (found[1] as MazerNameRefusal) : null;
 }
 
 /** Same rule as sign-up and the database check: 2 to 15 letters, numbers, dot, underscore, hyphen. */
@@ -80,7 +100,13 @@ export function mazerNameIsSoleUsername(contextId: string, rowShown: boolean) {
 export function mazerNameFailure(error: unknown): AuthMessageId {
   const value = code(error);
   if (value === "23505") return "signup.taken";
-  if (value === "22023" || message(error).includes("MAZER_USERNAME_INVALID")) return "signup.userinvalid";
+  if (value === "22023" || message(error).includes("MAZER_USERNAME_INVALID")) {
+    // length, charset and letter keep the general rule line; blocked and reserved each get their own.
+    const reason = mazerNameRefusalReason(error);
+    if (reason === "blocked") return "mazer.nameblocked";
+    if (reason === "reserved") return "mazer.namereserved";
+    return "signup.userinvalid";
+  }
   // 28000: the signed-in id did not match the session; PGRST301/401: the session token was refused.
   if (value === "28000" || value === "PGRST301" || status(error) === 401) return "signin.session";
   if (value === "42501" || status(error) === 403) return "change.unavailable";
