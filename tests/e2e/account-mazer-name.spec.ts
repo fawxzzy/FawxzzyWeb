@@ -105,6 +105,22 @@ test("change Mazer name: rules, taken name, same name, then saved at once", asyn
   await expect(next).toHaveAttribute("aria-invalid", "true");
   await expect(next).toBeFocused();
 
+  // The name rules refuse it, with a reason the page tells apart (stand-in names, see the test adapter).
+  const refusals: [string, AuthMessageId][] = [
+    ["blocked-name", "mazer.nameblocked"],
+    ["reserved-name", "mazer.namereserved"],
+    ["short-rule", "signup.userinvalid"],
+  ];
+  for (const [name, id] of refusals) {
+    await next.fill(name);
+    await dock(page).click();
+    await expect(noticeOf(page, id)).toBeVisible();
+    await expect(noticeOf(page, id)).toHaveCount(1);
+    await expect(next).toHaveAttribute("aria-invalid", "true");
+    await expect(next).toBeFocused();
+    await expect(next).toHaveValue(name);
+  }
+
   await next.fill("star.runner");
   await dock(page).click();
   await expect(html(page)).toHaveAttribute("data-mazer-name", "star.runner");

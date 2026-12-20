@@ -1,0 +1,7 @@
+## 2026-12-20 - Mazer name: blocked and reserved names get their own lines
+
+- Type: account-page copy + failure mapping (client only; no database change in this PR)
+- WHAT changed: `mazerNameFailure` in `src/lib/auth/mazer-name.ts` now reads the DETAIL (`reason=<reason>`) of the 22023 / `MAZER_USERNAME_INVALID` refusal and maps `blocked` to the new `mazer.nameblocked` line and `reserved` to `mazer.namereserved`; `length`, `charset`, `letter`, a missing or an unknown reason keep the general `signup.userinvalid` line. `saveMazerName` in the live adapter now passes the PostgREST `details` field through (it was dropped before). Two copy-matrix lines, the outlined-field list in the portal, an `auth_test` stand-in (`blocked-name`, `reserved-name`, `short-rule`), unit and e2e tests, and one paragraph in `docs/shared-account-portal-phase1.md`.
+- WHY it changed: the Mazer name-rules SQL proposal (Mazer repo, `docs/ops/sql-proposals/mazer-minage-names-20261219/README.md`, apply order step 0) says the Web copy must ship before the SQL is applied, otherwise a blocked or reserved name would read as "use letters, numbers...".
+- Rule: the copy never names the matched word or the rule, so the list is not revealed; the reason is read only from the machine field, never shown.
+- Scope: safe before the SQL applies (today the database sends no reason, so behaviour is unchanged). No database, secret, DNS or env change.

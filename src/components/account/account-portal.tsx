@@ -1539,7 +1539,12 @@ function MazerNamePanel({
       pendingFocus.current = MAZER_NAME_FIELD_IDS.password;
       return;
     }
-    const outlined = id === "signup.taken" || id === "signup.userinvalid" || id === "mazer.namesame";
+    const outlined =
+      id === "signup.taken" ||
+      id === "signup.userinvalid" ||
+      id === "mazer.namesame" ||
+      id === "mazer.nameblocked" ||
+      id === "mazer.namereserved";
     form.problem({ id, fields: outlined ? ["username"] : [] });
     pendingFocus.current = outlined ? MAZER_NAME_FIELD_IDS.name : undefined;
   }

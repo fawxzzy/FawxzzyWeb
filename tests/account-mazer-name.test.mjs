@@ -21,6 +21,8 @@ test("every id the Mazer name flow can return is a real matrix row", () => {
       { code: "23505" },
       { code: "22023" },
       { message: "MAZER_USERNAME_INVALID" },
+      { code: "22023", details: "reason=blocked" },
+      { code: "22023", details: "reason=reserved" },
       { code: "28000" },
       { status: 401 },
       { code: "42501" },
@@ -59,6 +61,42 @@ test("database answers map to plain lines (taken, invalid, session, unavailable,
   assert.equal(mazer.mazerNameFailure({ status: 429 }), "change.rate");
   assert.equal(mazer.mazerNameFailure({ code: "XX000", status: 500 }), "change.savefail");
   assert.equal(mazer.mazerNameFailure(null), "change.savefail");
+});
+
+test("a refused name is told apart by the database reason: blocked and reserved get their own lines", () => {
+  const refuse = (details, extra = {}) => ({ code: "22023", message: "MAZER_USERNAME_INVALID", details, ...extra });
+  assert.equal(mazer.mazerNameFailure(refuse("reason=blocked")), "mazer.nameblocked");
+  assert.equal(mazer.mazerNameFailure(refuse("reason=reserved")), "mazer.namereserved");
+  // length, charset and letter keep the general rule line.
+  for (const reason of ["length", "charset", "letter"]) {
+    assert.equal(mazer.mazerNameFailure(refuse(`reason=${reason}`)), "signup.userinvalid", reason);
+  }
+  // No reason (the database before the name rules apply), an unknown one, or a malformed one: general line.
+  assert.equal(mazer.mazerNameFailure({ code: "22023", message: "MAZER_USERNAME_INVALID" }), "signup.userinvalid");
+  assert.equal(mazer.mazerNameFailure(refuse("reason=somethingnew")), "signup.userinvalid");
+  assert.equal(mazer.mazerNameFailure(refuse("reason=blockedx")), "signup.userinvalid");
+  assert.equal(mazer.mazerNameFailure(refuse("")), "signup.userinvalid");
+  assert.equal(mazer.mazerNameFailure(refuse(null)), "signup.userinvalid");
+  // Only the machine field is read, never matched text elsewhere in the details.
+  assert.equal(mazer.mazerNameFailure(refuse("see reason=blocked")), "mazer.nameblocked", "token after a space");
+  assert.equal(mazer.mazerNameFailure(refuse("noreason=blocked")), "signup.userinvalid", "must start a token");
+  // A client that folds the detail into the message still works.
+  assert.equal(
+    mazer.mazerNameFailure({ code: "22023", message: "MAZER_USERNAME_INVALID reason=reserved" }),
+    "mazer.namereserved",
+  );
+  // The reason is not trusted without a refusal: a taken name or a dead session never becomes blocked.
+  assert.equal(mazer.mazerNameFailure({ code: "23505", details: "reason=blocked" }), "signup.taken");
+  assert.equal(mazer.mazerNameFailure({ code: "28000", details: "reason=blocked" }), "signin.session");
+  assert.equal(mazer.mazerNameRefusalReason({ details: "reason=blocked" }), "blocked");
+  assert.equal(mazer.mazerNameRefusalReason(null), null);
+});
+
+test("the live adapter hands the database DETAIL on to the failure mapping", () => {
+  const adapter = readFileSync("src/lib/auth/browser-adapter.ts", "utf8");
+  // saveMazerName copies code, details, message and status of the rename error (and of the ensure error).
+  const copies = adapter.match(/details: (?:result|ensured).error.details/g) ?? [];
+  assert.equal(copies.length, 2, "both the rename and the ensure error keep their details");
 });
 
 test("a missing profile is recognised by code or marker", () => {
@@ -112,4 +150,16 @@ test("a rename sits behind the same password check as Change username, before an
 test("the Mazer name copy stays within the matrix rules", () => {
   assert.equal(AUTH_MESSAGES["mazer.namedone"][0], "success");
   assert.equal(AUTH_MESSAGES["mazer.namesame"][0], "error");
+  const blocked = AUTH_MESSAGES["mazer.nameblocked"];
+  const reserved = AUTH_MESSAGES["mazer.namereserved"];
+  assert.equal(blocked[0], "error");
+  assert.equal(reserved[0], "error");
+  assert.notEqual(blocked[1], reserved[1], "the two refusals read differently");
+  assert.notEqual(blocked[1], AUTH_MESSAGES["signup.userinvalid"][1]);
+  assert.notEqual(reserved[1], AUTH_MESSAGES["signup.userinvalid"][1]);
+  // One short plain sentence or two, no punctuation tricks, and neither reveals the rule or a word.
+  for (const text of [blocked[1], reserved[1]]) {
+    assert.ok(text.length <= 80, text);
+    assert.doesNotMatch(text, /[–—!]|bad word|profan|swear|banned/i, text);
+  }
 });

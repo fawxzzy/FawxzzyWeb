@@ -791,6 +791,7 @@ export function createSupabaseAdapter(
         if (ensured.error) {
           throw Object.assign(new Error("Mazer profile could not be created."), {
             code: ensured.error.code,
+            details: ensured.error.details,
             message: ensured.error.message,
             status: ensured.status,
           });
@@ -800,6 +801,8 @@ export function createSupabaseAdapter(
       if (result.error) {
         throw Object.assign(new Error("Mazer name change failed."), {
           code: result.error.code,
+          // DETAIL (`reason=blocked|reserved|...`) tells a refused name apart; see mazerNameRefusalReason.
+          details: result.error.details,
           message: result.error.message,
           status: result.status,
         });
@@ -1152,6 +1155,17 @@ function createTestAdapter(scenario: string): PortalAuthAdapter {
       }
       if (name.trim().toLowerCase() === "taken-name") {
         throw Object.assign(new Error("duplicate key value violates unique constraint"), { code: "23505", status: 409 });
+      }
+      // Name rules (SQL proposal mazer-minage-names): the same error shape the real trigger raises.
+      // Neutral stand-in names; the real list is never copied here.
+      const refusals: Record<string, string> = { "blocked-name": "blocked", "reserved-name": "reserved", "short-rule": "length" };
+      const refused = refusals[name.trim().toLowerCase()];
+      if (refused) {
+        throw Object.assign(new Error("MAZER_USERNAME_INVALID"), {
+          code: "22023",
+          details: `reason=${refused}`,
+          status: 400,
+        });
       }
       mazerName = name.trim();
       document.documentElement.dataset.mazerName = mazerName;
