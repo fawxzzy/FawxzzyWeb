@@ -1,20 +1,20 @@
 {
   "contract_version": "atlas.project-board.owner-export.v1",
-  "export_id": "pbe_fitness_owner_registry_160e30d70cc3",
+  "export_id": "pbe_fitness_owner_registry_7f81338b10e3",
   "project_id": "fitness",
   "board_id": "fitness:project-feedback:fitness-active",
   "owner": "fitness",
   "adapter_id": "fitness-owner-registry-v1",
-  "source_revision": "sha256:160e30d70cc36ae1c933fcda73104de2e1084c29f1a1694b1b853f726086edc2",
-  "generated_at": "2026-11-26T21:19:54.000Z",
+  "source_revision": "sha256:7f81338b10e3573fcf5eb20f2fc29ae61a352f7d51b6cb0eabb13ac0902ad8ce",
+  "generated_at": "2026-12-12T06:12:41.000Z",
   "sources": [
     {
       "source_id": "fitness-owner-work-registry",
       "kind": "json",
       "repository": "fawxzzy-fitness",
       "path": "repos/fawxzzy-fitness/config/fitness-owner-work-registry.json",
-      "revision": "sha256:064ab3d72af38dc1849de28f318fd980e55901c17d0d1cd19d1cc4e3d00bae6e",
-      "observed_at": "2026-11-26T21:19:54.000Z"
+      "revision": "sha256:a639cfd4038b8b4becc6fe7787da96232c9f0a11032ddcc008c0a6b22c92558b",
+      "observed_at": "2026-12-12T06:12:41.000Z"
     },
     {
       "source_id": "fitness-feedback-monetization-roadmap",
@@ -22,7 +22,7 @@
       "repository": "fawxzzy-fitness",
       "path": "repos/fawxzzy-fitness/scripts/feedback-monetization-roadmap.mjs",
       "revision": "sha256:78aa8b8300f0c21258144da0a5bdd6fdc4c9ff1337e265b2552094ebf3505ba6",
-      "observed_at": "2026-11-26T21:19:54.000Z"
+      "observed_at": "2026-12-12T06:12:41.000Z"
     },
     {
       "source_id": "fitness-session-timer-roadmap",
@@ -30,7 +30,7 @@
       "repository": "fawxzzy-fitness",
       "path": "repos/fawxzzy-fitness/scripts/feedback-session-exercise-timer-cards.mjs",
       "revision": "sha256:58b1235add45e05d51712f433e2e67d4536b878f4edfad6ab6908d9402c55bcc",
-      "observed_at": "2026-11-26T21:19:54.000Z"
+      "observed_at": "2026-12-12T06:12:41.000Z"
     },
     {
       "source_id": "fitness-owner-export-adapter",
@@ -38,7 +38,7 @@
       "repository": "fawxzzy-fitness",
       "path": "repos/fawxzzy-fitness/scripts/export-project-board-owner.mjs",
       "revision": "sha256:e8485f9091fb27f574b2999d1ca4ad9acf94c3f28b0d5f462836bf43ba3ec562",
-      "observed_at": "2026-11-26T21:19:54.000Z"
+      "observed_at": "2026-12-12T06:12:41.000Z"
     }
   ],
   "cards": [
@@ -2393,14 +2393,14 @@
         "project_id": "fitness",
         "board_id": "fitness:project-feedback:fitness-active",
         "title": "Redesign Routines and the day editor",
-        "description": "Routines and the day editor use a kebab menu, named delete confirmations and notice-based errors.",
+        "description": "Routines and the day editor use a kebab menu, named delete confirmations and notice-based errors. Board update 2026-12-11: Routine row menu opens as a bottom sheet for routines with a 7-day strip so it fits at 320 px. Live on production, headless and emulation checked only, not device-checked. PR #330 merged (d25745d4). Deployed: production build fe49f4ed. Checked only in headless Chromium, not on a real phone.",
         "card_type": "feature",
         "lifecycle": "review",
         "priority": "medium",
         "owner": "fitness",
         "dependencies": [],
         "board_version": 1,
-        "updated_at": "2026-11-26T02:32:36.995Z",
+        "updated_at": "2026-12-11T21:25:50.000Z",
         "source_ref": "repos/fawxzzy-fitness/config/fitness-owner-work-registry.json#FF-ROUTINE-002",
         "extensions": {
           "owner_status": "review",
@@ -2412,11 +2412,11 @@
         "source_id": "fitness-owner-work-registry",
         "source_ref": "repos/fawxzzy-fitness/config/fitness-owner-work-registry.json#FF-ROUTINE-002",
         "source_status": "current",
-        "source_updated_at": "2026-11-26T02:32:36.995Z"
+        "source_updated_at": "2026-12-11T21:25:50.000Z"
       },
       "content": {
-        "summary": "Routines and the day editor use a kebab menu, named delete confirmations and notice-based errors.",
-        "objective": "Routines and the day editor use a kebab menu, named delete confirmations and notice-based errors.",
+        "summary": "Routines and the day editor use a kebab menu, named delete confirmations and notice-based errors. Board update 2026-12-11: Routine row menu opens as a bottom sheet for routines with a 7-day strip so it fits at 320 px. Live on production, headless and emulation checked only, not device-checked. PR #330 merged (d25745d4). Deployed: production build fe49f4ed. Checked only in headless Chromium, not on a real phone.",
+        "objective": "Routines and the day editor use a kebab menu, named delete confirmations and notice-based errors. Board update 2026-12-11: Routine row menu opens as a bottom sheet for routines with a 7-day strip so it fits at 320 px. Live on production, headless and emulation checked only, not device-checked. PR #330 merged (d25745d4). Deployed: production build fe49f4ed. Checked only in headless Chromium, not on a real phone.",
         "acceptance_criteria": [
           "Routine and day actions live in a kebab menu.",
           "Delete confirmations name the item being deleted.",
@@ -2830,14 +2830,14 @@
         "project_id": "fitness",
         "board_id": "fitness:project-feedback:fitness-active",
         "title": "One Add exercise and Timers flow",
-        "description": "Adding an exercise and setting its timer is one flow on the foundation, with plain-words timer and guide text.",
+        "description": "Adding an exercise and setting its timer is one flow on the foundation, with plain-words timer and guide text. Board update 2026-12-11: Routine-day exercise timer columns added to routine day exercises, migration applied to production with preimage, scratch test and review; add-exercise form saves Exercise Timer mode. Live on production, headless and emulation checked only, not device-checked. PR #331 merged (fe49f4ed). Deployed: production build fe49f4ed. Checked only in headless Chromium, not on a real phone. Board update 2026-12-12: Exercise Timer setup survives every copy and is editable on a day exercise (PR 332); live on fitness.fawxzzy.com, real-phone check pending PR #332 merged (2c761f05). Deployed: production build 2c761f05. Checked only in headless Chromium, not on a real phone.",
         "card_type": "feature",
         "lifecycle": "review",
         "priority": "medium",
         "owner": "fitness",
         "dependencies": [],
         "board_version": 1,
-        "updated_at": "2026-11-26T02:32:33.223Z",
+        "updated_at": "2026-12-12T06:12:41.000Z",
         "source_ref": "repos/fawxzzy-fitness/config/fitness-owner-work-registry.json#FF-SESSION-006",
         "extensions": {
           "owner_status": "review",
@@ -2849,11 +2849,11 @@
         "source_id": "fitness-owner-work-registry",
         "source_ref": "repos/fawxzzy-fitness/config/fitness-owner-work-registry.json#FF-SESSION-006",
         "source_status": "current",
-        "source_updated_at": "2026-11-26T02:32:33.223Z"
+        "source_updated_at": "2026-12-12T06:12:41.000Z"
       },
       "content": {
-        "summary": "Adding an exercise and setting its timer is one flow on the foundation, with plain-words timer and guide text.",
-        "objective": "Adding an exercise and setting its timer is one flow on the foundation, with plain-words timer and guide text.",
+        "summary": "Adding an exercise and setting its timer is one flow on the foundation, with plain-words timer and guide text. Board update 2026-12-11: Routine-day exercise timer columns added to routine day exercises, migration applied to production with preimage, scratch test and review; add-exercise form saves Exercise Timer mode. Live on production, headless and emulation checked only, not device-checked. PR #331 merged (fe49f4ed). Deployed: production build fe49f4ed. Checked only in headless Chromium, not on a real phone. Board update 2026-12-12: Exercise Timer setup survives every copy and is editable on a day exercise (PR 332); live on fitness.fawxzzy.com, real-phone check pending PR #332 merged (2c761f05). Deployed: production build 2c761f05. Checked only in headless Chromium, not on a real phone.",
+        "objective": "Adding an exercise and setting its timer is one flow on the foundation, with plain-words timer and guide text. Board update 2026-12-11: Routine-day exercise timer columns added to routine day exercises, migration applied to production with preimage, scratch test and review; add-exercise form saves Exercise Timer mode. Live on production, headless and emulation checked only, not device-checked. PR #331 merged (fe49f4ed). Deployed: production build fe49f4ed. Checked only in headless Chromium, not on a real phone. Board update 2026-12-12: Exercise Timer setup survives every copy and is editable on a day exercise (PR 332); live on fitness.fawxzzy.com, real-phone check pending PR #332 merged (2c761f05). Deployed: production build 2c761f05. Checked only in headless Chromium, not on a real phone.",
         "acceptance_criteria": [
           "Add exercise and timer setup share one flow.",
           "Timer wording uses plain words.",
