@@ -81,6 +81,10 @@ export function fieldsFor(id: AuthMessageId): AuthField[] {
       return ["identifier", "password"];
     case "signup.taken":
     case "signup.userinvalid":
+    case "signup.nameblocked":
+    case "signup.namereserved":
+    case "signup.nameletter":
+    case "signup.namerule":
       return ["username"];
     case "signup.emailinvalid":
     case "signup.emailexists":

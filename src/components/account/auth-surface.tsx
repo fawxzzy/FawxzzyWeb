@@ -66,6 +66,11 @@ type AuthFieldProps = {
   danger?: boolean;
   describedBy?: string;
   disabled?: boolean;
+  /**
+   * An inline error for THIS field, under it: why it was refused and what to do. Replaces the page
+   * notice for that outcome; the input is described by it (`aria-describedby`) and flagged invalid.
+   */
+  error?: { hint: string; text: string; why?: string };
   id: string;
   inputMode?: React.HTMLAttributes<HTMLInputElement>["inputMode"];
   invalid?: boolean;
@@ -93,6 +98,7 @@ export function AuthField({
   danger,
   describedBy,
   disabled,
+  error,
   id,
   inputMode,
   invalid,
@@ -110,59 +116,67 @@ export function AuthField({
   const inputType = secret ? (visible ? "text" : "password") : type;
   // Not in React's attribute types; a lowercase attribute is passed to the DOM as written.
   const passwordRules = newPasswordMinimum ? { passwordrules: `minlength: ${newPasswordMinimum};` } : {};
+  const errorId = `${id}-error`;
   return (
-    <div
-      className="auth-field"
-      data-auth-field={name}
-      data-danger={danger || undefined}
-      data-invalid={invalid || undefined}
-      data-locked={locked || undefined}
-    >
-      <label htmlFor={id}>{label}</label>
-      <input
-        aria-describedby={describedBy}
-        aria-invalid={invalid || undefined}
-        autoCapitalize="none"
-        autoComplete={autoComplete}
-        autoCorrect="off"
-        disabled={disabled}
-        id={id}
-        inputMode={inputMode}
-        maxLength={maxLength}
-        minLength={newPasswordMinimum}
-        name={name}
-        onChange={onChange ? (event) => onChange(event.target.value) : undefined}
-        readOnly={locked}
-        spellCheck={false}
-        type={inputType}
-        {...(value === undefined ? {} : { value })}
-        {...passwordRules}
-      />
-      {locked && action ? (
-        <button
-          aria-label={action.label}
-          className="auth-field__toggle"
-          data-auth-field-action={name}
-          disabled={action.disabled}
-          onClick={action.onClick}
-          type="button"
-        >
-          {danger ? <TrashIcon /> : <PencilIcon />}
-        </button>
-      ) : locked ? (
-        <LockIcon />
+    <>
+      <div
+        className="auth-field"
+        data-auth-field={name}
+        data-danger={danger || undefined}
+        data-invalid={invalid || error ? true : undefined}
+        data-locked={locked || undefined}
+      >
+        <label htmlFor={id}>{label}</label>
+        <input
+          aria-describedby={error ? errorId : describedBy}
+          aria-invalid={invalid || error ? true : undefined}
+          autoCapitalize="none"
+          autoComplete={autoComplete}
+          autoCorrect="off"
+          disabled={disabled}
+          id={id}
+          inputMode={inputMode}
+          maxLength={maxLength}
+          minLength={newPasswordMinimum}
+          name={name}
+          onChange={onChange ? (event) => onChange(event.target.value) : undefined}
+          readOnly={locked}
+          spellCheck={false}
+          type={inputType}
+          {...(value === undefined ? {} : { value })}
+          {...passwordRules}
+        />
+        {locked && action ? (
+          <button
+            aria-label={action.label}
+            className="auth-field__toggle"
+            data-auth-field-action={name}
+            disabled={action.disabled}
+            onClick={action.onClick}
+            type="button"
+          >
+            {danger ? <TrashIcon /> : <PencilIcon />}
+          </button>
+        ) : locked ? (
+          <LockIcon />
+        ) : null}
+        {secret && !locked ? (
+          <button
+            aria-label={visible ? AUTH_COPY.aria.hidePassword : AUTH_COPY.aria.showPassword}
+            className="auth-field__toggle"
+            onClick={() => setVisible((current) => !current)}
+            type="button"
+          >
+            <EyeIcon visible={visible} />
+          </button>
+        ) : null}
+      </div>
+      {error ? (
+        <p className="auth-field-error" data-auth-field-error={name} id={errorId} role="alert">
+          {error.text} {error.why ? `${error.why} ` : null}<span className="auth-field-error__hint">{error.hint}</span>
+        </p>
       ) : null}
-      {secret && !locked ? (
-        <button
-          aria-label={visible ? AUTH_COPY.aria.hidePassword : AUTH_COPY.aria.showPassword}
-          className="auth-field__toggle"
-          onClick={() => setVisible((current) => !current)}
-          type="button"
-        >
-          <EyeIcon visible={visible} />
-        </button>
-      ) : null}
-    </div>
+    </>
   );
 }
 
