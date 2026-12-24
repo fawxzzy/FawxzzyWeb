@@ -1891,6 +1891,133 @@ test("a taken username outlines the username field and nothing else is disclosed
   }
 });
 
+// A name the sign-up refuses (Zac 2026-12-24): stopped BEFORE any account is created, explained under the
+// username field in plain words, every typed value kept (the password too), no generated-name fallback.
+// Mazer has no sign-up form of its own: `?app=mazer&intent=signup` is its sign-up.
+for (const entry of [
+  { label: "account site", query: "intent=signup" },
+  { label: "Mazer", query: "app=mazer&intent=signup" },
+]) {
+  test(`${entry.label} sign-up blocks a refused name inline, keeps every field and creates nothing`, async ({
+    browserName,
+    page,
+  }) => {
+    test.slow(browserName === "webkit", "Mobile WebKit needs a longer native actionability budget.");
+    test.setTimeout(120_000);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto(`/login?${entry.query}&auth_test=success`);
+    const form = page.locator("form");
+    const username = form.getByLabel("Username");
+    const email = form.getByLabel("Email", { exact: true });
+    const password = form.getByLabel("Password", { exact: true });
+    const hint = "Pick a different name, then press Create account again.";
+    const refusals = [
+      { name: "blocked-name", id: "signup.nameblocked", text: "That name is not allowed. Names are shown to other players, so some words are blocked." },
+      { name: "reserved-name", id: "signup.namereserved", text: "That name is reserved." },
+      { name: "letter-rule", id: "signup.nameletter", text: "Use at least one letter in your name." },
+      { name: "short-rule", id: "signup.namerule", text: authNotice("signup.userinvalid").text },
+    ] as const;
+
+    await email.fill("someone@example.test");
+    await password.fill("long-enough-password");
+    for (const viewport of [
+      { width: 390, height: 844 },
+      { width: 320, height: 568 },
+    ]) {
+      await page.setViewportSize(viewport);
+      for (const refusal of refusals) {
+        await username.fill(refusal.name);
+        await dockButton(page).click();
+
+        const error = page.locator("#account-username-error");
+        await expect(error, refusal.name).toBeVisible();
+        await expect(error).toHaveAttribute("role", "alert");
+        await expect(error).toHaveText(`${refusal.text} ${hint}`);
+        await expect(error).toBeInViewport();
+        // Right under the username field, before the next field.
+        const box = {
+          field: await fieldFrame(page, "account-username").boundingBox(),
+          error: await error.boundingBox(),
+          next: await fieldFrame(page, "account-email").boundingBox(),
+        };
+        expect(box.error!.y).toBeGreaterThanOrEqual(box.field!.y + box.field!.height);
+        expect(box.error!.y + box.error!.height).toBeLessThanOrEqual(box.next!.y);
+        await expect(username).toHaveAttribute("aria-invalid", "true");
+        await expect(username).toHaveAttribute("aria-describedby", "account-username-error");
+        await expect(fieldFrame(page, "account-username")).toHaveAttribute("data-invalid", "true");
+        await expect(username).toBeFocused();
+        // The one message is the inline one: no second box, no provider call, no account, no hint of the word.
+        await expect(page.locator("#auth-notice")).toHaveCount(0);
+        await expect(page.locator("html")).not.toHaveAttribute("data-signup-calls", /.+/);
+        await expect(page.locator("html")).not.toHaveAttribute("data-post-auth-destination", /.+/);
+        await expect(page.locator("body")).not.toContainText(refusal.name);
+        await expect(page.locator("body")).not.toContainText("Mazer-");
+        // Everything typed stays, the password included.
+        await expect(username).toHaveValue(refusal.name);
+        await expect(email).toHaveValue("someone@example.test");
+        await expect(password).toHaveValue("long-enough-password");
+        await expect(dockButton(page)).toBeEnabled();
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+      }
+    }
+    // Nothing typed (name, email, password) reaches storage while refusing (the app keeps its own generation key).
+    const stored = await page.evaluate(() => JSON.stringify([{ ...window.localStorage }, { ...window.sessionStorage }]));
+    for (const typed of ["long-enough-password", "someone@example.test", "blocked-name", "reserved-name", "letter-rule", "short-rule"]) {
+      expect(stored).not.toContain(typed);
+    }
+
+    // Editing the name clears the message at once; an allowed name goes through, once.
+    await username.fill("fresh.player");
+    await expect(page.locator("#account-username-error")).toHaveCount(0);
+    await expect(username).not.toHaveAttribute("aria-invalid", "true");
+    await expect(username).not.toHaveAttribute("aria-describedby", /.+/);
+    await dockButton(page).click();
+    await expect(page.locator("html")).toHaveAttribute("data-post-auth-destination", /.+/);
+    await expect(page.locator("html")).toHaveAttribute("data-signup-calls", "1");
+    await expect(page.locator("html")).toHaveAttribute("data-signup-precheck-calls", /^\d+$/);
+  });
+}
+
+test("a precheck that cannot answer never blocks the sign-up (the database backstop decides)", async ({
+  browserName,
+  page,
+}) => {
+  test.slow(browserName === "webkit", "Mobile WebKit needs a longer native actionability budget.");
+  await page.goto("/login?app=mazer&intent=signup&auth_test=precheck-unreachable");
+  const form = page.locator("form");
+  // Even the stand-in refused name goes on: no answer means no block here.
+  await form.getByLabel("Username").fill("blocked-name");
+  await form.getByLabel("Email", { exact: true }).fill("someone@example.test");
+  await form.getByLabel("Password", { exact: true }).fill("long-enough-password");
+  await dockButton(page).click();
+  await expect(page.locator("html")).toHaveAttribute("data-signup-precheck-skipped", "unreachable");
+  await expect(page.locator("html")).toHaveAttribute("data-signup-calls", "1");
+  await expect(page.locator("html")).toHaveAttribute("data-post-auth-destination", /.+/);
+  await expect(page.locator("#account-username-error")).toHaveCount(0);
+});
+
+test("a refused name never reaches the provider even when the backstop would also refuse it", async ({
+  browserName,
+  page,
+}) => {
+  test.slow(browserName === "webkit", "Mobile WebKit needs a longer native actionability budget.");
+  // The precheck answers first, so the generic provider failure line never shows for a refused name.
+  await page.goto("/login?intent=signup&auth_test=signup-database-error");
+  const form = page.locator("form");
+  await form.getByLabel("Username").fill("blocked-name");
+  await form.getByLabel("Email", { exact: true }).fill("someone@example.test");
+  await form.getByLabel("Password", { exact: true }).fill("long-enough-password");
+  await dockButton(page).click();
+  await expect(page.locator("#account-username-error")).toContainText("That name is not allowed. Names are shown to other players");
+  await expect(noticeOf(page, "page.crash")).toHaveCount(0);
+  await expect(page.locator("html")).not.toHaveAttribute("data-signup-calls", /.+/);
+  // An allowed name with the same failing backstop keeps today's generic line and a clean username field.
+  await form.getByLabel("Username").fill("fine.player");
+  await dockButton(page).click();
+  await expect(noticeOf(page, "page.crash")).toBeVisible();
+  await expect(form.getByLabel("Username")).not.toHaveAttribute("aria-invalid", "true");
+});
+
 test("email-duplicate and generic database rejections never flag the username", async ({
   browserName,
   page,

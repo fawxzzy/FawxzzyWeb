@@ -33,6 +33,12 @@ export const AUTH_MESSAGES = {
   "signin.callback": ["error", "We could not finish signing you in. Sign in again."],
   "signup.taken": ["error", "That username is taken. Try another."],
   "signup.userinvalid": ["error", "Use 2 to 15 letters, numbers, periods, underscores or hyphens."],
+  // A name the sign-up refuses before any account exists (shown under the username field with
+  // AUTH_COPY.hint.pickAnotherName). Each says why in plain words and none names the matched word or the rule.
+  "signup.nameblocked": ["error", "That name is not allowed."],
+  "signup.namereserved": ["error", "That name is reserved."],
+  "signup.nameletter": ["error", "Use at least one letter in your name."],
+  "signup.namerule": ["error", "Use 2 to 15 letters, numbers, periods, underscores or hyphens."],
   "signup.emailinvalid": ["error", "Enter a valid email address."],
   "signup.emailexists": ["error", "That email already has an account.", "Sign in"],
   "signup.pwshort": ["error", "Use at least 10 characters. A longer phrase works well."],
@@ -199,6 +205,11 @@ export const AUTH_COPY = {
     pageNotFound: STATUS_COPY.pageNotFoundLead,
     startAgainIn: (app: AuthAppName) => `Go back to ${app} and tap Sign in to start again.`,
     needsJavaScript: "Your account needs JavaScript. Turn it on, then reload this page.",
+  },
+  /** What to do next, shown after a refused name (inline under the username field). */
+  hint: {
+    pickAnotherName: "Pick a different name, then press Create account again.",
+    nameShownToPlayers: "Names are shown to other players, so some words are blocked.",
   },
   field: {
     identifier: "Email or username",

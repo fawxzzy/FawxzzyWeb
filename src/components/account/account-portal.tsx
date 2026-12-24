@@ -89,6 +89,7 @@ import {
   type DeleteProblem,
   type DeleteStep,
 } from "@/lib/auth/account-delete";
+import { isInlineNameNotice, usernamePrecheckFailure } from "@/lib/auth/signup-name-precheck";
 import { mazerNameFailure, mazerNameIsSoleUsername, mazerNameProblem, showMazerNameRow } from "@/lib/auth/mazer-name";
 import {
   recordResetSent,
@@ -422,7 +423,7 @@ function LoginPanel({
 
   const notice: AuthNotice | null =
     (resolution && !adapter ? authNotice("signin.unavailable") : null) ??
-    form.notice ??
+    (isInlineNameNotice(form.notice?.id) ? null : form.notice) ??
     (captchaBroken ? authNotice("captcha.load") : null) ??
     (queryNotice && !queryNoticeDismissed ? authNotice(queryNotice) : null);
 
@@ -511,8 +512,22 @@ function LoginPanel({
     }
     setBusy(true);
     clearAll();
-    cooldown.start();
+    let askedCaptcha = false;
     try {
+      // Step 0: a refused name stops here, before any account exists (so it can never leave a
+      // half-made account with no Mazer profile) and before a captcha token is spent. Everything the
+      // person typed stays, the password included (it is an uncontrolled field that this never touches).
+      // A confirmation resend (`sent`) already passed this check with the same name.
+      if (!sent) {
+        const precheck = await adapter.precheckUsername(values.username);
+        if (!precheck.ok) {
+          form.show(usernamePrecheckFailure(precheck.reason));
+          pendingFocus.current = LOGIN_FIELD_IDS.username;
+          return;
+        }
+      }
+      cooldown.start();
+      askedCaptcha = true;
       const captchaToken = await captchaRef.current?.getToken();
       const attempt = await settleSignupAttempt(
         adapter,
@@ -552,7 +567,7 @@ function LoginPanel({
     } catch (error) {
       form.show(signUpFailure(error));
     } finally {
-      captchaRef.current?.reset();
+      if (askedCaptcha) captchaRef.current?.reset();
       setBusy(false);
     }
   }
@@ -615,8 +630,11 @@ function LoginPanel({
   useEffect(() => {
     if (working || !pendingFocus.current) return;
     focusField(pendingFocus.current);
+    // On a small phone the inline reason can sit below the fold: bring it into view with the field.
+    document.querySelector("[data-auth-field-error]")?.scrollIntoView?.({ block: "nearest" });
     pendingFocus.current = undefined;
-  }, [working]);
+    // `form.notice` too: a refusal that answers within one tick never shows a busy render.
+  }, [working, form.notice]);
   const dockLabel = intent === "login"
     ? working ? AUTH_COPY.working.signingIn : AUTH_COPY.button.signIn
     : working
@@ -626,6 +644,14 @@ function LoginPanel({
         : AUTH_COPY.button.createAccount;
   const invalid = (field: FieldName) => form.fields.has(field);
   const describedBy = (field: FieldName) => (invalid(field) ? "auth-notice" : undefined);
+  // A refused sign-up name is explained under the username field itself, not in the page notice.
+  const nameError = isInlineNameNotice(form.notice?.id) && form.notice
+    ? {
+      hint: AUTH_COPY.hint.pickAnotherName,
+      text: form.notice.text,
+      why: form.notice.id === "signup.nameblocked" ? AUTH_COPY.hint.nameShownToPlayers : undefined,
+    }
+    : undefined;
 
   return (
     <section
@@ -696,6 +722,7 @@ function LoginPanel({
               autoComplete="username"
               describedBy={describedBy("username")}
               disabled={working}
+              error={nameError}
               id="account-username"
               invalid={invalid("username")}
               label={AUTH_COPY.field.username}

@@ -41,6 +41,12 @@ import {
   isAccountGone,
   type AccountDeleteStatus,
 } from "@/lib/auth/account-delete";
+import {
+  MAZER_USERNAME_PRECHECK_RPC,
+  runUsernamePrecheck,
+  type UsernamePrecheckResult,
+  type UsernamePrecheckSkip,
+} from "@/lib/auth/signup-name-precheck";
 import { isBrowserSafeSupabasePublicKey } from "@/lib/auth/supabase-public-key.mjs";
 import {
   completeFitnessHandoff, fitnessReturnPath, FitnessHandoffError,
@@ -95,6 +101,13 @@ export type PortalAuthAdapter = {
     returnTarget?: string,
     captchaToken?: string,
   ): Promise<PortalSession | null>;
+  /**
+   * Sign-up step 0: is this name allowed on the leaderboard? Calls `mazer.mazer_username_precheck_v1`
+   * (anon-callable, word list only) with a 4 second cap BEFORE any account is created. Never throws:
+   * a missing function, an outage or a timeout answers `{ ok: true, checked: false }` after one
+   * diagnostic, and the database's own backstop trigger decides at sign-up.
+   */
+  precheckUsername(username: string): Promise<UsernamePrecheckResult>;
   signOut(scope?: PortalSignOutScope): Promise<void>;
   requestPasswordReset(
     email: string,
@@ -174,6 +187,11 @@ type PublicAuthConfig = {
 };
 
 type BrowserAuthStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">;
+
+/** One quiet diagnostic when the name precheck gave no answer. Carries the reason only, never the name. */
+function logPrecheckSkip(reason: UsernamePrecheckSkip) {
+  console.warn(`[sign-up] name precheck skipped (${reason}); the database check decides.`);
+}
 
 export function resolveBrowserAuthStorage(
   readStorage: () => BrowserAuthStorage = () => window.localStorage,
@@ -564,6 +582,16 @@ export function createSupabaseAdapter(
       });
       if (error) throw error;
       return toPortalSession(data.session);
+    },
+    async precheckUsername(username) {
+      return runUsernamePrecheck(
+        (signal) =>
+          client
+            .schema(MAZER_SCHEMA)
+            .rpc(MAZER_USERNAME_PRECHECK_RPC, { p_username: username })
+            .abortSignal(signal),
+        { onSkip: logPrecheckSkip },
+      );
     },
     async signUp(email, password, username, contextId, returnTarget, captchaToken) {
       beginAuthMutation();
@@ -976,8 +1004,33 @@ function createTestAdapter(scenario: string): PortalAuthAdapter {
       publish();
       return session;
     },
+    // Name precheck stand-ins (the real function is anon-callable and answers {ok, reason}). Neutral
+    // names, the real list is never copied here: `blocked-name`, `reserved-name`, `short-rule` (length),
+    // `charset-rule`, `letter-rule`. The scenario `precheck-unreachable` behaves like the function
+    // is missing or the request timed out: no answer, so the sign-up carries on. Markers record each call.
+    async precheckUsername(username) {
+      const calls = Number(document.documentElement.dataset.signupPrecheckCalls ?? "0") + 1;
+      document.documentElement.dataset.signupPrecheckCalls = String(calls);
+      if (scenario === "precheck-unreachable") {
+        document.documentElement.dataset.signupPrecheckSkipped = "unreachable";
+        return { ok: true, checked: false };
+      }
+      const refusals: Record<string, "blocked" | "reserved" | "length" | "charset" | "letter"> = {
+        "blocked-name": "blocked",
+        "reserved-name": "reserved",
+        "short-rule": "length",
+        "charset-rule": "charset",
+        "letter-rule": "letter",
+      };
+      const reason = refusals[username.trim().toLowerCase()];
+      return reason ? { ok: false, reason } : { ok: true, checked: true };
+    },
     async signUp(email, _password, username) {
       beginAuthMutation();
+      // Harness marker: how many times the page really asked the provider to create an account.
+      document.documentElement.dataset.signupCalls = String(
+        Number(document.documentElement.dataset.signupCalls ?? "0") + 1,
+      );
       failSignup();
       // The provider created the account but wants the email confirmed first: no session yet.
       if (scenario === "signup-confirm") return null;
@@ -1265,6 +1318,7 @@ export function resolvePortalAuthAdapter(
       "signup-unknown",
       "signup-username-taken",
       "signup-database-error",
+      "precheck-unreachable",
       "signup-confirm",
       "session-expires",
       "session-revoked-elsewhere",
