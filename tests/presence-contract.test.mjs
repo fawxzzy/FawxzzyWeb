@@ -120,8 +120,8 @@ test('the privacy policies describe the website and Mazer live online counts, an
   const platform = documents.platformPrivacy.sections.flatMap((section) => section.paragraphs);
   assert.equal(platform.filter((paragraph) => paragraph.startsWith('While the Fawxzzy website is open and visible')).length, 1);
   // The platform privacy policy changed on 2026-12-07 (Help email delivery) and the Mazer one again on 2026-12-08 (the Help form
-  // has no email box; replies go to the account email) and on 2026-12-18 (children, leaderboard names, self-service deletion); the terms keep 2026-11-28.
-  for (const [key, date] of [['platformPrivacy', '2026-12-07'], ['mazerPrivacy', '2026-12-18']]) {
+  // has no email box; replies go to the account email) and on 2026-12-18, updated 2026-12-25 (children, leaderboard names, self-service deletion); the terms keep 2026-11-28.
+  for (const [key, date] of [['platformPrivacy', '2026-12-07'], ['mazerPrivacy', '2026-12-25']]) {
     assert.equal(documents[key].version, date);
     assert.equal(documents[key].lastUpdated.dateTime, date);
   }
@@ -132,7 +132,7 @@ test('all four policies name the individual operator and the support email, and 
   const { documents } = await loadLegalCenter();
   for (const key of ['platformPrivacy', 'platformTerms', 'mazerPrivacy', 'mazerTerms']) {
     const doc = documents[key];
-    const expected = key === 'mazerPrivacy' ? '2026-12-18' : key.endsWith('Privacy') ? '2026-12-07' : '2026-11-28';
+    const expected = key === 'mazerPrivacy' ? '2026-12-25' : key.endsWith('Privacy') ? '2026-12-07' : '2026-11-28';
     assert.equal(doc.version, expected, key);
     assert.equal(doc.lastUpdated.dateTime, expected, key);
     const section = doc.sections.filter((entry) => entry.heading === 'Operator and contact');

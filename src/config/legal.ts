@@ -99,7 +99,7 @@ export const legalCenter = {
     },
     mazerPrivacy: {
       description: "How Mazer uses the shared Fawxzzy account and gameplay information.",
-      lastUpdated: { dateTime: "2026-12-18", label: "December 18, 2026" },
+      lastUpdated: { dateTime: "2026-12-25", label: "December 25, 2026" },
       eyebrow: "Mazer legal",
       id: "mazer-privacy",
       path: "/legal/mazer/privacy",
@@ -127,7 +127,7 @@ export const legalCenter = {
         {
           heading: "Leaderboard and your name",
           paragraphs: [
-            "Your Mazer username and level are shown on the Mazer leaderboard. The leaderboard is public: other players can see the names on it, so choose a username you are comfortable sharing. It shows only a rank, a username, and a level; it does not show your email address or account identifier.",
+            "Your Mazer username and score are shown on the Mazer leaderboard. The leaderboard is public: other players can see the names on it, so choose a username you are comfortable sharing. It shows only a rank, a username, and a score; it does not show your email address or account identifier.",
           ],
         },
         {
@@ -159,7 +159,7 @@ export const legalCenter = {
         },
       ],
       title: "Mazer Privacy Policy",
-      version: "2026-12-18",
+      version: "2026-12-25",
     },
     mazerTerms: {
       description: "Terms for playing Mazer with a shared Fawxzzy account.",
