@@ -1,12 +1,12 @@
 export const legalCenter = {
   lastUpdated: {
-    dateTime: "2026-11-28",
-    label: "November 28, 2026",
+    dateTime: "2026-12-26",
+    label: "December 26, 2026",
   },
   documents: {
     platformPrivacy: {
       description: "How Fawxzzy handles information across the website and shared account service.",
-      lastUpdated: { dateTime: "2026-12-07", label: "December 7, 2026" },
+      lastUpdated: { dateTime: "2026-12-26", label: "December 26, 2026" },
       eyebrow: "Fawxzzy legal",
       id: "platform-privacy",
       path: "/privacy",
@@ -37,22 +37,22 @@ export const legalCenter = {
         {
           heading: "Your choices",
           paragraphs: [
-            "You can sign out, reset your password, and update supported account details from the account service. Email fawxzzy@gmail.com for privacy or account questions, data or account deletion requests, and account recovery.",
+            "You can sign out, reset your password, and update supported account details from the account service. Email support@fawxzzy.com for privacy or account questions, data or account deletion requests, and account recovery.",
           ],
         },
         {
           heading: "Operator and contact",
           paragraphs: [
-            "The Fawxzzy website and shared account service are operated by Zachariah John Harold Redfield, an individual, operating Fawxzzy. Contact: fawxzzy@gmail.com.",
+            "The Fawxzzy website and shared account service are operated by Zachariah John Harold Redfield, an individual, operating Fawxzzy. Contact: support@fawxzzy.com.",
           ],
         },
       ],
       title: "Privacy Policy",
-      version: "2026-12-07",
+      version: "2026-12-26",
     },
     platformTerms: {
       description: "Terms for the Fawxzzy website and shared account service.",
-      lastUpdated: { dateTime: "2026-11-28", label: "November 28, 2026" },
+      lastUpdated: { dateTime: "2026-12-26", label: "December 26, 2026" },
       eyebrow: "Fawxzzy legal",
       id: "platform-terms",
       path: "/terms",
@@ -84,7 +84,7 @@ export const legalCenter = {
         {
           heading: "Operator and contact",
           paragraphs: [
-            "The Fawxzzy website and shared account service are operated by Zachariah John Harold Redfield, an individual, operating Fawxzzy. Questions about these terms: fawxzzy@gmail.com.",
+            "The Fawxzzy website and shared account service are operated by Zachariah John Harold Redfield, an individual, operating Fawxzzy. Questions about these terms: support@fawxzzy.com.",
           ],
         },
         {
@@ -95,11 +95,11 @@ export const legalCenter = {
         },
       ],
       title: "Terms of Service",
-      version: "2026-11-28",
+      version: "2026-12-26",
     },
     mazerPrivacy: {
       description: "How Mazer uses the shared Fawxzzy account and gameplay information.",
-      lastUpdated: { dateTime: "2026-12-25", label: "December 25, 2026" },
+      lastUpdated: { dateTime: "2026-12-26", label: "December 26, 2026" },
       eyebrow: "Mazer legal",
       id: "mazer-privacy",
       path: "/legal/mazer/privacy",
@@ -140,30 +140,30 @@ export const legalCenter = {
           heading: "Current commercial status and choices",
           paragraphs: [
             "Mazer currently has no paid features, subscriptions, virtual currency, or in-game purchases. We do not sell personal information or use Mazer information for advertising.",
-            "You can sign out through the shared account service and email fawxzzy@gmail.com for privacy or account questions and account recovery.",
-            "You can delete your account yourself with Delete account on your Fawxzzy account page. It removes your profile, username and sign-in, your Mazer progress and high scores, and your Fitness workouts, routines and history, and your name leaves the leaderboard. Discord feedback and moderation records stay, with no link to you. It cannot be undone. Sign-in logs and backups may keep some data for a while. If you cannot use the account page, email fawxzzy@gmail.com to ask for deletion.",
+            "You can sign out through the shared account service and email support@fawxzzy.com for privacy or account questions and account recovery.",
+            "You can delete your account yourself with Delete account on your Fawxzzy account page. It removes your profile, username and sign-in, your Mazer progress and high scores, and your Fitness workouts, routines and history, and your name leaves the leaderboard. Discord feedback and moderation records stay, with no link to you. It cannot be undone. Sign-in logs and backups may keep some data for a while. If you cannot use the account page, email support@fawxzzy.com to ask for deletion.",
           ],
         },
         {
           heading: "Help messages",
           paragraphs: [
             "If you send a message through the Help form in Mazer, Mazer stores your message and the email address of your account so we can reply to you; there is no separate email box on the form. It also stores the category you pick, the game build, your level, and your game mode when available, and your account identifier. It also stores your device type (iOS, Android, or desktop), whether Mazer was open as an installed app or in a browser tab, and your screen size, and it gives the message a reference code that is shown to you. It does not store your IP address, user agent, or a device identifier with the message.",
-            "Each Help message is normally also sent by email to the Fawxzzy support inbox (fawxzzy@gmail.com) so we can see and answer it. That email contains your message, the email address of your account, and the details listed above, and its reply address is set to your account email address when it is a usable address. It is delivered through an email delivery provider (Resend) and received through Google (Gmail), and those providers process it under their own terms. If a delivery attempt fails, it is retried automatically for up to three days; the saved message does not depend on the email arriving.",
+            "Each Help message is normally also sent by email to the Fawxzzy support inbox (support@fawxzzy.com) so we can see and answer it. That email contains your message, the email address of your account, and the details listed above, and its reply address is set to your account email address when it is a usable address. It is delivered through an email delivery provider (Resend) and received through Google (Gmail), and those providers process it under their own terms. If a delivery attempt fails, it is retried automatically for up to three days; the saved message does not depend on the email arriving.",
           ],
         },
         {
           heading: "Operator and contact",
           paragraphs: [
-            "Mazer is operated by Zachariah John Harold Redfield, an individual, operating Mazer. Contact: fawxzzy@gmail.com.",
+            "Mazer is operated by Zachariah John Harold Redfield, an individual, operating Mazer. Contact: support@fawxzzy.com.",
           ],
         },
       ],
       title: "Mazer Privacy Policy",
-      version: "2026-12-25",
+      version: "2026-12-26",
     },
     mazerTerms: {
       description: "Terms for playing Mazer with a shared Fawxzzy account.",
-      lastUpdated: { dateTime: "2026-11-28", label: "November 28, 2026" },
+      lastUpdated: { dateTime: "2026-12-26", label: "December 26, 2026" },
       eyebrow: "Mazer legal",
       id: "mazer-terms",
       path: "/legal/mazer/terms",
@@ -202,12 +202,12 @@ export const legalCenter = {
         {
           heading: "Operator and contact",
           paragraphs: [
-            "Mazer is operated by Zachariah John Harold Redfield, an individual, operating Mazer. Questions about these terms: fawxzzy@gmail.com.",
+            "Mazer is operated by Zachariah John Harold Redfield, an individual, operating Mazer. Questions about these terms: support@fawxzzy.com.",
           ],
         },
       ],
       title: "Mazer Terms of Service",
-      version: "2026-11-28",
+      version: "2026-12-26",
     },
   },
 } as const;

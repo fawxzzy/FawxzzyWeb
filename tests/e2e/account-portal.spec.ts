@@ -83,13 +83,12 @@ const accountRoutes = [
   ["/reset-password", `Reset password | ${productIdentity.publicName}`],
 ] as const;
 
-// The platform privacy policy was revised 2026-12-07 (Help email delivery); the Mazer privacy policy again 2026-12-08 (the Help form
-// no longer has an email box: replies go to the account email); the terms keep 2026-11-28.
+// All four policies were re-versioned 2026-12-26 (support@fawxzzy.com contact address swap).
 const legalRoutes = [
-  ["/privacy", `Privacy Policy | ${productIdentity.publicName}`, "platform-privacy", "2026-12-07", "December 7, 2026"],
-  ["/terms", `Terms of Service | ${productIdentity.publicName}`, "platform-terms", "2026-11-28", "November 28, 2026"],
-  ["/legal/mazer/privacy", `Mazer Privacy Policy | ${productIdentity.publicName}`, "mazer-privacy", "2026-12-25", "December 25, 2026"],
-  ["/legal/mazer/terms", `Mazer Terms of Service | ${productIdentity.publicName}`, "mazer-terms", "2026-11-28", "November 28, 2026"],
+  ["/privacy", `Privacy Policy | ${productIdentity.publicName}`, "platform-privacy", "2026-12-26", "December 26, 2026"],
+  ["/terms", `Terms of Service | ${productIdentity.publicName}`, "platform-terms", "2026-12-26", "December 26, 2026"],
+  ["/legal/mazer/privacy", `Mazer Privacy Policy | ${productIdentity.publicName}`, "mazer-privacy", "2026-12-26", "December 26, 2026"],
+  ["/legal/mazer/terms", `Mazer Terms of Service | ${productIdentity.publicName}`, "mazer-terms", "2026-12-26", "December 26, 2026"],
 ] as const;
 
 const oauthState = "s".repeat(43);
@@ -2734,7 +2733,7 @@ test("the public legal center publishes all versioned canonical documents", asyn
     await expect(document.getByText("Last updated")).toContainText(dateLabel);
     await expect(document.getByRole("heading", { name: "Operator and contact" })).toBeVisible();
     await expect(document).toContainText("Zachariah John Harold Redfield, an individual");
-    await expect(document).toContainText("fawxzzy@gmail.com");
+    await expect(document).toContainText("support@fawxzzy.com");
   }
   const sitemapUrls = sitemap().map((entry) => entry.url);
   for (const [route] of legalRoutes) {
