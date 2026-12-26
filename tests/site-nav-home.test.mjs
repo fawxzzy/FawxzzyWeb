@@ -76,7 +76,7 @@ test("the portfolio home carries the career address and nothing else carries it"
   assert.match(read("src/data/portfolio.ts"), /export const portfolioEmail = "zjhredfield@icloud\.com";/);
   assert.doesNotMatch(read("src/data/portfolio.ts"), /fawxzzy@gmail\.com"/);
   const legal = read("src/config/legal.ts");
-  assert.match(legal, /fawxzzy@gmail\.com/);
+  assert.match(legal, /support@fawxzzy[.]com/);
   assert.doesNotMatch(legal, /zjhredfield@icloud\.com/);
 });
 
