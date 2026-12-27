@@ -69,6 +69,56 @@ test("a broken widget shows the one notice with Try again, and the form still su
   await expect(page.locator('[data-notice-id="reset.sentuser"]')).toBeVisible();
 });
 
+// Cloudflare's "flexible" widget is 100% of its parent but never below 300 px. At 320 px the account form
+// column is 284 px, so the widget used to be cut off at the right and scroll sideways (live audit, WebKit
+// and Chromium). The stub reproduces that box; the widget box must grow into the side gutter (breakout,
+// not zoom) so the whole 300 px shows inside the viewport and nothing scrolls sideways.
+for (const route of ["/login?app=mazer&intent=signup", "/login", "/reset-password"]) {
+  test(`a 300 px minimum widget fits the form at 320, 360 and 390 px on ${route}`, async ({ page }) => {
+    await page.addInitScript(() => {
+      (window as unknown as Record<string, unknown>).turnstile = {
+        render(container: HTMLElement) {
+          const box = document.createElement("div");
+          box.setAttribute("data-stub-flexible", "1");
+          box.style.cssText = "width:100%;min-width:300px;height:65px;";
+          container.appendChild(box);
+          return "w1";
+        },
+        reset() {},
+        remove() {},
+      };
+    });
+    for (const width of [320, 360, 390]) {
+      await page.setViewportSize({ width, height: 740 });
+      await page.goto(`${route}${route.includes("?") ? "&" : "?"}auth_test=success`);
+      await expect(page.locator("[data-stub-flexible]")).toHaveCount(1);
+      const fit = async () => page.evaluate(() => {
+        const field = document.querySelector(".account-captcha") as HTMLElement;
+        const form = field.closest(".auth-body") as HTMLElement;
+        const stub = (field.querySelector("[data-stub-flexible]") as HTMLElement).getBoundingClientRect();
+        const doc = document.documentElement;
+        return {
+          fieldOverflow: field.scrollWidth - field.clientWidth,
+          formOverflow: form.scrollWidth - form.clientWidth,
+          docOverflow: doc.scrollWidth - doc.clientWidth,
+          stubWidth: stub.width,
+          stubLeft: stub.left,
+          stubRight: stub.right,
+          viewport: window.innerWidth,
+        };
+      });
+      await expect.poll(async () => (await fit()).fieldOverflow, { message: `field overflow at ${width}px` }).toBeLessThanOrEqual(0);
+      const result = await fit();
+      expect(result.formOverflow, `form overflow at ${width}px`).toBeLessThanOrEqual(0);
+      expect(result.docOverflow, `document overflow at ${width}px`).toBeLessThanOrEqual(0);
+      // The whole widget shows at its full minimum width, inside the viewport.
+      expect(result.stubWidth, `widget width at ${width}px`).toBeGreaterThanOrEqual(299.5);
+      expect(result.stubLeft, `widget left at ${width}px`).toBeGreaterThanOrEqual(0);
+      expect(result.stubRight, `widget right at ${width}px`).toBeLessThanOrEqual(result.viewport);
+    }
+  });
+}
+
 test("the widget is reset after a failed sign-in", async ({ page }) => {
   await stubTurnstile(page, "ok");
   await page.goto("/login?auth_test=error");

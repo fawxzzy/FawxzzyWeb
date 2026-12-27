@@ -124,8 +124,23 @@ html:has(.system-page--locked) .system-page--locked {
   .oauth-bare__ring { animation: none; transform: scale(1.08); opacity: 0.28; }
 }
 
-/* Turnstile runs in interaction-only mode: no space is reserved until Cloudflare needs one. */
+/* Turnstile runs in interaction-only mode: no space is reserved until Cloudflare needs one.
+   Cloudflare's "flexible" widget never gets narrower than 300 px, but on a 320 px phone the form column
+   is 284 px (18 px shell padding each side), so the widget was cut off at the right edge ("CLOUDFLAR",
+   Help hidden) and scrolled sideways inside this box (live audit 2026-12-27, WebKit and Chromium).
+   Fix: when the column is narrower than 300 px the widget box grows into the side gutter, centred, by
+   exactly the missing width (margin = (column - 300px) / 2, never positive). The form is a scroll region
+   (overflow-y: auto clips sideways too), so a form that holds the widget gets an 8 px inline gutter of its
+   own (negative margin + equal padding: its content and every field stay exactly where they were) for
+   the widget to grow into. Not zoom or scale: WebKit does not zoom an iframe's document (measured: the
+   widget squeezed and clipped its footer) and a transform changes how Cloudflare sees its own frame. The
+   sideways scroll stays as the last resort below a 316 px viewport. Guarded by tests/e2e/account-captcha.spec.ts. */
+.auth-body:has(> .account-captcha) {
+  margin-inline: -8px;
+  padding-inline: 8px;
+}
+
 .account-captcha {
-  max-width: 100%;
+  margin-inline: min(0px, calc((100% - 300px) / 2));
   overflow-x: auto;
 }
