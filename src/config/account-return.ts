@@ -1,5 +1,6 @@
 import {
   accountContract,
+  isOAuthAppContext,
   type AccountExperienceContext,
 } from "@/config/account";
 
@@ -16,6 +17,7 @@ const EXACT_EXTERNAL_RETURN_TARGETS = new Set([
   `${accountContract.publicHubOrigin}/`,
   `${accountContract.productOrigins.fitness}/`,
   `${accountContract.productOrigins.mazer}/`,
+  `${accountContract.productOrigins.finance}/`,
   `${accountContract.compatibilityOrigins.fitness}/`,
   `${accountContract.compatibilityOrigins.mazer}/`,
 ]);
@@ -104,7 +106,7 @@ export function sanitizePostAuthReturnTarget(
   if (context.id === "website" && sanitized === "/projects") {
     return sanitized;
   }
-  if (context.id === "mazer" && sanitized === "/oauth/authorize") {
+  if (isOAuthAppContext(context.id) && sanitized === "/oauth/authorize") {
     return sanitized;
   }
   return sanitizeContextReturnTarget(rawTarget, context);

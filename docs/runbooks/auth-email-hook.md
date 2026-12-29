@@ -25,6 +25,7 @@ The icon is the only image. It is an absolute https URL on the account host, `ht
 | Fawxzzy (website) | `public/email/icons/website-192.png` | FawxzzyWeb `public/app/icon-192.png` | `706fbaae6ed1f82d736b03f8d334246257c7c2ad12d8d2edb4b2ca4a37525018` |
 | Fitness | `public/email/icons/fitness-192.png` | fawxzzy-fitness main `public/app/icon-192.png` (same bytes as `https://fitness.fawxzzy.com/app/icon-192.png`) | `558f4236982b7d81b37e9beebebbab6de990ba5c4f8e1326686d56ac1f387b84` |
 | Mazer | `public/email/icons/mazer-192.png` | mazer main `public/icons/icon-192.png` (same bytes as `https://mazer.fawxzzy.com/icons/icon-192.png`) | `cf8f46d880655b987bd10d9d371117525043cf842d7cb10270e741a653f30785` |
+| Fawxzzy Finance | `public/email/icons/finance-192.png` | fawxzzy-finance `public/icon-192.png` (scaffold icon; replace when Finance's own branding output exists) | `3f49dbb9ef34bb1d45bac1cd61670ee63285e012a5c15ed50653a406d0e7744a` |
 
 Rule: never rename or delete these files. Emails already in inboxes point at them. To change an icon, copy the new branding output over the file, update the sha256 in the test and this table, and deploy the portal before the function.
 

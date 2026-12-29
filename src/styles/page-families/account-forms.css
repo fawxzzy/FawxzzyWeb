@@ -104,6 +104,21 @@ html:has(.system-page--locked) .system-page--locked {
   animation: oauth-loader-ring 1.2s ease-out infinite;
 }
 
+/* Another registered app's loader (Fawxzzy Finance): the same bare loader in that app's own base
+   colour, glow and ring (accent from supabase/functions/_shared/auth-theme.mjs). Mazer's rules above
+   are the default and are not changed. */
+.oauth-bare[data-oauth-app="finance"] {
+  background: #0f1115;
+}
+
+.oauth-bare[data-oauth-app="finance"] .oauth-bare__stage::before {
+  background: radial-gradient(circle, rgb(52 211 153 / 0.16), rgb(52 211 153 / 0) 62%);
+}
+
+.oauth-bare[data-oauth-app="finance"] .oauth-bare__ring {
+  border-color: #34d399;
+}
+
 @keyframes oauth-loader-in {
   from { opacity: 0; }
   to { opacity: 1; }

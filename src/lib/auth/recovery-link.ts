@@ -1,4 +1,4 @@
-import { accountContract, type AccountExperienceContextId } from "@/config/account";
+import { accountContract, isOAuthAppContext, type AccountExperienceContextId } from "@/config/account";
 import type { AuthMessageId } from "@/lib/auth/copy-matrix";
 
 /**
@@ -59,8 +59,10 @@ export function recoveryLandingPath(
     failure ? `/reset-password?${RESET_LINK_PARAM}=${failure}` : accountContract.recoveryPath,
     accountContract.canonicalOrigin,
   );
-  if (contextId === "fitness" || contextId === "mazer") url.searchParams.set("app", contextId);
-  if (contextId === "mazer" && rawReturnTo === MAZER_AUTHORIZE) url.searchParams.set("returnTo", MAZER_AUTHORIZE);
+  if (contextId === "fitness" || isOAuthAppContext(contextId)) {
+    url.searchParams.set("app", contextId);
+  }
+  if (isOAuthAppContext(contextId) && rawReturnTo === MAZER_AUTHORIZE) url.searchParams.set("returnTo", MAZER_AUTHORIZE);
   return `${url.pathname}${url.search}`;
 }
 

@@ -7,8 +7,8 @@ import {
   MAZER_OAUTH_PENDING_TTL_MS,
   normalizeMazerOAuthProviderResult,
   parsePendingMazerOAuthAuthorization,
-  sanitizeMazerOAuthApprovalRedirect,
-  sanitizeMazerOAuthDenialRedirect,
+  sanitizeOAuthApprovalRedirect,
+  sanitizeOAuthDenialRedirect,
   type PendingMazerOAuthAuthorization,
 } from "../../src/lib/auth/mazer-oauth.js";
 
@@ -312,7 +312,7 @@ export async function GET(request: Request) {
       );
     }
     if (result.kind === "redirect") {
-      const redirectUrl = sanitizeMazerOAuthApprovalRedirect(result.redirectUrl);
+      const redirectUrl = sanitizeOAuthApprovalRedirect(result.redirectUrl);
       if (!redirectUrl) {
         reportProviderFailure("read", new ProviderUnavailableError("redirect_contract"));
         return response(502, null, { "Set-Cookie": clearCookie() });
@@ -359,8 +359,8 @@ export async function PUT(request: Request) {
       return response(502, null, { "Set-Cookie": clearCookie() });
     }
     const redirectUrl = parsed.value.action === "approve"
-      ? sanitizeMazerOAuthApprovalRedirect(raw.redirect_url)
-      : sanitizeMazerOAuthDenialRedirect(raw.redirect_url);
+      ? sanitizeOAuthApprovalRedirect(raw.redirect_url)
+      : sanitizeOAuthDenialRedirect(raw.redirect_url);
     if (!redirectUrl) {
       reportProviderFailure(parsed.value.action, new ProviderUnavailableError("redirect_contract"));
       return response(502, null, { "Set-Cookie": clearCookie() });

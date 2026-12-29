@@ -1,20 +1,25 @@
+import {
+  expectedOAuthClientId,
+  oauthAppForOrigin,
+  oauthApps,
+  oauthAppIds,
+  resolveOAuthApp,
+  type OAuthApp,
+  type OAuthAppId,
+} from "./oauth-apps.mjs";
+
+/**
+ * The OAuth path is shared by every registered app (`./oauth-apps`: Mazer, Fawxzzy Finance). The
+ * `Mazer`-named exports below keep their exact behavior for Mazer (the pending-authorization cookie
+ * and API path keep their Mazer names so a request in flight survives a deploy); the `OAuth`-named
+ * ones take the registry app.
+ */
 export const MAZER_OAUTH_AUTHORIZATION_PATH = "/oauth/authorize";
 export const MAZER_OAUTH_PENDING_API_PATH = "/api/account/mazer-oauth-pending";
 export const MAZER_OAUTH_PENDING_COOKIE = "__Host-fawxzzy-mazer-oauth-pending";
-export const MAZER_OAUTH_REDIRECT_URI = "https://mazer.fawxzzy.com/";
-export const MAZER_OAUTH_SCOPE = "email";
+export const MAZER_OAUTH_REDIRECT_URI: string = oauthApps.mazer.redirectUri;
+export const MAZER_OAUTH_SCOPE: string = oauthApps.mazer.scope;
 export const MAZER_OAUTH_PENDING_TTL_MS = 15 * 60 * 1000;
-
-const LOCAL_TEST_ORIGINS = new Set([
-  "http://localhost:3000",
-  "http://127.0.0.1:3000",
-  "http://localhost:3210",
-  "http://127.0.0.1:3210",
-  "http://localhost:4312",
-  "http://127.0.0.1:4312",
-  "http://localhost:4313",
-  "http://127.0.0.1:4313",
-]);
 
 const AUTHORIZATION_ID_PATTERN = /^[A-Za-z0-9_-]{16,512}$/;
 const AUTH_GENERATION_PATTERN = /^[a-f0-9]{64}$/;
@@ -34,6 +39,8 @@ export type MazerOAuthAuthorizationDetails = {
   scope: string;
   userId: string;
 };
+
+export type OAuthAuthorizationDetails = MazerOAuthAuthorizationDetails;
 
 export type MazerOAuthAuthorizationResult =
   | { kind: "authorization"; details: MazerOAuthAuthorizationDetails }
@@ -258,23 +265,26 @@ export function parseMazerOAuthGatewayResult(value: unknown): MazerOAuthAuthoriz
 }
 
 export function expectedMazerOAuthClientId(runtimeOrigin: string) {
-  if (LOCAL_TEST_ORIGINS.has(runtimeOrigin)) return "local-mazer-oauth-client";
-  const value = process.env.NEXT_PUBLIC_MAZER_OAUTH_CLIENT_ID?.trim();
-  return value && /^[A-Za-z0-9_-]{8,256}$/.test(value) ? value : null;
+  return expectedOAuthClientId(oauthApps.mazer, runtimeOrigin);
+}
+
+/**
+ * The registered app (Mazer or Fawxzzy Finance) a provider-reported authorization is exactly for:
+ * exact client id, exact redirect URI, exact scope, and a name that is empty or the app's own. Null
+ * for every other client, so an unknown client is refused rather than approved or followed.
+ */
+export function resolveOAuthAuthorizationApp(
+  details: Partial<OAuthAuthorizationDetails> | null | undefined,
+  runtimeOrigin: string,
+): OAuthApp | null {
+  return details ? resolveOAuthApp(details, runtimeOrigin) : null;
 }
 
 export function isExpectedMazerOAuthAuthorization(
   details: MazerOAuthAuthorizationDetails,
   runtimeOrigin: string,
 ) {
-  const expectedClientId = expectedMazerOAuthClientId(runtimeOrigin);
-  return Boolean(
-    expectedClientId &&
-      details.clientId === expectedClientId &&
-      (details.clientName === "" || details.clientName === "Mazer") &&
-      details.redirectUri === MAZER_OAUTH_REDIRECT_URI &&
-      details.scope === MAZER_OAUTH_SCOPE,
-  );
+  return resolveOAuthApp(details, runtimeOrigin)?.id === "mazer";
 }
 
 /**
@@ -289,8 +299,9 @@ export function firstPartyMazerOAuthClientIds(runtimeOrigin: string): readonly s
   return clientId ? [clientId] : [];
 }
 
-export function shouldAutoApproveMazerOAuth(
-  details: Partial<MazerOAuthAuthorizationDetails> | null | undefined,
+function shouldAutoApproveOAuthFor(
+  app: OAuthApp,
+  details: Partial<OAuthAuthorizationDetails> | null | undefined,
   runtimeOrigin: string,
   sessionUserId: string | null | undefined,
 ) {
@@ -307,38 +318,73 @@ export function shouldAutoApproveMazerOAuth(
   ) {
     return false;
   }
+  const clientId = expectedOAuthClientId(app, runtimeOrigin);
   return (
-    firstPartyMazerOAuthClientIds(runtimeOrigin).includes(details.clientId) &&
-    FIRST_PARTY_MAZER_REDIRECT_URIS.includes(details.redirectUri) &&
-    details.scope === MAZER_OAUTH_SCOPE &&
-    (details.clientName === undefined || details.clientName === "" || details.clientName === "Mazer")
+    app.firstParty &&
+    Boolean(clientId) &&
+    details.clientId === clientId &&
+    details.redirectUri === app.redirectUri &&
+    details.scope === app.scope &&
+    (details.clientName === undefined || details.clientName === "" || details.clientName === app.clientName)
+  );
+}
+
+export function shouldAutoApproveMazerOAuth(
+  details: Partial<MazerOAuthAuthorizationDetails> | null | undefined,
+  runtimeOrigin: string,
+  sessionUserId: string | null | undefined,
+) {
+  return shouldAutoApproveOAuthFor(oauthApps.mazer, details, runtimeOrigin, sessionUserId);
+}
+
+/** True when the details are exactly one first-party registered app's, for this signed-in user. */
+export function shouldAutoApproveOAuth(
+  details: Partial<OAuthAuthorizationDetails> | null | undefined,
+  runtimeOrigin: string,
+  sessionUserId: string | null | undefined,
+) {
+  return oauthAppIds.some((id) =>
+    shouldAutoApproveOAuthFor(oauthApps[id], details, runtimeOrigin, sessionUserId),
   );
 }
 
 /**
- * Where a stopped authorization sends the player: Mazer's own sign-in, which lives at Mazer's exact
- * registered redirect origin (a constant here, never a value from the request or the provider), with
- * one key from a closed set so Mazer can say why. `expired`: the request was invalid, expired or
- * belonged to another session; `unavailable`: the account service failed. Mazer ignores an unknown
- * `notice` (it is not an OAuth callback key), so an older Mazer simply shows its sign-in.
+ * Where a stopped authorization sends the player: the app's own sign-in, which lives at the app's
+ * exact registered redirect origin (a constant from the registry, never a value from the request or
+ * the provider), with one key from a closed set so the app can say why. `expired`: the request was
+ * invalid, expired or belonged to another session; `unavailable`: the account service failed. An
+ * app ignores an unknown `notice` (it is not an OAuth callback key), so an older app simply shows
+ * its sign-in.
  */
 export const MAZER_SIGN_IN_NOTICE_PARAM = "notice";
 export type MazerSignInNotice = "expired" | "unavailable";
+export type OAuthSignInNotice = MazerSignInNotice;
 
-export function mazerSignInNoticeUrl(notice: MazerSignInNotice) {
-  const url = new URL(MAZER_OAUTH_REDIRECT_URI);
+export function oauthSignInNoticeUrl(appId: OAuthAppId, notice: OAuthSignInNotice) {
+  const url = new URL(oauthApps[appId].redirectUri);
   url.searchParams.set(MAZER_SIGN_IN_NOTICE_PARAM, notice === "unavailable" ? "unavailable" : "expired");
   return url.href;
 }
 
-function parseBoundedMazerRedirect(value: unknown) {
+export function mazerSignInNoticeUrl(notice: MazerSignInNotice) {
+  return oauthSignInNoticeUrl("mazer", notice);
+}
+
+/**
+ * A redirect the provider returned is followed only when it is on a registered app's exact
+ * origin (`appId` narrows it to one app; without it any registered app's origin passes, which is
+ * all the pending API can know: it never learns the client before the decision).
+ */
+function parseBoundedRedirect(value: unknown, appId?: OAuthAppId) {
   if (typeof value !== "string" || new TextEncoder().encode(value).byteLength > REDIRECT_MAX_BYTES) {
     return null;
   }
   try {
     const url = new URL(value);
+    const app = appId ? oauthApps[appId] : oauthAppForOrigin(url.origin);
     if (
-      url.origin !== new URL(MAZER_OAUTH_REDIRECT_URI).origin ||
+      !app ||
+      url.origin !== new URL(app.redirectUri).origin ||
       url.pathname !== "/" ||
       url.username ||
       url.password ||
@@ -359,8 +405,8 @@ function hasExactSearchKeys(url: URL, expectedKeys: Set<string>) {
     [...expectedKeys].every((key) => url.searchParams.getAll(key).length === 1);
 }
 
-export function sanitizeMazerOAuthApprovalRedirect(value: unknown) {
-  const url = parseBoundedMazerRedirect(value);
+export function sanitizeOAuthApprovalRedirect(value: unknown, appId?: OAuthAppId) {
+  const url = parseBoundedRedirect(value, appId);
   if (!url || !hasExactSearchKeys(url, APPROVAL_QUERY_KEYS)) return null;
   const code = url.searchParams.get("code");
   const state = url.searchParams.get("state");
@@ -368,8 +414,8 @@ export function sanitizeMazerOAuthApprovalRedirect(value: unknown) {
   return url.href;
 }
 
-export function sanitizeMazerOAuthDenialRedirect(value: unknown) {
-  const url = parseBoundedMazerRedirect(value);
+export function sanitizeOAuthDenialRedirect(value: unknown, appId?: OAuthAppId) {
+  const url = parseBoundedRedirect(value, appId);
   if (!url || !hasExactSearchKeys(url, DENIAL_QUERY_KEYS)) return null;
   const error = url.searchParams.get("error");
   const errorDescription = url.searchParams.get("error_description");
@@ -381,4 +427,12 @@ export function sanitizeMazerOAuthDenialRedirect(value: unknown) {
     !STATE_PATTERN.test(state)
   ) return null;
   return url.href;
+}
+
+export function sanitizeMazerOAuthApprovalRedirect(value: unknown) {
+  return sanitizeOAuthApprovalRedirect(value, "mazer");
+}
+
+export function sanitizeMazerOAuthDenialRedirect(value: unknown) {
+  return sanitizeOAuthDenialRedirect(value, "mazer");
 }

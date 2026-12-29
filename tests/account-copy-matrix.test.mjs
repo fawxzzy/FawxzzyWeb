@@ -48,7 +48,7 @@ const ALLOWLIST = new Map([
 function leafStrings(value, out = []) {
   if (typeof value === "string") out.push(value);
   else if (typeof value === "function") {
-    for (const sample of ["Fawxzzy", "Fitness", "Mazer", 30, 5]) {
+    for (const sample of ["Fawxzzy", "Fitness", "Mazer", "Fawxzzy Finance", 30, 5]) {
       try {
         const result = value(sample);
         if (typeof result === "string") out.push(result);
@@ -134,7 +134,7 @@ test("labels are sentence case and messages are complete sentences", () => {
     const words = label.replace(/…$/, "").split(/\s+/).slice(1);
     for (const raw of words) {
       const word = raw.replace(/[.,?!…]+$/, "");
-      if (["Fawxzzy", "Fitness", "Mazer"].includes(word)) continue;
+      if (["Fawxzzy", "Fitness", "Mazer", "Finance"].includes(word)) continue;
       assert.doesNotMatch(word, /^[A-Z][a-z]/, `"${label}" must be sentence case`);
     }
   }

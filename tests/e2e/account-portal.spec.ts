@@ -581,6 +581,7 @@ test("account origins and exact redirects are centralized", () => {
     "https://account.fawxzzy.com/reset-password?recovery=1",
   );
   expect(accountContract.productOrigins).toEqual({
+    finance: "https://finance.fawxzzy.com",
     fitness: "https://fitness.fawxzzy.com",
     mazer: "https://mazer.fawxzzy.com",
   });
@@ -592,7 +593,11 @@ test("account origins and exact redirects are centralized", () => {
 test("shared human services inherit centralized current and canonical origins", () => {
   const currentOrigin = (slug: "fitness" | "mazer") =>
     apps.find((app) => app.slug === slug)?.origin.current;
-  expect(humanAccountServices.map((service) => service.id)).toEqual(["fitness", "mazer"]);
+  expect(humanAccountServices.map((service) => service.id)).toEqual([
+    "fitness",
+    "mazer",
+    "finance",
+  ]);
   expect(humanAccountServices).toEqual([
     expect.objectContaining({
       canonicalDestination: accountContract.productOrigins.fitness,
@@ -603,6 +608,14 @@ test("shared human services inherit centralized current and canonical origins", 
       canonicalDestination: accountContract.productOrigins.mazer,
       currentDestination: currentOrigin("mazer"),
       id: "mazer",
+    }),
+    expect.objectContaining({
+      canonicalDestination: accountContract.productOrigins.finance,
+      // No apps.ts entry yet (public app page ships separately): the OAuth
+      // registry origin is the current destination.
+      currentDestination: "https://finance.fawxzzy.com",
+      id: "finance",
+      name: "Fawxzzy Finance",
     }),
   ]);
 });
@@ -623,10 +636,9 @@ test("service registration normalization preserves every explicit disposition", 
               version: 1,
             };
     const snapshot = normalizeServiceRegistrationReadModel(input);
-    expect(snapshot.services.map((service) => service.disposition), disposition).toEqual([
-      disposition,
-      disposition,
-    ]);
+    expect(snapshot.services.map((service) => service.disposition), disposition).toEqual(
+      humanAccountServices.map(() => disposition),
+    );
   }
 });
 

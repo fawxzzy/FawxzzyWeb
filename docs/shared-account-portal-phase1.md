@@ -347,7 +347,7 @@ by this source packet.
 ### Shared-service registration presentation
 
 The source-only account surface now carries one transport-neutral, typed presentation contract for
-human-account services. Fitness and Mazer are the only admitted services in version one.
+human-account services. Fitness and Mazer were the only admitted services in version one; Fawxzzy Finance was added to the typed catalog on 2026-12-29 (source only; an authoritative read model must list it before the catalog is adopted).
 
 The read model distinguishes `unavailable`, `not_registered`, `active`, `action_required`, and
 `unknown`. Missing capability data is `unavailable`; incomplete, duplicate, unsupported-version, or

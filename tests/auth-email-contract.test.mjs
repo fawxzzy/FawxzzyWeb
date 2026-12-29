@@ -347,7 +347,7 @@ test("email_change: secure change sends two emails with the reversed token field
 });
 
 test("email_change: the portal's change link lands on the allow-listed confirm route, themed", () => {
-  for (const contextId of ["website", "fitness", "mazer"]) {
+  for (const contextId of ["website", "fitness", "mazer", "finance"]) {
     const redirect = portalAccount.accountEmailChangeUrl(contextId);
     const [message] = planMessages(
       hookPayload({
@@ -428,6 +428,7 @@ const EMAIL_ICON_SOURCES = {
   website: { source: "FawxzzyWeb public/app/icon-192.png", sha256: "706fbaae6ed1f82d736b03f8d334246257c7c2ad12d8d2edb4b2ca4a37525018" },
   fitness: { source: "fawxzzy-fitness public/app/icon-192.png", sha256: "558f4236982b7d81b37e9beebebbab6de990ba5c4f8e1326686d56ac1f387b84" },
   mazer: { source: "mazer public/icons/icon-192.png", sha256: "cf8f46d880655b987bd10d9d371117525043cf842d7cb10270e741a653f30785" },
+  finance: { source: "fawxzzy-finance public/icon-192.png", sha256: "3f49dbb9ef34bb1d45bac1cd61670ee63285e012a5c15ed50653a406d0e7744a" },
 };
 
 test("icons: every theme's email icon is an absolute https URL on the account host under /email/icons/", () => {
@@ -439,7 +440,7 @@ test("icons: every theme's email icon is an absolute https URL on the account ho
     assert.match(url.pathname, /^\/email\/icons\/[a-z]+-192\.png$/, id);
     assert.equal(url.search + url.hash, "", `${id} icon URL carries no query (no tracking)`);
   }
-  assert.equal(new Set(Object.values(authThemes).map(emailIconUrl)).size, 3, "each app has its own icon");
+  assert.equal(new Set(Object.values(authThemes).map(emailIconUrl)).size, 4, "each app has its own icon");
 });
 
 test("icons: each email icon file ships from public/, is a 192 px PNG and is the app's own branding output", async () => {
@@ -482,19 +483,20 @@ test("parity: the email icon shows the same artwork as the portal auth screen ic
   }
 });
 
-test("icons: three separate portal icons, pinned (Mazer M, Fitness fox, Fawxzzy fox F); the retired Fitness trident stays deleted", async () => {
+test("icons: separate portal icons per skin, pinned (Mazer M, Fitness fox, Fawxzzy fox F, Finance mark); the retired Fitness trident stays deleted", async () => {
   const { createHash } = await import("node:crypto");
   const { existsSync } = await import("node:fs");
   const PORTAL_ICON_SHA256 = {
     website: "706fbaae6ed1f82d736b03f8d334246257c7c2ad12d8d2edb4b2ca4a37525018",
     fitness: "68ea981e132b52b38a8cf56a9c931361881a52b19cb302eedc7502448f82a23e",
     mazer: "d369527a7cf096cc16dc701ef8986b70875a78eff17a3e5016d27e0beec00826",
+    finance: "3f49dbb9ef34bb1d45bac1cd61670ee63285e012a5c15ed50653a406d0e7744a",
   };
   for (const [id, theme] of Object.entries(authThemes)) {
     const bytes = await readFile(new URL(`../public${theme.iconPath}`, import.meta.url));
     assert.equal(createHash("sha256").update(bytes).digest("hex"), PORTAL_ICON_SHA256[id], `${id} portal icon ${theme.iconPath}`);
   }
-  assert.equal(new Set(Object.values(PORTAL_ICON_SHA256)).size, 3, "no two skins share an icon file");
+  assert.equal(new Set(Object.values(PORTAL_ICON_SHA256)).size, 4, "no two skins share an icon file");
   assert.ok(!existsSync(new URL("../public/apps/fitness/icon-192.png", import.meta.url)), "retired Fitness trident icon is not shipped");
 });
 
@@ -543,7 +545,7 @@ test("words: emails are masked the same way as the portal copy matrix, always fr
 test("words: no email shows a full address, a retired line or jargon", () => {
   const matrix = loadPortalModule("src/lib/auth/copy-matrix.ts");
   const banned = [...matrix.RETIRED_AUTH_COPY, "needs verification", "(later)", "token", "OTP", "redirect", "Supabase", "expires soon."];
-  for (const app of ["website", "fitness", "mazer"]) {
+  for (const app of ["website", "fitness", "mazer", "finance"]) {
     for (const [type, data] of ACTION_CASES) {
       const messages = planMessages(
         hookPayload({
@@ -562,7 +564,7 @@ test("words: no email shows a full address, a retired line or jargon", () => {
           assert.ok(!words.includes(address), `${app}/${type}: full address ${address} in words`);
           assert.ok(!message.html.replace(/href="[^"]*"|>https:\/\/[^<]*</g, "").includes(address), `${app}/${type}: full address ${address} in html`);
         }
-        assert.match(message.subject, /^[A-Z][^A-Z]*( [A-Z][a-z]+)?[^A-Z]*$/, `${app}/${type} subject is sentence case`);
+        assert.match(message.subject, /^[A-Z][^A-Z]*( [A-Z][a-z]+| Fawxzzy Finance)?[^A-Z]*$/, `${app}/${type} subject is sentence case`);
       }
     }
   }
@@ -642,6 +644,8 @@ test("links: recovery goes straight to the confirm route (works in any browser) 
     ["fitness", undefined, { app: "fitness" }],
     ["mazer", undefined, { app: "mazer" }],
     ["mazer", "/oauth/authorize", { app: "mazer", returnTo: "/oauth/authorize" }],
+    ["finance", undefined, { app: "finance" }],
+    ["finance", "/oauth/authorize", { app: "finance", returnTo: "/oauth/authorize" }],
   ];
   for (const [app, returnTo, kept] of cases) {
     const redirectTo = accountRecoveryUrl(app, returnTo);
@@ -665,7 +669,7 @@ test("links: recovery goes straight to the confirm route (works in any browser) 
     direct.searchParams.set("type", "recovery");
     assert.equal(parseRecoveryPayload(direct), null);
   }
-  // The allowlist is exactly the portal's four recovery redirects, nothing looser.
+  // The allowlist is exactly the portal's six recovery redirects, nothing looser.
   assert.deepEqual(
     [...RECOVERY_REDIRECTS].sort(),
     cases.map(([app, returnTo]) => accountRecoveryUrl(app, returnTo)).sort(),

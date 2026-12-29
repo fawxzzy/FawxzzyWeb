@@ -5,6 +5,19 @@ and device-level auto sign-in (an existing portal session authorizes silently). 
 lives in `docs/auth-surface-family.md`; provider failure logging in
 `docs/mazer-oauth-provider-diagnostics.md`.
 
+## Registry (2026-12-29: Fawxzzy Finance)
+
+The OAuth path is one shared path with one registry, `src/lib/auth/oauth-apps.mjs`: an app is
+identified by its exact provider client id plus its exact registered redirect URI and scope, and the
+provider-reported name must be empty or the app's own name. Registered: Mazer and Fawxzzy Finance
+(client `0b4c11cc-5445-40ec-a9ed-33d5a6c4e28e`, redirect `https://finance.fawxzzy.com/`, scope `email`,
+consent copy "Fawxzzy Finance"). A client id paired with another app's redirect, an unknown client or a
+lookalike origin is refused like any other unsafe request. Approval and denial redirects are accepted
+only on the origin of the app the provider resolved. The pre-sign-in skin (`?app=`, exact referrer
+origin) is presentation only; identity always comes from the provider's own answer. Everything below
+about Mazer holds per registered app. Adding an app is one registry entry plus its context in
+`src/config/account.ts`; tests: `tests/e2e/finance-oauth.spec.ts`.
+
 ## What changed
 
 - The registered first-party client (Mazer) is approved with no consent card. There is no

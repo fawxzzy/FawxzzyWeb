@@ -61,6 +61,15 @@ export const authThemes = Object.freeze({
     iconPath: "/apps/mazer/storefront-icon.webp",
     emailIconPath: "/email/icons/mazer-192.png",
   }),
+  finance: Object.freeze({
+    id: "finance",
+    kicker: "Fawxzzy Finance",
+    accentRgb: "52 211 153",
+    accountLabel: "Fawxzzy Finance account",
+    // No storefront icon until the app page ships: the portal shows the same PNG as the email.
+    iconPath: "/email/icons/finance-192.png",
+    emailIconPath: "/email/icons/finance-192.png",
+  }),
 });
 
 /** Same fallback rule as resolveAccountExperienceContext in the portal. */
