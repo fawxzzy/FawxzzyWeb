@@ -6,7 +6,7 @@ import { authThemeBase } from "../supabase/functions/_shared/auth-theme.mjs";
 import { planMessages } from "../supabase/functions/auth-send-email/plan.mjs";
 
 /**
- * Writes every rendered auth email variant for each app skin (default/fitness/mazer)
+ * Writes every rendered auth email variant for each app skin (default/fitness/mazer/finance)
  * as static HTML + text for local inspection, plus an index.html linking them all.
  * Output stays OUTSIDE the repo (default C:/ATLAS/tmp/wt/email-preview, override
  * with the first argument) and is never committed. Uses dummy tokens and dummy
@@ -25,6 +25,7 @@ const apps = [
   { name: "default", query: "" },
   { name: "fitness", query: "&app=fitness" },
   { name: "mazer", query: "&app=mazer" },
+  { name: "finance", query: "&app=finance" },
 ];
 
 /** [file name, email_action_type, extra email_data, extra user fields] */
