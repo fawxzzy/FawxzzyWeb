@@ -5,7 +5,7 @@ import {
   accountExperienceContexts,
   accountRecoveryUrl,
 } from "../../src/config/account";
-import { sanitizePostAuthReturnTarget } from "../../src/config/account-return";
+import { sanitizeContextReturnTarget, sanitizePostAuthReturnTarget } from "../../src/config/account-return";
 import {
   DEFAULT_OAUTH_APP_ID,
   FINANCE_OAUTH_CLIENT_ID,
@@ -178,6 +178,46 @@ test.describe("account config and return targets (unit)", () => {
     // Another app's exact return is not valid for Finance, and lookalikes are refused.
     expect(sanitizePostAuthReturnTarget("https://mazer.fawxzzy.com/", ctx)).not.toBe("https://mazer.fawxzzy.com/");
     expect(sanitizePostAuthReturnTarget("https://finance.fawxzzy.com.attacker.example/", ctx)).not.toMatch(/attacker/);
+  });
+});
+
+test.describe("PR 276 follow-ups: return-target and redirect sanitizers (unit)", () => {
+  test("a Finance return is honoured only in the Finance context, and every other context falls back to its own origin", () => {
+    const financeHome = "https://finance.fawxzzy.com/";
+    expect(sanitizeContextReturnTarget(financeHome, accountExperienceContexts.finance)).toBe(financeHome);
+    for (const id of ["website", "mazer", "fitness"] as const) {
+      const ctx = accountExperienceContexts[id];
+      const own = new URL("/", ctx.destinationOrigin).href;
+      expect(sanitizeContextReturnTarget(financeHome, ctx), id).toBe(own);
+      expect(sanitizePostAuthReturnTarget(financeHome, ctx), id).toBe(own);
+    }
+    // No app, an unknown app and a missing return all land on the context's own origin, never Finance.
+    expect(sanitizeContextReturnTarget(undefined, accountExperienceContexts.website)).toBe(
+      new URL("/", accountExperienceContexts.website.destinationOrigin).href,
+    );
+    expect(sanitizeContextReturnTarget(financeHome, accountExperienceContexts.finance)).not.toContain("mazer");
+    // Finance context refuses another app's home and a lookalike host.
+    expect(sanitizeContextReturnTarget("https://mazer.fawxzzy.com/", accountExperienceContexts.finance)).toBe(financeHome);
+    expect(sanitizeContextReturnTarget("https://finance.fawxzzy.com.attacker.example/", accountExperienceContexts.finance)).toBe(financeHome);
+  });
+
+  test("the app-less approval and denial sanitizers accept only a registry app's exact origin", () => {
+    const code = `code=one-time&state=${state}`;
+    // The API (api/account/mazer-oauth-pending.ts) is the one app-less caller; it can only ever
+    // produce a redirect to a registered first-party origin, whichever app it is.
+    for (const app of Object.values(oauthApps)) {
+      const ok = `${app.redirectUri}?${code}`;
+      expect(sanitizeOAuthApprovalRedirect(ok), app.id).toBe(ok);
+    }
+    for (const hostile of [
+      `https://fitness.fawxzzy.com/?${code}`,
+      `https://finance.fawxzzy.com.attacker.example/?${code}`,
+      `https://finance.fawxzzy.com/other?${code}`,
+      `https://attacker.example/?${code}`,
+    ]) {
+      expect(sanitizeOAuthApprovalRedirect(hostile), hostile).toBeNull();
+    }
+    expect(oauthAppForRedirectUri("https://fitness.fawxzzy.com/")).toBeNull();
   });
 });
 
