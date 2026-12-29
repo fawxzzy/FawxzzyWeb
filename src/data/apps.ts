@@ -54,11 +54,20 @@ export type CatalogAppDetail = {
 
 export type CatalogDisplayAssets = {
   icon: CatalogAsset;
-  poster: CatalogAsset;
+  poster?: CatalogAsset;
 };
+
+/**
+ * "live": the product is deployed at origin.current and the catalog may offer Open / Add to home
+ * screen. "coming-soon": the origin is reserved but not deployed; the catalog shows it honestly
+ * (status text, no install claim, no launch analytics) and keeps it out of structured data.
+ * Flip to "live" (and status to "Available now") in the same change that deploys the product.
+ */
+export type CatalogAvailability = "live" | "coming-soon";
 
 export type CatalogApp = {
   accent: Accent;
+  availability: CatalogAvailability;
   category: string;
   description: string;
   detail: CatalogAppDetail;
@@ -70,13 +79,24 @@ export type CatalogApp = {
   slug: string;
   status: string;
   tagline: string;
+  trailer?: CatalogTrailer;
+};
+
+/** An app that carries the optional trailer and poster media (Fitness and Mazer today). */
+export type CatalogShowcaseApp = CatalogApp & {
+  display: CatalogDisplayAssets & { poster: CatalogAsset };
   trailer: CatalogTrailer;
 };
+
+export function isLiveApp(app: CatalogApp) {
+  return app.availability === "live";
+}
 
 export const apps: CatalogApp[] = [
   {
     name: "Fitness",
     slug: "fitness",
+    availability: "live",
     category: "Health & Fitness",
     status: "Available now",
     tagline: "Plan workouts, log sessions, and see your progress.",
@@ -207,6 +227,7 @@ export const apps: CatalogApp[] = [
   {
     name: "Mazer",
     slug: "mazer",
+    availability: "live",
     category: "Games",
     status: "Available now",
     tagline: "Play an atmospheric maze or watch it unfold.",
@@ -339,6 +360,47 @@ export const apps: CatalogApp[] = [
         sha256: "0935FA738E49D2AE1E8BFAD496435641D42E01D2CE1C5A02C0409EF5BBFE4E60",
         source: "August 28, 2026 poster frame from the deterministic current-production Mazer QA capture",
       },
+    },
+  },
+  {
+    name: "Fawxzzy Finance",
+    slug: "finance",
+    availability: "coming-soon",
+    category: "Finance",
+    status: "Coming soon",
+    tagline: "Know what is due, what is left, and what is set aside.",
+    description:
+      "Bills, paychecks, and set-asides in one calm view, with your data kept private to your own Fawxzzy account.",
+    detail: {
+      headline: "Know what is due before it is due.",
+      stories: [],
+      statusSummary:
+        "Coming soon at its own product home. Fawxzzy will open Finance there without copying account data into this site.",
+    },
+    origin: {
+      current: "https://finance.fawxzzy.com",
+      plannedCanonical: "https://finance.fawxzzy.com",
+      preserveOnCutover: [],
+    },
+    icon: {
+      src: "/apps/finance/icon.png",
+      sha256: "7E056B87C1AFADB2A248C69D41A4DBC5C986C231C2E6847EDF37F638F39E0D15",
+      source:
+        "Exact copy of the Fawxzzy Finance app icon-512.png from the fawxzzy-finance repo at origin/main (scaffold commit 18e9479) on December 29, 2026",
+    },
+    display: {
+      icon: {
+        src: "/apps/finance/storefront-icon.webp",
+        sha256: "9194FFE8DD20C04B4A6D21B2709FF603C5422F801534EF17941E3CBB23649D38",
+        source: "Responsive 256 px WebP derivative of the canonical Finance icon for storefront display",
+      },
+    },
+    latestUpdate: "Coming soon",
+    accent: {
+      from: "#34D399",
+      glow: "rgba(52, 211, 153, 0.2)",
+      panel: "rgba(8, 18, 15, 0.92)",
+      to: "#7BE8C4",
     },
   },
 ];

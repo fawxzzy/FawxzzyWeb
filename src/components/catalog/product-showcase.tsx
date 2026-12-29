@@ -1,10 +1,10 @@
 import type { CSSProperties } from "react";
 import Image from "next/image";
 import { StaticLink } from "@/components/site/static-link";
-import type { CatalogApp } from "@/data/apps";
+import type { CatalogShowcaseApp } from "@/data/apps";
 
 type ProductShowcaseProps = {
-  app: CatalogApp;
+  app: CatalogShowcaseApp;
   compact?: boolean;
   headingLevel?: 2 | 3;
   priority?: boolean;

@@ -17,7 +17,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: absolutePublicUrl(productIdentity.appsPath),
       changeFrequency: "weekly",
       priority: 0.9,
-      images: apps.map((app) => absolutePublicUrl(app.display.poster.src)),
+      images: apps.flatMap((app) =>
+        app.display.poster ? [absolutePublicUrl(app.display.poster.src)] : [],
+      ),
     },
     ...Object.values(legalCenter.documents).map((document) => ({
       url: absolutePublicUrl(document.path),

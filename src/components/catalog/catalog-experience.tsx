@@ -30,8 +30,8 @@ export function CatalogExperience() {
           <p className="eyebrow">Fawxzzy</p>
           <h1 id="apps-title">Apps</h1>
           <p>
-            Focused software for training and play. Open an app in your browser, then add it
-            to your home screen.
+            Focused software for training, play, and everyday money. Open an app in your
+            browser, then add it to your home screen.
           </p>
         </header>
 
@@ -39,6 +39,7 @@ export function CatalogExperience() {
           {apps.map((app) => (
             <AppCatalogEntry
               accent={app.accent}
+              availability={app.availability}
               category={app.category}
               description={app.description}
               iconSrc={app.display.icon.src}
@@ -60,7 +61,7 @@ export function CatalogExperience() {
             <h2 id="install-apps-title">Add them to your home screen</h2>
             <p>
               Open Fitness or Mazer first, then add it from your browser for quick
-              access from your device.
+              access from your device. Fawxzzy Finance joins them when it launches.
             </p>
           </div>
 

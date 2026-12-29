@@ -44,8 +44,8 @@ export const accountContract = {
   productOrigins: {
     fitness: fitnessOrigin.planned,
     mazer: mazerOrigin.planned,
-    // Fawxzzy Finance has no catalog entry yet (its app page is a later change), so its origin
-    // comes from the OAuth app registry, the one place that also owns its redirect URI.
+    // Fawxzzy Finance's origin comes from the OAuth app registry, the one place that also owns its
+    // redirect URI. Its catalog entry (src/data/apps.ts) must name the same origin: a test pins it.
     finance: oauthApps.finance.origin,
   },
   compatibilityOrigins: {

@@ -4,7 +4,8 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { productIdentity } from "../../src/config/product";
-import { apps } from "../../src/data/apps";
+import { apps, isLiveApp } from "../../src/data/apps";
+import { oauthApps } from "../../src/lib/auth/oauth-apps.mjs";
 import {
   analyticsApps,
   analyticsEvents,
@@ -272,9 +273,14 @@ test("public routes carry social metadata and grounded structured data", async (
     (entry: { "@type": string }) => entry["@type"] === "SoftwareApplication",
   );
 
-  expect(applicationList.itemListElement).toHaveLength(apps.length);
-  expect(applications).toHaveLength(apps.length);
-  for (const app of apps) {
+  // A coming-soon app (Finance) is not advertised as software until it is deployed.
+  const liveApps = apps.filter(isLiveApp);
+  expect(applicationList.itemListElement).toHaveLength(liveApps.length);
+  expect(applications).toHaveLength(liveApps.length);
+  for (const app of apps.filter((candidate) => !isLiveApp(candidate))) {
+    expect(applications.find((entry: { name: string }) => entry.name === app.name)).toBeUndefined();
+  }
+  for (const app of liveApps) {
     const application = applications.find(
       (entry: { name: string }) => entry.name === app.name,
     );
@@ -382,23 +388,38 @@ test("apps route is a store-style list with one Open action per app, then instal
     await expect(entry.locator(".app-launcher__tagline")).toHaveText(app.tagline);
     await expect(entry.locator(".app-launcher__description")).toHaveText(app.description);
     const facts = entry.getByRole("list", { name: `${app.name} details` });
-    await expect(facts.getByRole("listitem")).toHaveText([app.status, "Web app", "Add to home screen"]);
 
-    // Exactly one link per card: the Open action.
+    // Exactly one link per card: the Open action (a plain site link while the app is coming soon).
     await expect(entry.getByRole("link")).toHaveCount(1);
-    const openLink = entry.getByRole("link", { name: `Open ${app.name} app`, exact: true });
-    await expect(openLink).toHaveAttribute("href", app.origin.current);
-    await expect(openLink).toHaveAttribute("target", "_blank");
-    await expect(openLink).toHaveAttribute("rel", "noreferrer");
-    await expect(openLink).toHaveAttribute("data-analytics-event", "app_launch");
-    await expect(openLink).toHaveAttribute("data-analytics-app", app.slug);
-    await expect(openLink).toContainText("Open");
+    if (isLiveApp(app)) {
+      await expect(facts.getByRole("listitem")).toHaveText([app.status, "Web app", "Add to home screen"]);
+      const openLink = entry.getByRole("link", { name: `Open ${app.name} app`, exact: true });
+      await expect(openLink).toHaveAttribute("href", app.origin.current);
+      await expect(openLink).toHaveAttribute("target", "_blank");
+      await expect(openLink).toHaveAttribute("rel", "noreferrer");
+      await expect(openLink).toHaveAttribute("data-analytics-event", "app_launch");
+      await expect(openLink).toHaveAttribute("data-analytics-app", app.slug);
+      await expect(openLink).toContainText("Open");
+    } else {
+      // Never claims a live or installable product before it is deployed.
+      await expect(facts.getByRole("listitem")).toHaveText([app.status, "Web app"]);
+      await expect(entry).not.toContainText(/add to home screen|install/iu);
+      await expect(entry.getByRole("link", { name: `Open ${app.name} app` })).toHaveCount(0);
+      const siteLink = entry.getByRole("link", { name: `${app.name} site, coming soon`, exact: true });
+      await expect(siteLink).toHaveAttribute("href", app.origin.current);
+      await expect(siteLink).toHaveAttribute("target", "_blank");
+      await expect(siteLink).toHaveAttribute("rel", "noreferrer");
+      await expect(siteLink).not.toHaveAttribute("data-analytics-event", /./);
+      await expect(siteLink).toContainText(new URL(app.origin.current).host);
+    }
 
     const icon = entry.locator(".app-launcher__icon");
     await expect(icon).toHaveCount(1);
     await expect(icon).toHaveAttribute("src", app.display.icon.src);
     await expect(icon).toHaveAttribute("alt", "");
-    await expect(entry.locator(`img[src="${app.display.poster.src}"]`)).toHaveCount(0);
+    if (app.display.poster) {
+      await expect(entry.locator(`img[src="${app.display.poster.src}"]`)).toHaveCount(0);
+    }
     await expect(entry.locator(`a[href="/apps/${app.slug}"]`)).toHaveCount(0);
     await expect(entry.locator("[data-review-placeholder]")).toHaveCount(0);
     await expect(entry.locator("video")).toHaveCount(0);
@@ -443,10 +464,7 @@ test("Apps launches each product without an extra detail page", async ({ page })
     await expect(card.locator(".app-launcher__icon")).toBeVisible();
     await expect(card.locator("video")).toHaveCount(0);
     await expect(card.locator("details")).toHaveCount(0);
-    await expect(card.getByRole("link", { name: `Open ${app.name} app`, exact: true })).toHaveAttribute(
-      "href",
-      app.origin.current,
-    );
+    await expect(card.getByRole("link")).toHaveAttribute("href", app.origin.current);
   }
   // Desktop: the two apps sit side by side.
   const desktopTops = await cards.evaluateAll((elements) => elements.map((element) => element.getBoundingClientRect().top));
@@ -532,10 +550,20 @@ test("app origins use branded launch homes and preserve legacy rollback entrypoi
 
     expect(app.origin.current).toBe(`https://${app.slug}.fawxzzy.com`);
     expect(app.origin.plannedCanonical).toBe(`https://${app.slug}.fawxzzy.com`);
-    expect(compatibilityOrigin, `${app.name} needs a known compatibility origin`).toBeDefined();
-    expect(app.origin.current).not.toBe(compatibilityOrigin);
-    expect(app.origin.preserveOnCutover).toContain(compatibilityOrigin);
+    if (isLiveApp(app)) {
+      expect(compatibilityOrigin, `${app.name} needs a known compatibility origin`).toBeDefined();
+      expect(app.origin.current).not.toBe(compatibilityOrigin);
+      expect(app.origin.preserveOnCutover).toContain(compatibilityOrigin);
+    } else {
+      // Not deployed yet: there is no legacy origin to preserve.
+      expect(app.origin.preserveOnCutover).toEqual([]);
+    }
   }
+
+  // The catalog entry and the OAuth app registry (sign-in) must name the same Finance origin.
+  const finance = apps.find((app) => app.slug === "finance");
+  expect(finance?.name).toBe("Fawxzzy Finance");
+  expect(finance?.origin.current).toBe(oauthApps.finance.origin);
 });
 
 test("vendored media matches its centralized provenance hashes", async () => {
@@ -543,21 +571,25 @@ test("vendored media matches its centralized provenance hashes", async () => {
   const mazer = apps.find((app) => app.slug === "mazer");
 
   expect(fitness?.latestUpdate).toBe("New 60-second live product walkthrough");
-  expect(fitness?.trailer.durationLabel).toBe("1:00");
+  expect(fitness?.trailer?.durationLabel).toBe("1:00");
   expect(mazer?.latestUpdate).toBe("Current gameplay preview");
-  expect(mazer?.trailer.durationLabel).toBe("0:25");
+  expect(mazer?.trailer?.durationLabel).toBe("0:25");
 
   for (const app of apps) {
     expect(await sha256ForPublicAsset(app.icon.src)).toBe(app.icon.sha256);
     expect(await sha256ForPublicAsset(app.display.icon.src)).toBe(app.display.icon.sha256);
-    expect(await sha256ForPublicAsset(app.display.poster.src)).toBe(app.display.poster.sha256);
-    expect(await sha256ForPublicAsset(app.trailer.video.src)).toBe(app.trailer.video.sha256);
-    expect(await sha256ForPublicAsset(app.trailer.poster.src)).toBe(app.trailer.poster.sha256);
-    const captions = await readFile(
-      resolve(process.cwd(), "public", app.trailer.captionsSrc.replace(/^\//, "")),
-      "utf8",
-    );
-    expect(captions).toMatch(/^WEBVTT/);
+    if (app.display.poster) {
+      expect(await sha256ForPublicAsset(app.display.poster.src)).toBe(app.display.poster.sha256);
+    }
+    if (app.trailer) {
+      expect(await sha256ForPublicAsset(app.trailer.video.src)).toBe(app.trailer.video.sha256);
+      expect(await sha256ForPublicAsset(app.trailer.poster.src)).toBe(app.trailer.poster.sha256);
+      const captions = await readFile(
+        resolve(process.cwd(), "public", app.trailer.captionsSrc.replace(/^\//, "")),
+        "utf8",
+      );
+      expect(captions).toMatch(/^WEBVTT/);
+    }
   }
 });
 

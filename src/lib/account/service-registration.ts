@@ -52,8 +52,8 @@ export const humanAccountServices = [
   {
     availability: "available",
     canonicalDestination: accountContract.productOrigins.finance,
-    // Finance has no public app page yet (apps.ts entry ships separately), so
-    // its current destination is the registered OAuth origin.
+    // Finance's current destination is the registered OAuth origin; its catalog entry in
+    // apps.ts names the same origin (pinned by a test).
     currentDestination: oauthApps.finance.origin,
     id: "finance",
     name: "Fawxzzy Finance",
