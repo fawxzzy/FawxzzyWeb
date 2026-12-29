@@ -222,6 +222,9 @@ jobs:
       - name: Run Playbook verify (gate)
         run: npm run playbook:verify
 
+      - name: Run Playbook join check
+        run: node scripts/playbook-runtime.mjs join --check
+
       - name: Run Playbook index
         run: npm run playbook:index
 

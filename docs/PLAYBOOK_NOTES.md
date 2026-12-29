@@ -437,3 +437,7 @@ This file is a project-local inbox for repo-specific Playbook notes that may lat
 - WHY it changed: the portal checks `readiness.sourceCommit` against this list before retrieving credentials, so the next Fitness release must be listed before it deploys.
 - Rule: the tuple stays 7 entries; new sha last, live sha kept as rollback, oldest dropped.
 - Scope: Handoff allowlist only, no behavior change; no provider, credential, database or deploy effect.
+
+## 2026-12-29 - Playbook join (agent-entry block, config sync)
+
+See docs/playbook-notes/2026-12-29-playbook-join.md. Source only; no deploy.
