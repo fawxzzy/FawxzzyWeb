@@ -45,8 +45,9 @@ const releaseNov26bFitnessMerge = "e25e953ac40b68fe969dde6f167b397d82373e5d";
 const releaseDec11FitnessMerge = "fe49f4ed89f52da410a944af778e67cbdc38c955";
 const releaseDec12FitnessMerge = "2c761f0575da0b3456de84e1ea08df20eaa57932";
 const releaseDec24FitnessMerge = "0c00bdfd34f29216c396af87d5bdd25cf7622665";
+const releaseDec29FitnessMerge = "82188e7d4e1277daeeb5b233e1304b8d72d17e05";
 const acceptedFitnessMerges = [
-  releaseNov23FitnessMerge, releaseNov25FitnessMerge, releaseNov26FitnessMerge, releaseNov26bFitnessMerge, releaseDec11FitnessMerge, releaseDec12FitnessMerge, releaseDec24FitnessMerge] as const;
+  releaseNov25FitnessMerge, releaseNov26FitnessMerge, releaseNov26bFitnessMerge, releaseDec11FitnessMerge, releaseDec12FitnessMerge, releaseDec24FitnessMerge, releaseDec29FitnessMerge] as const;
 const legacyFitnessMerge = "f87f2dc7e0cc3cbead0eb3ea5ed7b9c592fdfa94";
 const pair = { accessToken: "synthetic-access", refreshToken: "synthetic-refresh" };
 const rotatedPair = { accessToken: "rotated-access", refreshToken: "rotated-refresh" };
@@ -54,7 +55,7 @@ const readiness = {
   authProjectRef: FITNESS_HANDOFF_MASTER_PROJECT_REF,
   contractVersion: FITNESS_HANDOFF_READINESS_CONTRACT_VERSION,
   handoffStore: "available",
-  sourceCommit: releaseDec24FitnessMerge,
+  sourceCommit: releaseDec29FitnessMerge,
 };
 const begin = { ok: true, handoffId: id, readiness, returnTo: "/today" };
 const end = { ok: true, returnTo: "/today", session: rotatedPair };
@@ -117,7 +118,7 @@ test("Fitness release binding accepts all transition sources and rejects every u
   }
 
   for (const sourceCommit of [sessionAtomicityFitnessMerge, boardRefreshFitnessMerge, legacyFitnessMerge, "0".repeat(40), "a".repeat(40),
-    "6ab6c782e239b50a8adf00cc65e553f679c8abda", releaseNov13FitnessMerge, loginAutofillFitnessMerge, "8070196cd3f5efbe2faf7fe8719971cf2ebd1e39", "dbbe305fc511633166c1a65396fdf9ef6a1c79f1", droppedFitnessMerge, droppedRetainedRollbackFitnessMerge, releaseNov15bFitnessMerge, releaseNov15cFitnessMerge, releaseNov15dFitnessMerge, releaseNov16FitnessMerge, releaseNov16bFitnessMerge, releaseNov19FitnessMerge, releaseNov19bFitnessMerge, releaseNov20FitnessMerge, releaseNov13bFitnessMerge, releaseNov13cFitnessMerge, releaseNov14FitnessMerge, releaseNov15FitnessMerge, usernameReleaseFitnessMerge, legacyRetirementFitnessMerge, passwordPolicyFitnessMerge, legacyRetirementFitnessMerge.toUpperCase(), usernameReleaseFitnessMerge.toUpperCase(),
+    "6ab6c782e239b50a8adf00cc65e553f679c8abda", releaseNov13FitnessMerge, loginAutofillFitnessMerge, "8070196cd3f5efbe2faf7fe8719971cf2ebd1e39", "dbbe305fc511633166c1a65396fdf9ef6a1c79f1", droppedFitnessMerge, droppedRetainedRollbackFitnessMerge, releaseNov15bFitnessMerge, releaseNov15cFitnessMerge, releaseNov15dFitnessMerge, releaseNov16FitnessMerge, releaseNov16bFitnessMerge, releaseNov19FitnessMerge, releaseNov19bFitnessMerge, releaseNov20FitnessMerge, releaseNov23FitnessMerge, releaseNov13bFitnessMerge, releaseNov13cFitnessMerge, releaseNov14FitnessMerge, releaseNov15FitnessMerge, usernameReleaseFitnessMerge, legacyRetirementFitnessMerge, passwordPolicyFitnessMerge, legacyRetirementFitnessMerge.toUpperCase(), usernameReleaseFitnessMerge.toUpperCase(),
     ` ${usernameReleaseFitnessMerge}`, usernameReleaseFitnessMerge.slice(0, 7),
     passwordPolicyFitnessMerge.toUpperCase(), passwordPolicyFitnessMerge.slice(0, 7),
     loginAutofillFitnessMerge.toUpperCase(), loginAutofillFitnessMerge.slice(0, 7),
@@ -142,7 +143,8 @@ test("Fitness release binding accepts all transition sources and rejects every u
     releaseNov26bFitnessMerge.toUpperCase(), releaseNov26bFitnessMerge.slice(0, 7),
     releaseDec11FitnessMerge.toUpperCase(), releaseDec11FitnessMerge.slice(0, 7),
     releaseDec12FitnessMerge.toUpperCase(), releaseDec12FitnessMerge.slice(0, 7),
-    releaseDec24FitnessMerge.toUpperCase(), releaseDec24FitnessMerge.slice(0, 7)]) {
+    releaseDec24FitnessMerge.toUpperCase(), releaseDec24FitnessMerge.slice(0, 7),
+    releaseDec29FitnessMerge.toUpperCase(), releaseDec29FitnessMerge.slice(0, 7)]) {
     let reads = 0;
     const rejected = fixture([json({
       ...begin,
