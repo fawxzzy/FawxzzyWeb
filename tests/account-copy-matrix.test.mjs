@@ -150,7 +150,7 @@ test("the masked email always comes from the address on the same screen", () => 
 });
 
 test("the account lead names every app the portal signs in (Finance included, W-B 2026-12-29)", () => {
-  assert.equal(matrix.authCopy?.lead?.account ?? matrix.COPY?.lead?.account ?? findLead(matrix), "Your account works in Fitness, Mazer, and Finance.");
+  assert.equal(matrix.authCopy?.lead?.account ?? matrix.COPY?.lead?.account ?? findLead(matrix), "Works in Fitness, Mazer, and Finance.");
 });
 
 function findLead(mod) {
