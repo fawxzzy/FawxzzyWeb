@@ -29,6 +29,7 @@ await assert.rejects(() => insert("other"), /events_app_check/, "after: unknown 
 await insert(null);
 
 await assert.rejects(() => db.exec(read("20261229150000_first_party_analytics_finance_app.rollback.sql")), /rows with app = finance exist/, "rollback refuses while finance rows exist");
+await db.exec(`rollback`); // the refused script left its transaction open
 await db.exec(`delete from fawxzzy_analytics.events where app = 'finance'`);
 await db.exec(read("20261229150000_first_party_analytics_finance_app.rollback.sql"));
 await assert.rejects(() => insert("finance"), /events_app_check/, "rolled back: finance rejected");
