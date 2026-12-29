@@ -1,6 +1,7 @@
 {
   "verify": {
     "rules": {
+      "requireAgentEntry": [{ "file": "AGENTS.md", "command": "node scripts/playbook-runtime.mjs" }],
       "requireNotesOnChanges": [
         {
           "whenChanged": ["src/**", "app/**", "server/**", "supabase/**"],
