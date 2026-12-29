@@ -611,7 +611,7 @@ test("shared human services inherit centralized current and canonical origins", 
     }),
     expect.objectContaining({
       canonicalDestination: accountContract.productOrigins.finance,
-      // The coming-soon app page in apps.ts and the OAuth registry must agree.
+      // The Finance app page in apps.ts and the OAuth registry must agree.
       currentDestination: currentOrigin("finance"),
       id: "finance",
       name: "Fawxzzy Finance",
