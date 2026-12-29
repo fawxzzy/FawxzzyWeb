@@ -33,6 +33,8 @@ test("a missing, hostile or lookalike returnTo goes to the account sign-in page"
     "javascript:alert(1)",
     "https%3A%2F%2Fevil.example",
     "https://fitness.fawxzzy.com/",
+    // Finance has no sign-out caller yet, so it is deliberately off the allowlist (least privilege).
+    "https://finance.fawxzzy.com/",
   ]) {
     await page.goto(`/signout?auth_test=session&returnTo=${encodeURIComponent(returnTo)}`);
     await expect(page.locator("html")).toHaveAttribute("data-sign-out-destination", login);

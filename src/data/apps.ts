@@ -365,17 +365,42 @@ export const apps: CatalogApp[] = [
   {
     name: "Fawxzzy Finance",
     slug: "finance",
-    availability: "coming-soon",
+    availability: "live",
     category: "Finance",
-    status: "Coming soon",
+    status: "Available now",
     tagline: "Know what is due, what is left, and what is set aside.",
     description:
-      "Bills, paychecks, and set-asides in one calm view, with your data kept private to your own Fawxzzy account.",
+      "Track bills, paychecks, and set-asides in one calm view. Installable, and your data stays on your device.",
     detail: {
       headline: "Know what is due before it is due.",
-      stories: [],
+      stories: [
+        {
+          id: "due",
+          eyebrow: "What is due",
+          title: "See what is due and what is left.",
+          description:
+            "Bills, paychecks, and set-asides sit on a calendar and a pay-cycle view, so the next due date and what remains are clear before the day arrives.",
+          media: [],
+        },
+        {
+          id: "set-aside",
+          eyebrow: "Set-asides",
+          title: "Set money aside and split it across accounts.",
+          description:
+            "Track set-asides, split them across your accounts, and review spending and a summary of the cycle, all in one place.",
+          media: [],
+        },
+        {
+          id: "device",
+          eyebrow: "On your device",
+          title: "Install it. Your data stays on this device.",
+          description:
+            "Finance installs to your home screen and stores what you enter on this device only. There is no sign-in yet.",
+          media: [],
+        },
+      ],
       statusSummary:
-        "Coming soon at its own product home. Fawxzzy will open Finance there without copying account data into this site.",
+        "Available now at its current product home. Fawxzzy opens Finance there without copying your data into this site.",
     },
     origin: {
       current: "https://finance.fawxzzy.com",
@@ -395,7 +420,7 @@ export const apps: CatalogApp[] = [
         source: "Responsive 256 px WebP derivative of the canonical Finance icon for storefront display",
       },
     },
-    latestUpdate: "Coming soon",
+    latestUpdate: "Installable and kept on your device",
     accent: {
       from: "#34D399",
       glow: "rgba(52, 211, 153, 0.2)",

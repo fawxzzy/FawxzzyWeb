@@ -38,8 +38,8 @@ independently deployed applications. Each entry in `src/data/apps.ts` owns one s
 - trailer, poster, captions, and provenance hashes.
 
 Apps and the compatibility routes must read this contract rather than hard-code an app URL or icon.
-The Apps launcher icons open the verified current origins directly; `/apps/fitness` and
-`/apps/mazer` remain compatibility redirects rather than a second website detail step. Current
+The Apps launcher icons open the verified current origins directly; `/apps/fitness`,
+`/apps/mazer` and `/apps/finance` remain compatibility redirects rather than a second website detail step. Current
 storefront artwork appears only in the selected app's `Preview` dialog. Historical detail
 galleries and trailers remain provenance assets and are not rendered by the current Apps page.
 

@@ -8,7 +8,7 @@ FawxzzyWeb is the public app-distribution surface owned by the Socials OS progra
 - `/apps` — canonical full app catalog, installation guide, and direct app-launch surface sourced from `src/data/apps.ts`
 - `/discover` — permanent provider redirect to `/apps?compatibility=discover` with a lightweight no-index static fallback
 - `/trove` — temporary provider redirect to `/apps` with a reversible no-index static fallback
-- `/apps/fitness`, `/apps/fitness/preview`, `/apps/mazer` — permanent compatibility redirects to the branded app origins
+- `/apps/fitness`, `/apps/fitness/preview`, `/apps/mazer`, `/apps/finance` — permanent compatibility redirects to the branded app origins
 - `/login`, `/account`, `/auth/*`, `/reset-password` — product-account capability
 - `/healthz.json` — static health and compatibility identity
 - `/manifest.webmanifest` — Fawxzzy install metadata (`start_url` is `/apps`)
@@ -41,7 +41,7 @@ the four-target contact sheet, manifest, and individual screenshots.
 
 ## Catalog contract
 
-Update `src/data/apps.ts` when the catalog changes. An entry with `availability: "coming-soon"` (Fawxzzy Finance until it is deployed) is listed with its status and a plain site link, without an Open action, install claim, launch analytics or structured data; flip it to `"live"` in the PR that deploys the product. Each entry owns its current launch origin, planned canonical subdomain, rollback origins, active storefront icon and preview, provenance hashes, and product copy.
+Update `src/data/apps.ts` when the catalog changes. Fawxzzy Finance went live on 2026-12-29 (installable, free, kept on the device; the account claim waits for verified sign-in). The `coming-soon` mechanism stays for future apps: an entry with `availability: "coming-soon"` is listed with its status and a plain site link, without an Open action, install claim, launch analytics or structured data; flip it to `"live"` in the PR that deploys the product. Each entry owns its current launch origin, planned canonical subdomain, rollback origins, active storefront icon and preview, provenance hashes, and product copy.
 
 Apps is the single installation and app-launch surface and uses the shared product identity and responsive-media contract. On Apps, each phone-style icon and its primary `Open` control launch the independently owned branded app origin without an intermediate detail page; `Preview` and the truthful `Feedback` state remain separate secondary actions in that order.
 
@@ -67,7 +67,7 @@ Stable `data-analytics-event` attributes define the website measurement vocabula
 
 ## Static export
 
-FawxzzyWeb remains a Next.js static export. Keep routes build-time deterministic. Vercel owns explicit compatibility redirects: `/discover` and the retired app-detail paths are permanent, while `/trove` stays temporary so the handoff remains reversible. `/` is the portfolio home, a real page with no apex redirect; only `account.fawxzzy.com/` takes a temporary host-scoped redirect to `/apps`. Real static fallback pages exist only for `/discover` and `/trove` because Next.js config redirects are not supported with `output: "export"`. The retired `/apps/fitness`, `/apps/fitness/preview`, and `/apps/mazer` paths are provider-only redirects; local and non-Vercel static hosts intentionally return 404 for them.
+FawxzzyWeb remains a Next.js static export. Keep routes build-time deterministic. Vercel owns explicit compatibility redirects: `/discover` and the retired app-detail paths are permanent, while `/trove` stays temporary so the handoff remains reversible. `/` is the portfolio home, a real page with no apex redirect; only `account.fawxzzy.com/` takes a temporary host-scoped redirect to `/apps`. Real static fallback pages exist only for `/discover` and `/trove` because Next.js config redirects are not supported with `output: "export"`. The retired `/apps/fitness`, `/apps/fitness/preview`, `/apps/mazer`, and `/apps/finance` paths are provider-only redirects; local and non-Vercel static hosts intentionally return 404 for them.
 
 Internal route links render through `src/components/site/static-link.tsx` so the exported site does not depend on speculative route-data requests.
 

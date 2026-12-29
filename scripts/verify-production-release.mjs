@@ -11,6 +11,7 @@ export const smokeRoutes = Object.freeze([
   "/apps",
   "/apps/fitness",
   "/apps/mazer",
+  "/apps/finance",
   "/discover",
   "/login",
   "/projects",
@@ -134,6 +135,7 @@ export function verifyProjectsPublicHtml(html, expectedDigest, snapshot = loadCa
 const publicRedirectResponses = Object.freeze({
   '/apps/fitness': 'https://fitness.fawxzzy.com/',
   '/apps/mazer': 'https://mazer.fawxzzy.com/',
+  '/apps/finance': 'https://finance.fawxzzy.com/',
   '/discover': 'https://fawxzzy.com/apps?compatibility=discover',
   '/trove': 'https://fawxzzy.com/apps?compatibility=trove',
 });

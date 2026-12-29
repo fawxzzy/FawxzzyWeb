@@ -40,6 +40,11 @@ test("missing or empty returnTo goes to the account sign-in page", () => {
   for (const raw of [undefined, null, "", "   "]) assert.equal(resolveTo(raw), LOGIN);
 });
 
+test("Finance is deliberately NOT a sign-out target until it ships a sign-out caller", () => {
+  assert.ok(!signout.SIGNOUT_ALLOWED_ORIGINS.includes("https://finance.fawxzzy.com"));
+  assert.equal(resolveTo("https://finance.fawxzzy.com/"), LOGIN);
+});
+
 const HOSTILE = [
   "//evil.example",
   "//evil.example/path",
@@ -84,6 +89,8 @@ const HOSTILE = [
   "https://xn--mazer-fawxzzy.com/",
   "https://fawxzzy-mazer.vercel.app/",
   "https://fitness.fawxzzy.com/",
+  "https://finance.fawxzzy.com/",
+  "https://finance.fawxzzy.com",
   "https://fawxzzy.com/",
   "https://www.fawxzzy.com/",
   "https://fawxzzy.com.evil.example/",

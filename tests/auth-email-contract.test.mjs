@@ -490,7 +490,9 @@ test("icons: separate portal icons per skin, pinned (Mazer M, Fitness fox, Fawxz
     website: "706fbaae6ed1f82d736b03f8d334246257c7c2ad12d8d2edb4b2ca4a37525018",
     fitness: "68ea981e132b52b38a8cf56a9c931361881a52b19cb302eedc7502448f82a23e",
     mazer: "d369527a7cf096cc16dc701ef8986b70875a78eff17a3e5016d27e0beec00826",
-    finance: "3f49dbb9ef34bb1d45bac1cd61670ee63285e012a5c15ed50653a406d0e7744a",
+    // The real Fawxzzy Finance icon (public/apps/finance/storefront-icon.webp, the storefront render of
+    // the icon finance.fawxzzy.com ships); the email PNG keeps its own pin in the contract above.
+    finance: "9194ffe8dd20c04b4a6d21b2709ff603c5422f801534ef17941e3cbb23649d38",
   };
   for (const [id, theme] of Object.entries(authThemes)) {
     const bytes = await readFile(new URL(`../public${theme.iconPath}`, import.meta.url));

@@ -3,7 +3,15 @@ import { accountContract } from "@/config/account";
 /**
  * Where /signout may send the person once the account session is ended. This is a strict
  * allowlist of ORIGINS: the Mazer product origin and the account host itself. The hub
- * (fawxzzy.com), Fitness and the *.vercel.app compatibility origins are deliberately not on it.
+ * (fawxzzy.com), Fitness, Finance and the *.vercel.app compatibility origins are deliberately not on it.
+ *
+ * Finance (finance.fawxzzy.com, decided 2026-12-29): least privilege. Finance has no sign-out button
+ * and no caller of this route or of api/account/signout-ping.ts (Mazer-only CORS today), and its
+ * sign-in is an OAuth round trip that ends on the account host. Adding the origin would only widen
+ * where /signout may redirect, and a Finance link today would fall back to the account sign-in
+ * page, which is safe. When Finance ships a sign-out caller, add its origin here together with
+ * its signout-ping/CORS entry and flip the pins in tests/account-signout-contract.test.mjs and
+ * tests/e2e/account-signout.spec.ts in the same change.
  * Anything else (a lookalike host, another scheme or port, credentials, a non-URL, a relative
  * path that resolves elsewhere) falls back to the account sign-in page, so the endpoint cannot be
  * used as an open redirect.

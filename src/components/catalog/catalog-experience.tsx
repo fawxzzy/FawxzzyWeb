@@ -60,8 +60,8 @@ export function CatalogExperience() {
           <div className="catalog-install__intro">
             <h2 id="install-apps-title">Add them to your home screen</h2>
             <p>
-              Open Fitness or Mazer first, then add it from your browser for quick
-              access from your device. Fawxzzy Finance joins them when it launches.
+              Open Fitness, Mazer, or Finance first, then add it from your browser for quick
+              access from your device.
             </p>
           </div>
 

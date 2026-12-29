@@ -1,0 +1,28 @@
+## 2026-12-29 - Fawxzzy Finance goes live on the Apps page (W-A: everything except account claims)
+
+- Type: Source change + tests + docs + owner-gated PROPOSED SQL (never applied here)
+- WHAT changed:
+  - `src/data/apps.ts`: the Finance card is `live` ("Available now") with copy that is true today: installable, data stays on the device, no sign-in claim, no price claim (the catalog test pins no price words). `src/app/apps/page.tsx` and `catalog-experience.tsx` name Finance as open now.
+  - `vercel.json`: permanent `/apps/finance` -> `https://finance.fawxzzy.com`; `scripts/verify-production-release.mjs` and `scripts/test-production-recovery.mjs` pin the route (17 smoke routes, 8 + 4 redirect responses).
+  - Analytics: `analyticsApps` and `retiredDetailRoutes` include finance (`src/lib/analytics/contract.ts`), the edge function allow-list in `supabase/functions/first-party-analytics/index.ts` (source only). `tests/first-party-analytics-contract.test.mjs` pins that client list, edge list and the proposed SQL agree and that the live constraint is still fitness/mazer.
+  - Email/portal icon: `auth-theme.mjs` finance skin uses the real Finance icon (`/apps/finance/storefront-icon.webp`); `PORTAL_ICON_SHA256.finance` pinned; `public/email/icons/finance-192.png` is byte-identical to the live `https://finance.fawxzzy.com/icon-192.png` (verified 2026-12-29). Runbook table updated.
+  - Sign-out allow-list DECISION: Finance is deliberately NOT on `SIGNOUT_ALLOWED_ORIGINS` (least privilege; Finance has no sign-out caller and `api/account/signout-ping.ts` is Mazer-only). Documented in `src/config/account-signout.ts`; pinned in `tests/account-signout-contract.test.mjs` and `tests/e2e/account-signout.spec.ts`. Add it together with a real Finance sign-out caller.
+  - PR 276 follow-ups pinned in `tests/e2e/finance-oauth.spec.ts`: a Finance return is honoured only in the Finance context (every other context falls back to its own origin); the app-less approval/denial sanitizers accept only a registered app's exact origin. Residual risk (not changed): `readAppHint` defaults to Mazer, so a Finance flow with no `?app=` and no referrer shows the Mazer notice URL until the provider resolves the real app.
+  - Supabase redirect allow-list fixture: the 4 Finance URLs (confirm and recovery, with and without the OAuth continuation) were added to the live list by the home session 2026-12-29; the fixture and test now assert them allow-listed. Fitness/Mazer known gaps untouched.
+  - `scripts/email-preview.mjs` gets the Finance skin; docs (README, ARCHITECTURE, brand contract, migration doc, analytics doc); `tests/fixtures/release-html/apps.html` and the `*:apps` visual baselines refreshed (card moved from coming-soon to live).
+  - Proposed, NOT applied: `supabase/proposed/20261229150000_first_party_analytics_finance_app.sql` (+ `.rollback.sql`, `first_party_analytics_finance_app.scratch-test.mjs`): only swaps `events_app_check` to add 'finance'; fail-closed on definition drift; rollback refuses while finance rows exist. Scratch test (pglite) passes.
+- WHY it changed: spec (Zac 2026-12-29): finance.fawxzzy.com on its own project, app page on FawxzzyWeb, installable, sign-in through account.fawxzzy.com; deploy FawxzzyWeb with the Finance card plus the Web go-live list. Account claims wait for verified sign-in (held PR W-B).
+- Same-class sweep (spot | file | same bug? | action):
+  - price claim on the card | `src/data/apps.ts` | yes (caught by the existing no-price pin) | removed "free"
+  - email preview skins | `scripts/email-preview.mjs` | yes | added finance
+  - live app without a legacy origin | `tests/e2e/fawxzzyweb.spec.ts` | yes (assumed every live app has a compat origin) | Finance allowed with `preserveOnCutover: []`
+  - recovery-link/app context lists | `src/lib/auth/recovery-link.ts`, `browser-adapter.ts` | no (already cover finance via `isOAuthAppContext` / builders) | none
+  - project showcase | `src/data/portfolio.ts` | no (Fitness/Mazer projects only; owner copy) | follow-up, none now
+  - legal pages | `src/config/legal.ts`, `docs/legal-center.md` | no (Finance holds no account data until sign-in/sync ships) | follow-up with W-B
+  - board ids | `src/data/project-board-adapter.mjs` | no (owner boards) | none
+  - "Fitness and Mazer only" statements | `docs/discovery-routing.md`, `live-presence.md`, `public-app-reviews-contract.md` | no (still true) | none
+  - db schemas | `supabase/config.toml` | n/a | none
+- Rule: flipping a catalog app live needs, in one PR: the `/apps/<slug>` redirect, the release-verifier route and fixtures, `analyticsApps` + `retiredDetailRoutes`, the edge allow-list (and owner-gated SQL if the constraint lists apps), the auth-theme icon + hash pin, and a decision on the sign-out allow-list. Copy never claims accounts, cloud or price before they are verified.
+- Evidence: see PR body (typecheck, lint, node tests, `npm run build`, Playwright chromium + mobile-webkit for the touched specs, `npm run verify`, Playbook verify, prepush, pr-gate).
+- Not verified: anything on a real phone; real Finance sign-in; live Supabase function or database state; the proposed SQL against the real database.
+- Status: W-A ready for review; the SQL is owner-gated; W-B (account claims) is a held DRAFT, do not merge.

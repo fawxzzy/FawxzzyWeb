@@ -16,7 +16,7 @@ const events = new Set([
   "compatibility_visit",
 ]);
 const routes = new Set(["/", "/apps", "/projects", "/apps/fitness", "/apps/mazer", "app"]);
-const apps = new Set(["fitness", "mazer"]);
+const apps = new Set(["fitness", "mazer", "finance"]);
 const products = new Set(["web", "fitness", "mazer"]);
 const compatibilitySources = new Set([
   "discover",

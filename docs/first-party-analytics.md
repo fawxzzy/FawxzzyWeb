@@ -12,7 +12,7 @@ The client may send only:
 - product: `web`, `fitness`, or `mazer`
 - canonical website route: `/`, `/apps`, or `/projects`; retired website detail paths normalize to `/apps`
 - fixed app route: `app` for legacy Fitness and Mazer compatibility visits
-- optional app: `fitness` or `mazer`
+- optional app: `fitness`, `mazer` or `finance` (`finance` is an Open-click app only, not a product; the database check constraint accepts it only after the owner applies `supabase/proposed/20261229150000_first_party_analytics_finance_app.sql`, until then the beacon is rejected harmlessly)
 - optional compatibility source: `discover`, `trove`, `fitness_legacy_origin`, or
   `mazer_legacy_origin`
 
