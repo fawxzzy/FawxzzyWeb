@@ -1,6 +1,7 @@
 import { apps } from "@/data/apps";
 import { authThemes } from "../../supabase/functions/_shared/auth-theme.mjs";
 import { productIdentity } from "@/config/product";
+import { isOAuthAppId, oauthApps } from "@/lib/auth/oauth-apps.mjs";
 import { assertSiteRootPath } from "@/lib/site-path";
 
 function requireAppOrigin(slug: "fitness" | "mazer") {
@@ -18,7 +19,7 @@ function requireAppOrigin(slug: "fitness" | "mazer") {
 const fitnessOrigin = requireAppOrigin("fitness");
 const mazerOrigin = requireAppOrigin("mazer");
 
-export type AccountExperienceContextId = "website" | "fitness" | "mazer";
+export type AccountExperienceContextId = "website" | "fitness" | "mazer" | "finance";
 
 export type AccountExperienceContext = {
   accentRgb: string;
@@ -43,6 +44,9 @@ export const accountContract = {
   productOrigins: {
     fitness: fitnessOrigin.planned,
     mazer: mazerOrigin.planned,
+    // Fawxzzy Finance has no catalog entry yet (its app page is a later change), so its origin
+    // comes from the OAuth app registry, the one place that also owns its redirect URI.
+    finance: oauthApps.finance.origin,
   },
   compatibilityOrigins: {
     fitness: fitnessOrigin.compatibility,
@@ -134,6 +138,23 @@ export const accountExperienceContexts: Record<
     ],
     productName: authThemes.mazer.kicker,
   },
+  finance: {
+    accentRgb: authThemes.finance.accentRgb,
+    consumerIntegration: "pending",
+    destinationOrigin: accountContract.productOrigins.finance,
+    id: "finance",
+    legalLinks: [
+      {
+        href: new URL("/privacy", oauthApps.finance.origin).href,
+        label: "Privacy",
+      },
+      {
+        href: new URL("/terms", oauthApps.finance.origin).href,
+        label: "Terms",
+      },
+    ],
+    productName: authThemes.finance.kicker,
+  },
 };
 
 export function resolveAccountExperienceContext(rawContext: unknown) {
@@ -166,11 +187,17 @@ export const accountUrls = {
   recovery: `${accountContract.canonicalOrigin}${accountContract.recoveryPath}`,
 } as const;
 
-function isMazerOAuthContinuation(
+/** True for an experience context that is a registered OAuth app (the registry decides, not a name list). */
+export function isOAuthAppContext(contextId: AccountExperienceContextId) {
+  return isOAuthAppId(contextId);
+}
+
+/** An OAuth app (Mazer, Fawxzzy Finance) sign-in that must come back to the consent page afterwards. */
+function isOAuthContinuation(
   contextId: AccountExperienceContextId,
   returnTarget?: string,
 ) {
-  return contextId === "mazer" && returnTarget === "/oauth/authorize";
+  return isOAuthAppContext(contextId) && returnTarget === "/oauth/authorize";
 }
 
 export function accountRecoveryUrl(
@@ -179,7 +206,7 @@ export function accountRecoveryUrl(
 ) {
   const url = new URL(accountContract.recoveryPath, accountContract.canonicalOrigin);
   if (contextId !== "website") url.searchParams.set("app", contextId);
-  if (isMazerOAuthContinuation(contextId, returnTarget)) {
+  if (isOAuthContinuation(contextId, returnTarget)) {
     url.searchParams.set("returnTo", returnTarget!);
   }
   return url.href;
@@ -212,7 +239,7 @@ export function accountConfirmUrl(
   url.searchParams.set("app", contextId);
   url.searchParams.set(
     "returnTo",
-    isMazerOAuthContinuation(contextId, returnTarget)
+    isOAuthContinuation(contextId, returnTarget)
       ? returnTarget!
       : new URL("/", context.destinationOrigin).href,
   );

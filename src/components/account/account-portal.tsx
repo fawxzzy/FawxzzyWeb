@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "reac
 import {
   accountContract,
   classifyRuntimeOrigin,
+  isOAuthAppContext,
   resolveAccountAuthIntent,
   resolveAccountExperienceContext,
   RESET_BY_USERNAME_LIVE,
@@ -282,7 +283,7 @@ function contextualPath(
   if (context.id === "website") return path;
   const url = new URL(path, accountContract.canonicalOrigin);
   url.searchParams.set("app", context.id);
-  if (context.id === "mazer" && returnTarget === "/oauth/authorize") {
+  if (isOAuthAppContext(context.id) && returnTarget === "/oauth/authorize") {
     url.searchParams.set("returnTo", returnTarget);
   }
   return `${url.pathname}${url.search}`;

@@ -3,6 +3,7 @@ import {
   isLocalAuthTestOrigin,
 } from "@/config/account";
 import { apps } from "@/data/apps";
+import { oauthApps } from "@/lib/auth/oauth-apps.mjs";
 
 export const serviceRegistrationDispositions = [
   "unavailable",
@@ -14,7 +15,7 @@ export const serviceRegistrationDispositions = [
 
 export type ServiceRegistrationDisposition =
   (typeof serviceRegistrationDispositions)[number];
-export type HumanAccountServiceId = "fitness" | "mazer";
+export type HumanAccountServiceId = "finance" | "fitness" | "mazer";
 
 export type HumanAccountService = {
   availability: "available";
@@ -25,7 +26,7 @@ export type HumanAccountService = {
   summary: string;
 };
 
-function currentAppOrigin(slug: HumanAccountServiceId) {
+function currentAppOrigin(slug: Exclude<HumanAccountServiceId, "finance">) {
   const app = apps.find((candidate) => candidate.slug === slug);
   if (!app) throw new Error(`Missing ${slug} app origin contract.`);
   return app.origin.current;
@@ -47,6 +48,16 @@ export const humanAccountServices = [
     id: "mazer",
     name: "Mazer",
     summary: "The independently owned Mazer product and its account experience.",
+  },
+  {
+    availability: "available",
+    canonicalDestination: accountContract.productOrigins.finance,
+    // Finance has no public app page yet (apps.ts entry ships separately), so
+    // its current destination is the registered OAuth origin.
+    currentDestination: oauthApps.finance.origin,
+    id: "finance",
+    name: "Fawxzzy Finance",
+    summary: "Personal finance tracking with its own data per account.",
   },
 ] as const satisfies readonly HumanAccountService[];
 
@@ -112,7 +123,13 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function parseReadModelRecord(value: unknown): ReadModelRecord | null {
   if (!isRecord(value)) return null;
-  if (value.serviceId !== "fitness" && value.serviceId !== "mazer") return null;
+  if (
+    value.serviceId !== "finance" &&
+    value.serviceId !== "fitness" &&
+    value.serviceId !== "mazer"
+  ) {
+    return null;
+  }
   if (
     typeof value.disposition !== "string" ||
     !observedDispositions.has(value.disposition)

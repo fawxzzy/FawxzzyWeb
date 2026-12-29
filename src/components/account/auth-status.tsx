@@ -15,6 +15,7 @@ const APP_ICONS: Record<AccountExperienceContextId, string> = {
   website: authThemes.website.iconPath,
   fitness: authThemes.fitness.iconPath,
   mazer: authThemes.mazer.iconPath,
+  finance: authThemes.finance.iconPath,
 };
 
 /** What a status screen needs to know about its app. */

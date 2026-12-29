@@ -116,6 +116,8 @@ export const RECOVERY_REDIRECTS = new Set([
   "https://account.fawxzzy.com/reset-password?recovery=1&app=fitness",
   "https://account.fawxzzy.com/reset-password?recovery=1&app=mazer",
   "https://account.fawxzzy.com/reset-password?recovery=1&app=mazer&returnTo=%2Foauth%2Fauthorize",
+  "https://account.fawxzzy.com/reset-password?recovery=1&app=finance",
+  "https://account.fawxzzy.com/reset-password?recovery=1&app=finance&returnTo=%2Foauth%2Fauthorize",
 ]);
 
 /** Recovery link on the account confirm route, keeping the reset page's `app` and `returnTo`. */

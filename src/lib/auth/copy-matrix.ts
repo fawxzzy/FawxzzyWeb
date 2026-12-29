@@ -122,7 +122,7 @@ export function authNotice(id: AuthMessageId, email?: string | null): AuthNotice
 }
 
 /** Product names as they appear in `<App>` slots. */
-export type AuthAppName = "Fawxzzy" | "Fitness" | "Mazer";
+export type AuthAppName = "Fawxzzy" | "Fitness" | "Mazer" | "Fawxzzy Finance";
 
 /** Buttons, working labels, links, titles, leads and field labels from the approved mocks. */
 export const AUTH_COPY = {
@@ -140,6 +140,8 @@ export const AUTH_COPY = {
     tryAgain: STATUS_COPY.tryAgain,
     goToAccount: STATUS_COPY.goToAccount,
     open: (app: AuthAppName) => `Open ${app}`,
+    /** The app's OAuth consent card button (Mazer and Fawxzzy Finance share one card). */
+    continueTo: (app: AuthAppName) => `Continue to ${app}`,
   },
   working: {
     signingIn: "Signing in…",
@@ -169,6 +171,8 @@ export const AUTH_COPY = {
     signOutEverywhere: "Sign out everywhere",
   },
   title: {
+    /** The app's OAuth consent card title. */
+    continueTo: (app: AuthAppName) => `Continue to ${app}?`,
     welcome: "Welcome",
     welcomeBack: "Welcome back",
     createAccount: "Create account",
@@ -203,6 +207,8 @@ export const AUTH_COPY = {
     deleteType: "Type the text shown to confirm it is your account.",
     deleteWarning: "Deleting your account removes:",
     pageNotFound: STATUS_COPY.pageNotFoundLead,
+    /** The app's OAuth consent card line. */
+    appUsesEmail: (app: AuthAppName) => `${app} will use your Fawxzzy email to open the same account.`,
     startAgainIn: (app: AuthAppName) => `Go back to ${app} and tap Sign in to start again.`,
     needsJavaScript: "Your account needs JavaScript. Turn it on, then reload this page.",
   },
