@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { productIdentity } from "@/config/product";
 import { assertSiteRootPath } from "@/lib/site-path";
-import type { CatalogApp } from "@/data/apps";
+import { isLiveApp, type CatalogApp } from "@/data/apps";
 
 const defaultSocialImage = productIdentity.linkPreview;
 
@@ -133,7 +133,10 @@ export function personStructuredData({
   };
 }
 
-export function catalogAppsStructuredData(catalog: CatalogApp[]) {
+// Only live apps are described as software applications; a coming-soon app is not advertised to
+// search engines until it is deployed.
+export function catalogAppsStructuredData(allApps: CatalogApp[]) {
+  const catalog = allApps.filter(isLiveApp);
   const catalogUrl = absolutePublicUrl(productIdentity.appsPath);
 
   return {

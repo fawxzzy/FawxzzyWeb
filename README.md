@@ -41,7 +41,7 @@ the four-target contact sheet, manifest, and individual screenshots.
 
 ## Catalog contract
 
-Update `src/data/apps.ts` when the catalog changes. Each entry owns its current launch origin, planned canonical subdomain, rollback origins, active storefront icon and preview, provenance hashes, and product copy.
+Update `src/data/apps.ts` when the catalog changes. An entry with `availability: "coming-soon"` (Fawxzzy Finance until it is deployed) is listed with its status and a plain site link, without an Open action, install claim, launch analytics or structured data; flip it to `"live"` in the PR that deploys the product. Each entry owns its current launch origin, planned canonical subdomain, rollback origins, active storefront icon and preview, provenance hashes, and product copy.
 
 Apps is the single installation and app-launch surface and uses the shared product identity and responsive-media contract. On Apps, each phone-style icon and its primary `Open` control launch the independently owned branded app origin without an intermediate detail page; `Preview` and the truthful `Feedback` state remain separate secondary actions in that order.
 

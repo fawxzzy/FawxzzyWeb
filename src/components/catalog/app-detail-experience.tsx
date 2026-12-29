@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import Image from "next/image";
-import type { CatalogApp, CatalogProductStory } from "@/data/apps";
+import type { CatalogProductStory, CatalogShowcaseApp } from "@/data/apps";
 import { AmbientBrandBackground } from "@/components/ambient/ambient-brand-background";
 import { TrailerPlayer } from "@/components/catalog/trailer-player";
 import { SiteFooter } from "@/components/site/site-footer";
@@ -8,7 +8,7 @@ import { SiteHomeLink } from "@/components/site/site-home-link";
 import { SiteNav } from "@/components/site/site-nav";
 import { StaticLink } from "@/components/site/static-link";
 
-type AppDetailExperienceProps = { app: CatalogApp };
+type AppDetailExperienceProps = { app: CatalogShowcaseApp };
 
 type ProductAccentStyle = CSSProperties & {
   "--product-from": string;
