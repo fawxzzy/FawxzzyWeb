@@ -552,7 +552,11 @@ test("app origins use branded launch homes and preserve legacy rollback entrypoi
 
     expect(app.origin.current).toBe(`https://${app.slug}.fawxzzy.com`);
     expect(app.origin.plannedCanonical).toBe(`https://${app.slug}.fawxzzy.com`);
-    if (isLiveApp(app)) {
+    if (isLiveApp(app) && app.slug === "finance") {
+      // Born on its own subdomain (2026-12-29): there is no legacy origin to preserve or roll back to.
+      expect(compatibilityOrigin).toBeUndefined();
+      expect(app.origin.preserveOnCutover).toEqual([]);
+    } else if (isLiveApp(app)) {
       expect(compatibilityOrigin, `${app.name} needs a known compatibility origin`).toBeDefined();
       expect(app.origin.current).not.toBe(compatibilityOrigin);
       expect(app.origin.preserveOnCutover).toContain(compatibilityOrigin);
@@ -568,7 +572,7 @@ test("app origins use branded launch homes and preserve legacy rollback entrypoi
   expect(finance?.origin.current).toBe(oauthApps.finance.origin);
   // Live since 2026-12-29: installable, free, kept on the device. No account or cloud claims until W-B (sign-in verified).
   expect(finance && isLiveApp(finance)).toBe(true);
-  expect(finance?.latestUpdate).toBe("Installable, free, and kept on your device");
+  expect(finance?.latestUpdate).toBe("Installable and kept on your device");
   expect(finance?.description).not.toMatch(/account|private|sync|cloud|bank|reminder/iu);
 });
 

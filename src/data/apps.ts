@@ -370,7 +370,7 @@ export const apps: CatalogApp[] = [
     status: "Available now",
     tagline: "Know what is due, what is left, and what is set aside.",
     description:
-      "Track bills, paychecks, and set-asides in one calm view. Free, installable, and kept on your device.",
+      "Track bills, paychecks, and set-asides in one calm view. Installable, and your data stays on your device.",
     detail: {
       headline: "Know what is due before it is due.",
       stories: [
@@ -395,7 +395,7 @@ export const apps: CatalogApp[] = [
           eyebrow: "On your device",
           title: "Install it. Your data stays on this device.",
           description:
-            "Finance installs to your home screen and stores what you enter on this device only. It is free, and there is no sign-in yet.",
+            "Finance installs to your home screen and stores what you enter on this device only. There is no sign-in yet.",
           media: [],
         },
       ],
@@ -420,7 +420,7 @@ export const apps: CatalogApp[] = [
         source: "Responsive 256 px WebP derivative of the canonical Finance icon for storefront display",
       },
     },
-    latestUpdate: "Installable, free, and kept on your device",
+    latestUpdate: "Installable and kept on your device",
     accent: {
       from: "#34D399",
       glow: "rgba(52, 211, 153, 0.2)",
