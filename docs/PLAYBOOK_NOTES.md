@@ -441,3 +441,7 @@ This file is a project-local inbox for repo-specific Playbook notes that may lat
 ## 2026-12-29 - Playbook join (agent-entry block, config sync)
 
 See docs/playbook-notes/2026-12-29-playbook-join.md. Source only; no deploy.
+
+## 2026-12-29 - Finance account claims (W-B, held)
+
+See docs/playbook-notes/2026-12-29-finance-account-claims.md. Source only; DO NOT MERGE until Finance sign-in is verified.
