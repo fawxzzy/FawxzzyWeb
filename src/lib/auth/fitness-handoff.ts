@@ -11,8 +11,6 @@ export const FITNESS_HANDOFF_MASTER_PROJECT_REF = "bxtcuhkotumitoqtrcej";
 
 export const FITNESS_HANDOFF_ACTIVATION = Object.freeze({
   fitnessConsumerMerges: [
-    // Reviewed Fitness main aea49e1c (PR298; the production build before the 8a269459 release).
-    "aea49e1cd44b44debcc4070c46eb771d5325dbc1",
     // Reviewed Fitness main 8a269459 (the production build before the 2eaa14a8 release).
     "8a2694592012bbc92803b3e99dedc208e2f493a1",
     // Reviewed Fitness main 2eaa14a8 (PR313-317 fix round; the production build before the e25e953a release).
@@ -21,10 +19,12 @@ export const FITNESS_HANDOFF_ACTIVATION = Object.freeze({
     "e25e953ac40b68fe969dde6f167b397d82373e5d",
     // Reviewed Fitness main fe49f4ed (PR330 routine row bottom sheet, PR331 routine-day Exercise Timer columns; the production build before the 2c761f05 release).
     "fe49f4ed89f52da410a944af778e67cbdc38c955",
-    // Reviewed Fitness main 2c761f05 (PR332; live; the rollback after the 0c00bdfd release).
+    // Reviewed Fitness main 2c761f05 (PR332; the production build before the 0c00bdfd release).
     "2c761f0575da0b3456de84e1ea08df20eaa57932",
-    // Reviewed Fitness main 0c00bdfd (PR333 sign-up name precheck); 2c761f05 above is the live rollback.
+    // Reviewed Fitness main 0c00bdfd (PR333 sign-up name precheck; live; the rollback after the 82188e7d release).
     "0c00bdfd34f29216c396af87d5bdd25cf7622665",
+    // Reviewed Fitness main 82188e7d; 0c00bdfd above is the live rollback.
+    "82188e7d4e1277daeeb5b233e1304b8d72d17e05",
   ],
   state: "active",
 } as const satisfies FitnessHandoffActivation);
