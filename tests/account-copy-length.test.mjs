@@ -34,7 +34,7 @@ function collectModuleMessages() {
   }
   const walk = (prefix, value) => {
     if (typeof value === "string") add(prefix, value);
-    else if (typeof value === "function") add(prefix, value(prefix.startsWith("resendIn") ? 30 : "Fitness"));
+    else if (typeof value === "function") add(prefix, value(prefix.startsWith("resendIn") ? 30 : "Fawxzzy Finance"));
     else for (const [key, entry] of Object.entries(value)) walk(`${prefix}.${key}`, entry);
   };
   walk("AUTH_COPY", matrix.AUTH_COPY);

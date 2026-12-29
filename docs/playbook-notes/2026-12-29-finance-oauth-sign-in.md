@@ -1,0 +1,14 @@
+## 2026-12-29 - Fawxzzy Finance signs in through account.fawxzzy.com (one OAuth app registry)
+
+- Type: Source change + tests + docs (no database, deploy config, DNS or env effect)
+- WHAT changed:
+  - `src/lib/auth/oauth-apps.mjs` (new): the one registry of OAuth apps (Mazer, Fawxzzy Finance): exact client id + exact redirect URI + scope, provider name empty or the app's own. Plain `.mjs` so the Vercel function and the Next build resolve the same file.
+  - `src/lib/auth/mazer-oauth.ts`: resolves apps through the registry; the Mazer-named exports keep their exact behaviour as thin wrappers, new generic `resolveOAuthAuthorizationApp`, `shouldAutoApproveOAuth`, `sanitizeOAuth*Redirect`, `oauthSignInNoticeUrl`. `api/account/mazer-oauth-pending.ts` accepts a redirect on any registered app origin.
+  - `src/config/account.ts`, `account-return.ts`, `recovery-link.ts`, `account-portal.tsx`, `auth-status.tsx`, `service-registration.ts`: `finance` context, product origin, exact external return, recovery link, icon, service id.
+  - `mazer-oauth-authorization.tsx`, `copy-matrix.ts`, auth CSS: consent copy names "Fawxzzy Finance" through the copy matrix; skin follows the provider-resolved app.
+  - `supabase/functions/_shared/auth-theme.mjs`, `auth-send-email/plan.mjs`, `username-password-reset/handler.mjs`, `public/email/icons/finance-192.png`: Finance email skin and recovery redirects (source only).
+  - Tests: `tests/e2e/finance-oauth.spec.ts` (new), plus Finance rows in the auth-email, redirect-allowlist, password-reset, copy and account-portal tests. Docs: threat model, auth surface family, phase 1, auth-email runbook.
+- WHY it changed: the account host's `/oauth/authorize` accepted only Mazer's client; Fawxzzy Finance (client `0b4c11cc-5445-40ec-a9ed-33d5a6c4e28e`, redirect `https://finance.fawxzzy.com/`) could not complete sign-in. Spec (Zac 2026-12-29): sign-in through account.fawxzzy.com, shared pieces reused, never copied code.
+- Rule: a new OAuth app is one entry in `oauth-apps.mjs` plus its experience context; there is never a second copy of the OAuth path. The pre-sign-in skin hint is presentation only; identity is always the provider's answer matched exactly against the registry.
+- Evidence: `npm run build`, `npm run test:auth-email`, `test:account-copy`, `test:account-change`, `test:password-reset`; `npx playwright test tests/e2e/finance-oauth.spec.ts tests/e2e/mazer-oauth-*.spec.ts tests/e2e/account-portal.spec.ts` (chromium + mobile-webkit).
+- Not verified: real Finance sign-in against production Supabase; whether the Finance client's registered display name is empty or exactly "Fawxzzy Finance" (otherwise it is refused as unsafe); a real phone. Owner steps outside this PR: add Finance confirm/recovery URLs to the Supabase Auth redirect allow-list and redeploy the two email edge functions (needed only for in-portal sign-up/reset emails). No database change.

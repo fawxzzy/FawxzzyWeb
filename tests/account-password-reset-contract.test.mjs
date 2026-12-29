@@ -249,7 +249,7 @@ test("recovery link: hostile returnTo, next and redirect_to never move the brows
     "/account",
     "%2Foauth%2Fauthorize",
   ];
-  for (const contextId of ["website", "fitness", "mazer"]) {
+  for (const contextId of ["website", "fitness", "mazer", "finance"]) {
     for (const failure of [undefined, "expired", "invalid"]) {
       for (const value of hostile) {
         const v = encodeURIComponent(value);
