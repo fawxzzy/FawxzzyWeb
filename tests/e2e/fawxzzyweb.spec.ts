@@ -43,7 +43,7 @@ test("first-party analytics stays closed, anonymous, and provider-gated", async 
     "app_launch",
     "compatibility_visit",
   ]);
-  expect(analyticsApps).toEqual(["fitness", "mazer"]);
+  expect(analyticsApps).toEqual(["fitness", "mazer", "finance"]);
   expect(compatibilitySources).toEqual([
     "discover",
     "trove",
@@ -51,6 +51,7 @@ test("first-party analytics stays closed, anonymous, and provider-gated", async 
     "mazer_legacy_origin",
   ]);
   expect(normalizeAnalyticsRoute("/apps/fitness")).toBe("/apps");
+  expect(normalizeAnalyticsRoute("/apps/finance")).toBe("/apps");
   expect(normalizeAnalyticsRoute("/private/free-form-path")).toBe("/");
 
   const migration = await readFile(
@@ -192,6 +193,7 @@ test("public discovery files expose only canonical indexable routes", async ({
     "/trove",
     "/apps/fitness",
     "/apps/mazer",
+    "/apps/finance",
     "/newsletter",
     "/account",
     "/login",
@@ -273,7 +275,7 @@ test("public routes carry social metadata and grounded structured data", async (
     (entry: { "@type": string }) => entry["@type"] === "SoftwareApplication",
   );
 
-  // A coming-soon app (Finance) is not advertised as software until it is deployed.
+  // An app that is still coming soon is not advertised as software until it is deployed (Finance is live since 2026-12-29, so it is listed).
   const liveApps = apps.filter(isLiveApp);
   expect(applicationList.itemListElement).toHaveLength(liveApps.length);
   expect(applications).toHaveLength(liveApps.length);
@@ -564,6 +566,10 @@ test("app origins use branded launch homes and preserve legacy rollback entrypoi
   const finance = apps.find((app) => app.slug === "finance");
   expect(finance?.name).toBe("Fawxzzy Finance");
   expect(finance?.origin.current).toBe(oauthApps.finance.origin);
+  // Live since 2026-12-29: installable, free, kept on the device. No account or cloud claims until W-B (sign-in verified).
+  expect(finance && isLiveApp(finance)).toBe(true);
+  expect(finance?.latestUpdate).toBe("Installable, free, and kept on your device");
+  expect(finance?.description).not.toMatch(/account|private|sync|cloud|bank|reminder/iu);
 });
 
 test("vendored media matches its centralized provenance hashes", async () => {
@@ -723,6 +729,11 @@ test("provider redirects preserve permanent and reversible compatibility boundar
   expect(vercelConfig.redirects).toContainEqual({
     source: "/apps/mazer",
     destination: "https://mazer.fawxzzy.com",
+    permanent: true,
+  });
+  expect(vercelConfig.redirects).toContainEqual({
+    source: "/apps/finance",
+    destination: "https://finance.fawxzzy.com",
     permanent: true,
   });
   // The apex root is the portfolio home (2026-11-30). The only `/` redirect allowed is the

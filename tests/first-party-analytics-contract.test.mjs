@@ -6,6 +6,7 @@ import vm from "node:vm";
 import ts from "typescript";
 
 import {
+  analyticsApps,
   analyticsEvents,
   analyticsProducts,
   isAnalyticsEvent,
@@ -116,6 +117,7 @@ test("the closed event vocabulary and canonical website routes stay explicit", (
   assert.equal(normalizeAnalyticsRoute("/projects"), "/projects");
   assert.equal(normalizeAnalyticsRoute("/apps/fitness"), "/apps");
   assert.equal(normalizeAnalyticsRoute("/apps/mazer"), "/apps");
+  assert.equal(normalizeAnalyticsRoute("/apps/finance"), "/apps");
   assert.equal(normalizeAnalyticsRoute("/trove"), "/");
 });
 
@@ -178,6 +180,19 @@ const edgeSource = await readFile(
   new URL("../supabase/functions/first-party-analytics/index.ts", import.meta.url),
   "utf8",
 );
+
+test("the client app list, the edge function allow-list and the proposed SQL agree on Finance", async () => {
+  assert.deepEqual([...analyticsApps], ["fitness", "mazer", "finance"]);
+  const edgeApps = /const apps = new Set\(\[([^\]]*)\]\)/.exec(edgeSource)?.[1].match(/"([a-z]+)"/g)?.map((v) => v.slice(1, -1));
+  assert.deepEqual(edgeApps, [...analyticsApps], "the function must accept exactly the apps the client can send");
+  // Until the owner applies the proposed SQL the live constraint still rejects app = finance: that is a
+  // harmless fire-and-forget rejection, and the SQL is never applied by this repo.
+  const live = await readFile(new URL("../supabase/migrations/202608200001_first_party_analytics.sql", import.meta.url), "utf8");
+  assert.match(live, /app in \('fitness', 'mazer'\)/);
+  const proposed = await readFile(new URL("../supabase/proposed/20261229150000_first_party_analytics_finance_app.sql", import.meta.url), "utf8");
+  assert.match(proposed, /'fitness', 'mazer', 'finance'/);
+  assert.doesNotMatch(proposed, /drop (table|schema|column|function|policy)/i, "the proposed change only swaps one check constraint");
+});
 
 function edgeHarness() {
   const imports = (edgeSource.match(/^import [^\r\n]*;\r?$/gm) ?? []).map((line) => line.trimEnd());
