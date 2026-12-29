@@ -27,13 +27,13 @@ const scratchCwd = () => mkdtempSync(path.join(tmpdir(), 'playbook-runtime-cwd-'
 const sha256 = (value) => createHash('sha256').update(value).digest('hex');
 
 test('default Playbook acquisition uses the retained canonical release', () => {
-  assert.equal(DEFAULT_PLAYBOOK_VERSION, '0.86.0');
-  assert.equal(DEFAULT_PACKAGE_SPEC, '@fawxzzy/playbook-cli@0.86.0');
+  assert.equal(DEFAULT_PLAYBOOK_VERSION, '0.90.0');
+  assert.equal(DEFAULT_PACKAGE_SPEC, '@fawxzzy/playbook-cli@0.90.0');
   assert.equal(
     DEFAULT_OFFICIAL_FALLBACK_SPEC,
-    'https://github.com/fawxzzy/playbook/releases/download/v0.86.0/playbook-cli-0.86.0.tgz'
+    'https://github.com/fawxzzy/playbook/releases/download/v0.90.0/playbook-cli-0.90.0.tgz'
   );
-  assert.equal(DEFAULT_OFFICIAL_FALLBACK_SHA256, '150036fc2e019b7f678d672b41042a1cabfd0e12937809b3318ecd52a7f0155d');
+  assert.equal(DEFAULT_OFFICIAL_FALLBACK_SHA256, '662ff2db7a7214e9b4642a7a7759cbe0cf841515ba9111358dc28c9b38782100');
   assert.equal(resolveOfficialFallbackSha256(DEFAULT_OFFICIAL_FALLBACK_SPEC, {}), DEFAULT_OFFICIAL_FALLBACK_SHA256);
   assert.equal(resolveOfficialFallbackSha256('https://example.com/custom.tgz', {}), '');
   assert.equal(
