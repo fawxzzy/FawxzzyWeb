@@ -11,7 +11,9 @@ export const compatibilitySources = [
   "fitness_legacy_origin",
   "mazer_legacy_origin",
 ] as const;
-export const analyticsApps = ["fitness", "mazer"] as const;
+// Finance is an Open-click app (app_launch from the /apps card) but not an analytics product: it has no
+// legacy origin to observe, so analyticsProducts stays web/fitness/mazer.
+export const analyticsApps = ["fitness", "mazer", "finance"] as const;
 export const analyticsProducts = ["web", "fitness", "mazer"] as const;
 
 export type AnalyticsEvent = (typeof analyticsEvents)[number];
@@ -28,7 +30,7 @@ export type AnalyticsEnvelope = {
 };
 
 const allowedRoutes = new Set(["/", "/apps", "/projects"]);
-const retiredDetailRoutes = new Set(["/apps/fitness", "/apps/mazer"]);
+const retiredDetailRoutes = new Set(["/apps/fitness", "/apps/mazer", "/apps/finance"]);
 
 export function normalizeAnalyticsRoute(pathname: string) {
   if (allowedRoutes.has(pathname)) return pathname;

@@ -68,6 +68,11 @@
       "source": "/apps/mazer",
       "destination": "https://mazer.fawxzzy.com",
       "permanent": true
+    },
+    {
+      "source": "/apps/finance",
+      "destination": "https://finance.fawxzzy.com",
+      "permanent": true
     }
   ]
 }

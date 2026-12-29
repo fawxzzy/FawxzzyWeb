@@ -66,8 +66,7 @@ export const authThemes = Object.freeze({
     kicker: "Fawxzzy Finance",
     accentRgb: "52 211 153",
     accountLabel: "Fawxzzy Finance account",
-    // No storefront icon until the app page ships: the portal shows the same PNG as the email.
-    iconPath: "/email/icons/finance-192.png",
+    iconPath: "/apps/finance/storefront-icon.webp",
     emailIconPath: "/email/icons/finance-192.png",
   }),
 });
