@@ -179,10 +179,12 @@ jobs:
     # Runs the real Playbook `verify` on every pull request. The Playbook runtime is acquired by
     # scripts/playbook-runtime.mjs from the pinned GitHub release asset and checked against the SHA-256
     # recorded in that script (the only place the version, URL and digest live), so this job carries no
-    # second copy of the pin and needs no consumer dependency install.
+    # second copy of the pin. The repo opts in to requireEmulationHarness + requireReceipt, so verify
+    # fails (receipt-missing) unless the emulation playthrough has run on this commit first: this job
+    # builds the site, installs browsers and runs the playthrough before the gate.
     name: Playbook verify
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -191,16 +193,31 @@ jobs:
           # Full history so Playbook can resolve its diff base (origin/main).
           fetch-depth: 0
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v7
+      - name: Setup (Node, npm ci, Playwright browsers)
+        uses: ./.github/actions/setup
         with:
-          node-version: "24.x"
+          browsers: "true"
 
       - name: Bridge unit tests
         run: npm run playbook:test
 
       - name: Acquire the pinned Playbook runtime (SHA-256 verified)
         run: npm run playbook:install
+
+      - name: Build the static site for the playthrough
+        run: npm run build
+
+      - name: Emulation playthrough (writes the receipt Playbook verify requires)
+        run: npm run emulation:playthrough -- --no-build
+
+      - name: Upload emulation captures
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: emulation-playthrough
+          path: test-results/emulation/run
+          retention-days: 7
+          if-no-files-found: ignore
 
       - name: Run Playbook verify (gate)
         run: npm run playbook:verify

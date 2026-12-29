@@ -28,3 +28,4 @@ Playbook
 - Files under `supabase/migrations/` are append-only (`migrationsAppendOnly` in `playbook.config.json`): a pull request may add a migration, never modify, delete or rename an existing one. Change applied SQL with a new migration file.
 - Nothing is installed globally and no Playbook package is added to `package.json`; `scripts/playbook-runtime.mjs` is a thin bridge that resolves and runs the pinned runtime. Never commit anything under `.playbook/`.
 - The pinned version, release URL and SHA-256 live only in `scripts/playbook-runtime.mjs` (`DEFAULT_PLAYBOOK_VERSION`, `DEFAULT_OFFICIAL_FALLBACK_SHA256`). Bump them there and nowhere else (CI reads the same defaults).
+- Emulation receipt: `requireEmulationHarness` + `requireReceipt` are on, so run `npm run emulation:playthrough` on the commit (after `npm run build`) before `npm run playbook:verify`; see `docs/emulation-harness.md`. CI does this in the `playbook-verify` job.

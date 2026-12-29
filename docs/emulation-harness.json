@@ -1,0 +1,34 @@
+{
+  "$comment": "Emulation harness manifest (Zac standing rule 2026-12-28). FawxzzyWeb: built on the existing Playwright setup and static visual-evidence contract; see docs/emulation-harness.md.",
+  "testMode": {
+    "enableWith": "?auth_test=<scenario> on a local-test origin (http://127.0.0.1:3210, :4312, :4313 or localhost equivalents); the playthrough serves out/ on 127.0.0.1:4313",
+    "productionGuard": "tests/e2e/emulation-test-mode-guard.spec.ts",
+    "grantsRealEffects": false
+  },
+  "stateJump": {
+    "entry": "open any listed path with its ?auth_test=<state> query, e.g. /account?auth_test=session or /projects?auth_test=session",
+    "index": "scripts/emulation-contract.mjs"
+  },
+  "mockServer": {
+    "path": "src/lib/auth/browser-adapter.ts",
+    "networkGuard": "scripts/emulation-playthrough.mjs (context route: every request off the local test origin is aborted and counted; /api/projects/* is answered from a synthetic fixture)",
+    "writesLive": false
+  },
+  "devices": [
+    { "name": "iphone-se", "category": "iphone-small" },
+    { "name": "iphone-pro-max", "category": "iphone-large" },
+    { "name": "ipad-portrait", "category": "ipad" },
+    { "name": "android-pixel", "category": "android" },
+    { "name": "desktop-chromium", "category": "desktop" },
+    { "name": "iphone-14-webkit", "category": "safari-webkit" },
+    { "name": "iphone-14-standalone", "category": "standalone" }
+  ],
+  "devicePresets": "scripts/emulation-contract.mjs",
+  "playthrough": {
+    "script": "scripts/emulation-playthrough.mjs",
+    "command": "npm run emulation:playthrough",
+    "saves": ["screenshots", "report.json", "contact-sheets", "emulation-receipt"],
+    "checks": ["layout-shift", "console-errors", "page-errors", "live-network-attempts", "horizontal-overflow", "color-scheme-applied", "standalone-applied"],
+    "notes": "Screenshots, report.json and per-device contact sheets land under test-results/emulation/run/ (git-ignored). 7 devices x 6 pages x light/dark = 84 pages; CLS budget 0.1. The receipt (emulation-receipt.v1) is written to .playbook/emulation-receipt.json by scripts/emulation-receipt.mjs (git-ignored). The site ships one dark theme, so light and dark both render it; the scheme is still emulated and asserted. Emulation only: nothing here is a real device."
+  }
+}
