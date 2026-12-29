@@ -33,6 +33,7 @@ export default defineConfig({
   use: {
     baseURL: testOrigin,
     trace: "retain-on-failure",
+    screenshot: "only-on-failure",
   },
   projects: [
     {
