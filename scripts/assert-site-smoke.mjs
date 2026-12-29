@@ -1,6 +1,7 @@
 import { apps } from "../src/data/apps.ts";
 
 const catalogApps = apps.map((app) => ({
+  live: app.availability === "live",
   name: app.name,
   origin: app.origin.current,
 }));
@@ -59,8 +60,17 @@ export async function assertSiteSmoke(baseUrl) {
     if (!appsHtml.includes(`href="${app.origin}"`)) {
       throw new Error(`/apps did not link ${app.name} directly to ${app.origin}.`);
     }
-    if (!appsHtml.includes(`aria-label="Open ${app.name} app"`)) {
+    if (app.live && !appsHtml.includes(`aria-label="Open ${app.name} app"`)) {
       throw new Error(`/apps did not render the direct app-icon launch action for ${app.name}.`);
+    }
+    if (!app.live) {
+      // A coming-soon app must not be offered as launchable or installable.
+      if (appsHtml.includes(`aria-label="Open ${app.name} app"`)) {
+        throw new Error(`/apps offered Open for ${app.name} before it is live.`);
+      }
+      if (!appsHtml.includes(`aria-label="${app.name} site, coming soon"`)) {
+        throw new Error(`/apps did not render the coming-soon site link for ${app.name}.`);
+      }
     }
     if (appsHtml.includes(`href="/apps/${app.name.toLowerCase()}"`)) {
       throw new Error(`/apps still rendered the retired ${app.name} detail route.`);
@@ -69,6 +79,7 @@ export async function assertSiteSmoke(baseUrl) {
   for (const asset of [
     "/apps/fitness/storefront-icon.webp",
     "/apps/mazer/storefront-icon.webp",
+    "/apps/finance/storefront-icon.webp",
   ]) {
     if (!appsHtml.includes(asset)) {
       throw new Error(`/apps did not render centralized catalog asset ${asset}.`);

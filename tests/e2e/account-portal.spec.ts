@@ -591,7 +591,7 @@ test("account origins and exact redirects are centralized", () => {
 });
 
 test("shared human services inherit centralized current and canonical origins", () => {
-  const currentOrigin = (slug: "fitness" | "mazer") =>
+  const currentOrigin = (slug: "fitness" | "mazer" | "finance") =>
     apps.find((app) => app.slug === slug)?.origin.current;
   expect(humanAccountServices.map((service) => service.id)).toEqual([
     "fitness",
@@ -611,9 +611,8 @@ test("shared human services inherit centralized current and canonical origins", 
     }),
     expect.objectContaining({
       canonicalDestination: accountContract.productOrigins.finance,
-      // No apps.ts entry yet (public app page ships separately): the OAuth
-      // registry origin is the current destination.
-      currentDestination: "https://finance.fawxzzy.com",
+      // The coming-soon app page in apps.ts and the OAuth registry must agree.
+      currentDestination: currentOrigin("finance"),
       id: "finance",
       name: "Fawxzzy Finance",
     }),
