@@ -56,18 +56,23 @@ jobs:
       matrix:
         include:
           - name: webkit account-no-scroll
+            artifact: webkit-account-no-scroll
             group: slow
             args: --project=mobile-webkit account-no-scroll
           - name: webkit account-portal
+            artifact: webkit-account-portal
             group: slow
             args: --project=mobile-webkit account-portal
           - name: chromium account specs
+            artifact: chromium-account-specs
             group: slow
             args: --project=chromium
           - name: other specs 1/2
+            artifact: other-specs-1-of-2
             group: fast
             args: --shard=1/2
           - name: other specs 2/2
+            artifact: other-specs-2-of-2
             group: fast
             args: --shard=2/2
     env:
@@ -89,6 +94,16 @@ jobs:
 
       - name: Playwright e2e (${{ matrix.name }})
         run: npm run test:e2e -- ${{ matrix.args }}
+
+      # Failure diagnostics: trace.zip, screenshots and error-context.md live under test-results/ (outputDir).
+      - name: Upload e2e failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-failure-${{ matrix.artifact }}
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7
 
   visual-evidence:
     name: Visual evidence
