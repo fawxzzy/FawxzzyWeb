@@ -61,7 +61,7 @@ test('the scan sees the real workflows and finds the browser jobs (a green run i
   assert.ok(workflowFiles.includes('ci.yml'));
   const jobs = splitJobs(read('ci.yml')).map(analyzeJob);
   const browserJobs = jobs.filter((job) => job.needsPin).map((job) => job.id).sort();
-  assert.deepEqual(browserJobs, ['e2e', 'static-checks', 'visual-evidence']);
+  assert.deepEqual(browserJobs, ['e2e', 'playbook-verify', 'static-checks', 'visual-evidence']);
 });
 
 test('every job that installs Playwright browsers or apt packages is pinned to an exact ubuntu image', () => {

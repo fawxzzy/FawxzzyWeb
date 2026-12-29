@@ -14,6 +14,14 @@
           "covered": ["tests/e2e/**"]
         }
       ],
+      "requireEmulationHarness": [
+        {
+          "manifest": "docs/emulation-harness.json",
+          "requireReceipt": true,
+          "receipt": ".playbook/emulation-receipt.json",
+          "uiPaths": ["src", "public", "next.config.ts", "scripts/emulation-playthrough.mjs", "scripts/emulation-contract.mjs"]
+        }
+      ],
       "migrationsAppendOnly": [
         {
           "globs": ["supabase/migrations/**/*.sql"]

@@ -33,6 +33,8 @@
     "test:owner-projects": "node --test tests/owner-projects-http.test.mjs tests/owner-hint.test.mjs tests/projects-release-smoke.test.mjs",
     "test:presence": "node --test tests/presence-contract.test.mjs",
     "test:site-nav": "node --test tests/site-nav-home.test.mjs",
+    "test:emulation-harness": "node --test tests/emulation-harness.test.mjs",
+    "emulation:playthrough": "node scripts/emulation-playthrough.mjs",
     "test:owner-board-static": "node scripts/assert-owner-board-not-static.mjs",
     "test:analytics": "node --test tests/first-party-analytics-contract.test.mjs",
     "test:auth-email": "node --test tests/auth-email-contract.test.mjs",
@@ -52,7 +54,7 @@
     "playbook:ai-context": "node scripts/playbook-runtime.mjs ai-context",
     "playbook:index": "node scripts/playbook-runtime.mjs index",
     "playbook:test": "node --test tests/playbook-runtime.test.mjs",
-    "verify": "npm run lint && npm run test:analytics && npm run test:auth-email && npm run test:mazer-help-notify && npm run test:username-signin && npm run test:account-copy && npm run test:account-change && npm run test:password-reset && npm run test:account-signout && npm run test:operations-ingest && npm run test:owner-projects && npm run test:presence && npm run test:site-nav && npm run test:auth-key-guard && npm run test:deployment-binding && npm run test:runtime-hygiene && npm run test:repo-hygiene && npm run test:ci-runner-pin && npm run test:style-architecture && npm run test:release-evidence && npm run test:project-board-owner-export && npm run test:project-board-preview && npm run build && npm run test:discovery-performance && npm run test:owner-board-static && npm run smoke:lifeline && npm run test:visual-regression && npm run test:e2e"
+    "verify": "npm run lint && npm run test:analytics && npm run test:auth-email && npm run test:mazer-help-notify && npm run test:username-signin && npm run test:account-copy && npm run test:account-change && npm run test:password-reset && npm run test:account-signout && npm run test:operations-ingest && npm run test:owner-projects && npm run test:presence && npm run test:site-nav && npm run test:emulation-harness && npm run test:auth-key-guard && npm run test:deployment-binding && npm run test:runtime-hygiene && npm run test:repo-hygiene && npm run test:ci-runner-pin && npm run test:style-architecture && npm run test:release-evidence && npm run test:project-board-owner-export && npm run test:project-board-preview && npm run build && npm run test:discovery-performance && npm run test:owner-board-static && npm run smoke:lifeline && npm run test:visual-regression && npm run test:e2e"
   },
   "dependencies": {
     "@supabase/realtime-js": "2.109.0",
