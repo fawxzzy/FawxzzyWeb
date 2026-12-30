@@ -1,4 +1,5 @@
-/* Apps page: app-store style storefront (header, app cards, single Open action). */
+/* Apps page: app-store style storefront (header, app cards, single Open action), then the
+   Games row and the "For developers" card under the install steps (owner pick 2026-12-29). */
 
 /* Section spacing comes from one grid gap; it is tighter than the shared catalog shell's. */
 main.catalog-page .shell-container {
@@ -30,6 +31,8 @@ main.catalog-page .shell-container {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 23rem), 1fr));
   gap: clamp(1rem, 3vw, 1.5rem);
   margin: 0;
+  /* Deep links (/apps#catalog, each /apps#<app> card, /apps#games) land below the sticky site header. */
+  scroll-margin-top: var(--sticky-nav-clearance);
 }
 
 .app-launcher {
@@ -37,6 +40,7 @@ main.catalog-page .shell-container {
   align-content: start;
   gap: 1.05rem;
   min-width: 0;
+  scroll-margin-top: var(--sticky-nav-clearance);
   overflow: hidden;
   border: 1px solid rgb(var(--stroke) / 0.24);
   border-radius: 30px;
@@ -153,6 +157,165 @@ main.catalog-page .shell-container {
 .app-launcher__action:focus-visible {
   outline: 2px solid rgb(var(--text));
   outline-offset: 3px;
+}
+
+/* Games: older itch.io games. Each cover is a name tile in the game's own colours
+   (`cover` in src/data/apps.ts) until real cover art exists. */
+.catalog-games {
+  display: grid;
+  gap: 1rem;
+  scroll-margin-top: var(--sticky-nav-clearance);
+}
+
+.catalog-games__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+}
+
+.catalog-games__head h2 {
+  margin: 0;
+  color: rgb(var(--text));
+  font-size: clamp(1.45rem, 4vw, 1.9rem);
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+
+.catalog-games__head p {
+  margin: 0;
+  color: rgb(var(--subtle));
+  font-size: 0.9rem;
+}
+
+.catalog-games__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14.5rem), 1fr));
+  gap: clamp(0.85rem, 2.5vw, 1rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.catalog-game {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid rgb(var(--stroke) / 0.24);
+  border-radius: 20px;
+  background: rgb(var(--panel) / 0.62);
+}
+
+.catalog-game__cover {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  padding: 0 1rem;
+  background: linear-gradient(135deg, var(--game-from), var(--game-to));
+  color: var(--game-text);
+  font-size: 1.25rem;
+  font-weight: 760;
+  letter-spacing: -0.02em;
+  text-align: center;
+}
+
+.catalog-game__body {
+  display: grid;
+  align-content: start;
+  gap: 0.35rem;
+  padding: 0.95rem 1.05rem 0.5rem;
+}
+
+.catalog-game__body h3 {
+  margin: 0;
+  color: rgb(var(--text));
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.catalog-game__body p {
+  margin: 0;
+  color: rgb(var(--muted));
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.catalog-game__body .catalog-game__meta {
+  color: rgb(var(--subtle));
+  font-size: 0.8rem;
+  font-weight: 620;
+}
+
+.catalog-game__link {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-height: 2.75rem;
+  color: rgb(var(--accent));
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.catalog-game__link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.catalog-game__link:focus-visible {
+  border-radius: 6px;
+  outline: 2px solid rgb(var(--text));
+  outline-offset: 2px;
+}
+
+/* For developers: one dashed card for the free, open-source Playbook command-line tool. */
+.catalog-dev {
+  display: grid;
+  align-items: center;
+  gap: 1rem;
+  border: 1px dashed rgb(var(--accent) / 0.35);
+  border-radius: 24px;
+  background: rgb(var(--panel) / 0.6);
+  padding: clamp(1.1rem, 3.5vw, 1.4rem);
+}
+
+.catalog-dev__copy {
+  display: grid;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.catalog-dev__copy p {
+  max-width: 36rem;
+  margin: 0;
+  color: rgb(var(--muted));
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+.catalog-dev__copy .catalog-dev__label {
+  color: rgb(var(--accent));
+  font-size: 0.8rem;
+  font-weight: 720;
+}
+
+.catalog-dev h2 {
+  margin: 0;
+  color: rgb(var(--text));
+  font-size: 1.3rem;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.catalog-dev .catalog-button {
+  justify-self: start;
+}
+
+@media (min-width: 760px) {
+  .catalog-dev {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
 }
 
 @media (max-width: 560px) {

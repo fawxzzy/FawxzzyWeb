@@ -2,86 +2,25 @@ import { AmbientBrandBackground } from "@/components/ambient/ambient-brand-backg
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteNav } from "@/components/site/site-nav";
 import { StaticLink } from "@/components/site/static-link";
+import { productIdentity } from "@/config/product";
 import {
   portfolioContact,
   portfolioEducation,
   portfolioExperience,
-  portfolioGames,
   portfolioPerson,
-  portfolioProjects,
   portfolioResume,
   portfolioSkills,
-  proofAsOf,
-  type PortfolioProject,
 } from "@/data/portfolio";
 
+// The About page (`/about`): every resume claim, moved off the home page (owner pick 2026-12-29).
+// No email address and no personal location line; the role location lines stay with each job.
 const sections = [
-  { id: "projects", label: "Projects" },
-  { id: "games", label: "Games" },
   { id: "experience", label: "Experience" },
   { id: "education", label: "Education" },
   { id: "skills", label: "Skills" },
-  { id: "contact", label: "Contact" },
 ] as const;
 
-function isExternal(href: string) {
-  return /^https?:\/\//.test(href);
-}
-
-function ProjectEntry({ project }: { project: PortfolioProject }) {
-  const headingId = `portfolio-${project.id}`;
-
-  return (
-    <li className="portfolio-entry surface-panel" aria-labelledby={headingId}>
-      <div className="portfolio-entry__head">
-        <h3 id={headingId}>{project.name}</h3>
-        <p className="portfolio-entry__meta">
-          <span>{project.descriptor}</span>
-          <span aria-hidden="true"> · </span>
-          <span>{project.dates}</span>
-        </p>
-      </div>
-      <p className="portfolio-entry__stack">{project.stack}</p>
-      <ul className="portfolio-entry__bullets">
-        {project.bullets.map((bullet) => (
-          <li key={bullet}>{bullet}</li>
-        ))}
-      </ul>
-      {project.proof.length > 0 ? (
-        <div className="portfolio-proof">
-          <p className="portfolio-proof__label">
-            Measured <time dateTime={proofAsOf.dateTime}>{proofAsOf.label}</time>
-          </p>
-          <ul aria-label={`${project.name} proof, measured ${proofAsOf.label}`}>
-            {project.proof.map((figure) => (
-              <li className="meta-chip" key={figure}>
-                {figure}
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
-      {project.links.length > 0 ? (
-        <ul className="portfolio-entry__links" aria-label={`${project.name} links`}>
-          {project.links.map((link) => (
-            <li key={link.href}>
-              <StaticLink
-                className="portfolio-link-chip"
-                data-portfolio-external={isExternal(link.href) ? "true" : undefined}
-                href={link.href}
-              >
-                {link.label}
-                <span className="sr-only">: {project.name}</span>
-              </StaticLink>
-            </li>
-          ))}
-        </ul>
-      ) : null}
-    </li>
-  );
-}
-
-export function PortfolioExperience() {
+export function AboutExperience() {
   const education = portfolioEducation;
 
   return (
@@ -100,32 +39,33 @@ export function PortfolioExperience() {
       />
 
       <div className="shell-container">
-        <SiteNav current="home" />
+        <SiteNav current="about" />
 
         <div className="portfolio-dossier">
           <header className="portfolio-hero surface-panel" aria-labelledby="portfolio-name">
             <h1 id="portfolio-name">{portfolioPerson.name}</h1>
             <p className="portfolio-hero__title">{portfolioPerson.title}</p>
-            <p className="portfolio-hero__location">{portfolioPerson.location}</p>
             <p className="portfolio-hero__summary">{portfolioPerson.summary}</p>
             <div className="portfolio-hero__actions">
-              <StaticLink className="catalog-button catalog-button--primary" href="#projects">
-                View projects
-              </StaticLink>
               <StaticLink
-                className="catalog-button catalog-button--secondary"
+                className="catalog-button catalog-button--primary"
                 href={portfolioContact.linkedin.href}
               >
                 {portfolioContact.linkedin.label}
+                <span aria-hidden="true"> ↗</span>
               </StaticLink>
               <StaticLink
                 className="catalog-button catalog-button--secondary"
                 href={portfolioContact.github.href}
               >
                 {portfolioContact.github.label}
+                <span aria-hidden="true"> ↗</span>
               </StaticLink>
-              <StaticLink className="catalog-button catalog-button--secondary" href="#contact">
-                Contact
+              <StaticLink
+                className="catalog-button catalog-button--secondary"
+                href={productIdentity.appsPath}
+              >
+                See my apps
               </StaticLink>
               {portfolioResume.href ? (
                 <StaticLink
@@ -139,37 +79,13 @@ export function PortfolioExperience() {
             </div>
           </header>
 
-          <nav aria-label="Portfolio sections" className="portfolio-toc">
+          <nav aria-label="About sections" className="portfolio-toc">
             {sections.map((section) => (
               <StaticLink href={`#${section.id}`} key={section.id}>
                 {section.label}
               </StaticLink>
             ))}
           </nav>
-
-          <section aria-labelledby="projects-heading" className="portfolio-section" id="projects">
-            <div className="portfolio-section__head">
-              <p className="eyebrow">Newest first</p>
-              <h2 id="projects-heading">Projects</h2>
-            </div>
-            <ol className="portfolio-timeline">
-              {portfolioProjects.map((project) => (
-                <ProjectEntry key={project.id} project={project} />
-              ))}
-            </ol>
-          </section>
-
-          <section aria-labelledby="games-heading" className="portfolio-section" id="games">
-            <div className="portfolio-section__head">
-              <p className="eyebrow">Unreal Engine, C++, Unity</p>
-              <h2 id="games-heading">Games</h2>
-            </div>
-            <ol className="portfolio-timeline">
-              {portfolioGames.map((project) => (
-                <ProjectEntry key={project.id} project={project} />
-              ))}
-            </ol>
-          </section>
 
           <section
             aria-labelledby="experience-heading"
@@ -265,41 +181,6 @@ export function PortfolioExperience() {
                 </div>
               ))}
             </dl>
-          </section>
-
-          <section aria-labelledby="contact-heading" className="portfolio-section" id="contact">
-            <div className="portfolio-section__head">
-              <h2 id="contact-heading">Contact</h2>
-            </div>
-            <div className="portfolio-contact surface-panel">
-              <p>{portfolioPerson.location}</p>
-              <ul aria-label="Contact links">
-                <li>
-                  <StaticLink
-                    className="catalog-button catalog-button--primary"
-                    href={`mailto:${portfolioContact.email}`}
-                  >
-                    Email {portfolioContact.email}
-                  </StaticLink>
-                </li>
-                <li>
-                  <StaticLink
-                    className="catalog-button catalog-button--secondary"
-                    href={portfolioContact.linkedin.href}
-                  >
-                    {portfolioContact.linkedin.label}
-                  </StaticLink>
-                </li>
-                <li>
-                  <StaticLink
-                    className="catalog-button catalog-button--secondary"
-                    href={portfolioContact.github.href}
-                  >
-                    {portfolioContact.github.label}
-                  </StaticLink>
-                </li>
-              </ul>
-            </div>
           </section>
         </div>
 

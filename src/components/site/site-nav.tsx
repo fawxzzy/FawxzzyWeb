@@ -7,7 +7,8 @@ import { accountUrls } from "@/config/account";
 import { productIdentity } from "@/config/product";
 
 type SiteNavProps = {
-  current: "account" | "apps" | "home" | "projects";
+  // "about" marks no item: the About page is reached from the footer, not the primary nav.
+  current: "about" | "account" | "apps" | "home" | "projects";
 };
 
 export function SiteNav({ current }: SiteNavProps) {

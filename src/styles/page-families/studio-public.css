@@ -769,6 +769,13 @@
   font-size: 0.82rem;
 }
 
+/* "About me" keeps the accent colour on every page and state (owner pick 2026-12-29), so the
+   resume stays easy to find; it must outrank the muted and hover colours above. */
+.site-footer__nav a.site-footer__accent,
+.site-footer__nav a.site-footer__accent:hover {
+  color: rgb(var(--accent));
+}
+
 .site-footer__closing {
   display: flex;
   flex-wrap: wrap;

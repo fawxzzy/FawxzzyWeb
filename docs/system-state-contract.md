@@ -51,8 +51,9 @@ inside the optional technical-details disclosure.
   metadata pointing to `/apps`; it does not render the catalog or load trailers.
 - `/discover` uses the same lightweight compatibility treatment with canonical
   metadata pointing to `/apps`; it does not duplicate the catalog or load product media.
-- `/` is the portfolio home (2026-11-30): a static, indexable page with its own
-  canonical URL; no provider redirect and no meta refresh.
+- `/` is the bio home (2026-12-29; the portfolio home from 2026-11-30) and `/about` holds the
+  résumé: static, indexable pages, each with its own canonical URL; no provider redirect and no
+  meta refresh.
 
 ## Static-export decision
 

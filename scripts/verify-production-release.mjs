@@ -9,6 +9,7 @@ import { assertKeys, assertReleaseIdentity, assertProjectObservation, assertDepl
 export const smokeRoutes = Object.freeze([
   "/",
   "/apps",
+  "/about",
   "/apps/fitness",
   "/apps/mazer",
   "/apps/finance",

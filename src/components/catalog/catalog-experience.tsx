@@ -1,8 +1,10 @@
+import type { CSSProperties } from "react";
 import { AmbientBrandBackground } from "@/components/ambient/ambient-brand-background";
 import { AppCatalogEntry } from "@/components/catalog/app-catalog-entry";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteNav } from "@/components/site/site-nav";
-import { apps } from "@/data/apps";
+import { StaticLink } from "@/components/site/static-link";
+import { apps, developerTool, games } from "@/data/apps";
 
 export function CatalogExperience() {
   return (
@@ -79,6 +81,63 @@ export function CatalogExperience() {
               <span>Use the install icon in the address bar or browser menu.</span>
             </li>
           </ol>
+        </section>
+
+        <section aria-labelledby="games-title" className="catalog-games" id="games">
+          <div className="catalog-games__head">
+            <h2 id="games-title">Games</h2>
+            <p>Older games on itch.io</p>
+          </div>
+          <ul className="catalog-games__grid">
+            {games.map((game) => (
+              <li
+                aria-labelledby={`game-${game.slug}`}
+                className="catalog-game"
+                data-catalog-game={game.slug}
+                key={game.slug}
+                style={
+                  {
+                    "--game-from": game.cover.from,
+                    "--game-text": game.cover.text,
+                    "--game-to": game.cover.to,
+                  } as CSSProperties
+                }
+              >
+                <div aria-hidden="true" className="catalog-game__cover">
+                  {game.name}
+                </div>
+                <div className="catalog-game__body">
+                  <h3 id={`game-${game.slug}`}>{game.name}</h3>
+                  <p className="catalog-game__meta">{game.summary}</p>
+                  <p>{game.description}</p>
+                  <StaticLink className="catalog-game__link" href={game.href}>
+                    Play on itch.io
+                    <span aria-hidden="true"> ↗</span>
+                    <span className="sr-only">: {game.name}</span>
+                  </StaticLink>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section
+          aria-labelledby="developer-tool-title"
+          className="catalog-dev"
+          data-catalog-developer-tool={developerTool.name.toLowerCase()}
+        >
+          <div className="catalog-dev__copy">
+            <p className="catalog-dev__label">{developerTool.label}</p>
+            <h2 id="developer-tool-title">{developerTool.name}</h2>
+            <p>{developerTool.description}</p>
+          </div>
+          <StaticLink
+            className="catalog-button catalog-button--secondary"
+            href={developerTool.href}
+          >
+            {developerTool.linkLabel}
+            <span aria-hidden="true"> ↗</span>
+          </StaticLink>
         </section>
 
         <SiteFooter />

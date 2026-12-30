@@ -7,6 +7,10 @@ export function SiteFooter() {
     <footer className="site-footer">
       <nav aria-label="Footer" className="site-footer__nav">
         <StaticLink href={productIdentity.appsPath}>Apps</StaticLink>
+        {/* Accent on every page so the resume stays easy to find (owner pick 2026-12-29). */}
+        <StaticLink className="site-footer__accent" href="/about">
+          About me
+        </StaticLink>
         <StaticLink href={accountUrls.account}>Account</StaticLink>
       </nav>
 

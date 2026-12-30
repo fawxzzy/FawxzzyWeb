@@ -4,8 +4,9 @@ FawxzzyWeb is the public app-distribution surface owned by the Socials OS progra
 
 ## Route contract
 
-- `/` — the portfolio home (Layout A "Dossier", owner decision 2026-11-30): a static, indexable page sourced from `src/data/portfolio.ts` with projects, games, experience, education, skills and contact
-- `/apps` — canonical full app catalog, installation guide, and direct app-launch surface sourced from `src/data/apps.ts`
+- `/` — the bio home (owner decision 2026-12-29): a static, indexable page sourced from `src/data/portfolio.ts` with the wolf, "Hey, I make apps and games.", the name line, a two-line bio, a "See my apps" link to `/apps`, and LinkedIn and GitHub links only
+- `/about` — the résumé page (Experience, Education, Skills) sourced from `src/data/portfolio.ts`; no email address and no personal location; linked from the footer as "About me"
+- `/apps` — canonical full app catalog, installation guide, and direct app-launch surface sourced from `src/data/apps.ts`, with a Games section (itch.io) and a For developers section (Playbook)
 - `/discover` — permanent provider redirect to `/apps?compatibility=discover` with a lightweight no-index static fallback
 - `/trove` — temporary provider redirect to `/apps` with a reversible no-index static fallback
 - `/apps/fitness`, `/apps/fitness/preview`, `/apps/mazer`, `/apps/finance` — permanent compatibility redirects to the branded app origins
@@ -61,13 +62,13 @@ Do not guess app domains or synthesize cross-origin install behavior.
 
 ## Discovery and analytics contract
 
-`/` is the portfolio home and `/apps` is the canonical app catalog; both link to the canonical Account origin, and `/discover` is routing compatibility only. The portfolio home links only LinkedIn, GitHub and the published support email; every other social-profile destination (including YouTube, X, Discord, and Snapchat), newsletters, custom intake, support links, gaming identities, and other retired surfaces must not re-enter active navigation without a new current owner decision.
+`/` is the bio home, `/about` is the résumé page and `/apps` is the canonical app catalog; `/apps` links to the canonical Account origin, and `/discover` is routing compatibility only. No public page shows an email address or a personal location (owner decision 2026-12-29). The bio home links only LinkedIn and GitHub (plus "See my apps" to `/apps`); every other social-profile destination (including YouTube, X, Discord, and Snapchat), newsletters, custom intake, support links, gaming identities, and other retired surfaces must not re-enter active navigation without a new current owner decision.
 
 Stable `data-analytics-event` attributes define the website measurement vocabulary for catalog views and app launches (see `docs/first-party-analytics.md`). Provider activation of the collector is a separate decision; website analytics remain explicitly unmeasured until it is approved.
 
 ## Static export
 
-FawxzzyWeb remains a Next.js static export. Keep routes build-time deterministic. Vercel owns explicit compatibility redirects: `/discover` and the retired app-detail paths are permanent, while `/trove` stays temporary so the handoff remains reversible. `/` is the portfolio home, a real page with no apex redirect; only `account.fawxzzy.com/` takes a temporary host-scoped redirect to `/apps`. Real static fallback pages exist only for `/discover` and `/trove` because Next.js config redirects are not supported with `output: "export"`. The retired `/apps/fitness`, `/apps/fitness/preview`, `/apps/mazer`, and `/apps/finance` paths are provider-only redirects; local and non-Vercel static hosts intentionally return 404 for them.
+FawxzzyWeb remains a Next.js static export. Keep routes build-time deterministic. Vercel owns explicit compatibility redirects: `/discover` and the retired app-detail paths are permanent, while `/trove` stays temporary so the handoff remains reversible. `/` is the bio home, a real page with no apex redirect; only `account.fawxzzy.com/` takes a temporary host-scoped redirect to `/apps`. Real static fallback pages exist only for `/discover` and `/trove` because Next.js config redirects are not supported with `output: "export"`. The retired `/apps/fitness`, `/apps/fitness/preview`, `/apps/mazer`, and `/apps/finance` paths are provider-only redirects; local and non-Vercel static hosts intentionally return 404 for them.
 
 Internal route links render through `src/components/site/static-link.tsx` so the exported site does not depend on speculative route-data requests.
 
