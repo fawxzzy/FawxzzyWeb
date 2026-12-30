@@ -33,8 +33,10 @@ export const authThemeBase = Object.freeze({
  * `iconPath` is the app icon the portal auth screens show; `emailIconPath` is
  * the same artwork as a PNG (email clients do not all show WebP), a byte-exact
  * copy of the app's own branding output (provenance in
- * docs/runbooks/auth-email-hook.md). Sent emails keep pointing at
- * `emailIconPath` forever, so never rename or delete those files.
+ * docs/runbooks/auth-email-hook.md; Finance is rendered here from its pinned
+ * source by scripts/render-finance-icon.mjs). Sent emails keep pointing at
+ * `emailIconPath` forever, so never rename or delete those files. Finance
+ * accent (194 240 89) is the lime ring of its icon v2 (#c2f059).
  */
 export const authThemes = Object.freeze({
   website: Object.freeze({
@@ -64,7 +66,7 @@ export const authThemes = Object.freeze({
   finance: Object.freeze({
     id: "finance",
     kicker: "Fawxzzy Finance",
-    accentRgb: "52 211 153",
+    accentRgb: "194 240 89",
     accountLabel: "Fawxzzy Finance account",
     iconPath: "/apps/finance/storefront-icon.webp",
     emailIconPath: "/email/icons/finance-192.png",
