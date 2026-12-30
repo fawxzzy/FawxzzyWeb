@@ -1523,7 +1523,7 @@ test("registered contexts swap product presentation without changing auth author
   await expect(card).toBeVisible();
   await expect(card.locator(".auth-kicker")).toHaveText("Fawxzzy Fitness");
   await expect(card.locator('.auth-app-icon[data-auth-icon="fitness"]')).toBeVisible();
-  const legal = page.locator('.auth-legal[aria-label="Fitness legal"]');
+  const legal = page.locator('.auth-legal[aria-label="Fawxzzy Fitness legal"]');
   await expect(legal).toBeVisible();
   await expect(legal.getByRole("link", { name: "Privacy" })).toHaveAttribute(
     "href",
