@@ -7,6 +7,7 @@ import { productIdentity } from "../../src/config/product";
 import { apps, developerTool, games, isLiveApp } from "../../src/data/apps";
 import { portfolioBio } from "../../src/data/portfolio";
 import { oauthApps } from "../../src/lib/auth/oauth-apps.mjs";
+import { authThemes } from "../../supabase/functions/_shared/auth-theme.mjs";
 import {
   analyticsApps,
   analyticsEvents,
@@ -709,6 +710,18 @@ test("app origins use branded launch homes and preserve legacy rollback entrypoi
   expect(finance?.latestUpdate).toBe("Installable and kept on your device");
   expect(finance?.description).not.toMatch(/account|private|sync|cloud|bank|reminder/iu);
 });
+// One display name per app: the card title (and detail page, icon alt, structured data) is `app.name`, and the
+// account site's sign-in marker and the email marker print the same name, so a short title cannot creep back in.
+test("each app card title matches its account-site marker", () => {
+  const markers = { fitness: authThemes.fitness, mazer: authThemes.mazer, finance: authThemes.finance } as const;
+  expect(apps.find((app) => app.slug === "fitness")?.name).toBe("Fawxzzy Fitness");
+  for (const [slug, theme] of Object.entries(markers)) {
+    const app = apps.find((entry) => entry.slug === slug);
+    expect(app?.name, `${slug} card title`).toBe(theme.kicker);
+    expect(theme.accountLabel, `${slug} account label`).toBe(`${theme.kicker} account`);
+  }
+});
+
 
 test("vendored media matches its centralized provenance hashes", async () => {
   const fitness = apps.find((app) => app.slug === "fitness");

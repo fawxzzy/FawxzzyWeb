@@ -94,7 +94,7 @@ export function isLiveApp(app: CatalogApp) {
 
 export const apps: CatalogApp[] = [
   {
-    name: "Fitness",
+    name: "Fawxzzy Fitness",
     slug: "fitness",
     availability: "live",
     category: "Health & Fitness",

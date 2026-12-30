@@ -531,7 +531,7 @@ test("words: emails are masked the same way as the portal copy matrix, always fr
   assert.ok(recovery.text.includes("new password for p•••@example.test"), "recovery names the masked address");
   const secure = planMessages(payload("email_change", { token_hash: "N", token_hash_new: "C" }), { supabaseUrl: SUPABASE_URL });
   assert.ok(secure[0].text.includes("from p•••@example.test to n•••@example.test"), "current address sees both, masked");
-  assert.ok(secure[1].text.includes("use n•••@example.test for your Fitness account"), "new address sees itself, masked");
+  assert.ok(secure[1].text.includes("use n•••@example.test for your Fawxzzy Fitness account"), "new address sees itself, masked");
   assert.ok(secure[1].text.includes("link we sent to p•••@example.test too"), "secure change says both links are needed");
   const [single] = planMessages(payload("email_change"), { supabaseUrl: SUPABASE_URL });
   assert.ok(single.text.includes("Your old email keeps working until you open the link."), "copy-matrix lead.changeEmail wording");
@@ -566,7 +566,7 @@ test("words: no email shows a full address, a retired line or jargon", () => {
           assert.ok(!words.includes(address), `${app}/${type}: full address ${address} in words`);
           assert.ok(!message.html.replace(/href="[^"]*"|>https:\/\/[^<]*</g, "").includes(address), `${app}/${type}: full address ${address} in html`);
         }
-        assert.match(message.subject, /^[A-Z][^A-Z]*( [A-Z][a-z]+| Fawxzzy Finance)?[^A-Z]*$/, `${app}/${type} subject is sentence case`);
+        assert.match(message.subject, /^[A-Z][^A-Z]*( [A-Z][a-z]+| Fawxzzy Finance| Fawxzzy Fitness)?[^A-Z]*$/, `${app}/${type} subject is sentence case`);
       }
     }
   }
@@ -749,7 +749,7 @@ test("handler: success sends one Resend request with the documented shape and re
   assert.equal(calls[0].init.headers["Idempotency-Key"], "msg_test_1/0");
   assert.equal(calls[0].body.from, "Fawxzzy <no-reply@fawxzzy.com>");
   assert.deepEqual(calls[0].body.to, ["person@example.test"]);
-  assert.match(calls[0].body.subject, /Reset your Fitness password/);
+  assert.match(calls[0].body.subject, /Reset your Fawxzzy Fitness password/);
   assert.ok(calls[0].body.html.includes("<!doctype html>") && calls[0].body.text.length > 0);
 });
 
