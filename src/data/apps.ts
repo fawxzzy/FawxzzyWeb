@@ -422,10 +422,10 @@ export const apps: CatalogApp[] = [
     },
     latestUpdate: "Installable and kept on your device",
     accent: {
-      from: "#C2F059",
-      glow: "rgba(194, 240, 89, 0.2)",
+      from: "#B3ED37",
+      glow: "rgba(179, 237, 55, 0.2)",
       panel: "rgba(12, 15, 9, 0.92)",
-      to: "#D9FD7F",
+      to: "#BDF83C",
     },
   },
 ];

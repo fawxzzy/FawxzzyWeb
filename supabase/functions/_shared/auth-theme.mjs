@@ -36,7 +36,7 @@ export const authThemeBase = Object.freeze({
  * docs/runbooks/auth-email-hook.md; Finance is rendered here from its pinned
  * source by scripts/render-finance-icon.mjs). Sent emails keep pointing at
  * `emailIconPath` forever, so never rename or delete those files. Finance
- * accent (194 240 89) is the lime ring of its icon v2 (#c2f059).
+ * accent (179 237 55) is the lime ring of its icon v2 (#b3ed37, the Finance app's own measured lime).
  */
 export const authThemes = Object.freeze({
   website: Object.freeze({
@@ -66,7 +66,7 @@ export const authThemes = Object.freeze({
   finance: Object.freeze({
     id: "finance",
     kicker: "Fawxzzy Finance",
-    accentRgb: "194 240 89",
+    accentRgb: "179 237 55",
     accountLabel: "Fawxzzy Finance account",
     iconPath: "/apps/finance/storefront-icon.webp",
     emailIconPath: "/email/icons/finance-192.png",

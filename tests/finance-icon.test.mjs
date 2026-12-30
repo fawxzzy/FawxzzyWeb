@@ -156,27 +156,47 @@ function contrast(a, b) {
 }
 const hexRgb = (hex) => [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
 
-test("colour: Finance accent is the icon's lime ring, taken from the pinned source (not typed from memory)", async () => {
-  assert.equal(authThemes.finance.accentRgb, "194 240 89");
+// The Finance app's own measurement (fawxzzy-finance scripts/brand.mjs, BRAND.lime / limeBright): per-channel median
+// of the saturated (s > 0.5, v > 0.5) source pixels with hue 70-89 degrees; limeBright = the same pixels with v > 0.9.
+// Web and the app must show the SAME lime, so the method is shared and the tolerance is a few levels, not a ballpark
+// (a 40-level tolerance once let a predecessor's typed #c2f059 pass against a measured #b3ed37).
+async function measuredLime() {
   const img = await rgbaOf(await read(SOURCE_PATH));
-  // Median of the bright lime pixels (the glow ring and eyes) in the source.
-  const reds = [];
-  const greens = [];
-  const blues = [];
+  const all = [[], [], []];
+  const bright = [[], [], []];
   for (let i = 0; i < img.data.length; i += 4) {
-    const [r, g, b] = [img.data[i], img.data[i + 1], img.data[i + 2]];
-    if (g > 190 && r > 120 && r < 235 && b < 140 && g - b > 100) {
-      reds.push(r);
-      greens.push(g);
-      blues.push(b);
-    }
+    const rgb = [img.data[i], img.data[i + 1], img.data[i + 2]];
+    const max = Math.max(...rgb);
+    const delta = max - Math.min(...rgb);
+    if (!delta || max !== rgb[1]) continue;
+    const hue = 60 * ((rgb[2] - rgb[0]) / delta + 2);
+    const [s, v] = [delta / max, max / 255];
+    if (s <= 0.5 || v <= 0.5 || hue < 70 || hue >= 90) continue;
+    rgb.forEach((c, j) => all[j].push(c));
+    if (v > 0.9) rgb.forEach((c, j) => bright[j].push(c));
   }
-  assert.ok(reds.length > 500, "found the lime pixels");
   const median = (values) => values.sort((a, b) => a - b)[values.length >> 1];
-  const lime = [median(reds), median(greens), median(blues)];
+  return { count: all[0].length, lime: all.map(median), limeBright: bright.map(median) };
+}
+const levelsApart = (a, b) => Math.max(...a.map((v, i) => Math.abs(v - b[i])));
+
+test("colour: Finance accent is the icon's lime ring, measured from the pinned source the same way the Finance app does", async () => {
+  assert.equal(authThemes.finance.accentRgb, "179 237 55");
+  const { count, lime, limeBright } = await measuredLime();
+  assert.ok(count > 5000, `found the lime pixels (${count})`);
+  assert.deepEqual(lime, [179, 237, 55], "Finance app BRAND.lime #b3ed37");
+  assert.deepEqual(limeBright, [189, 248, 60], "Finance app BRAND.limeBright #bdf83c");
   const accent = parseTriplet(authThemes.finance.accentRgb);
-  const distance = Math.hypot(...accent.map((v, i) => v - lime[i]));
-  assert.ok(distance < 40, `accent ${accent} is ${distance.toFixed(0)} from the icon lime ${lime}`);
+  assert.ok(levelsApart(accent, lime) <= 3, `accent ${accent} vs measured lime ${lime}`);
+  const apps = await readFile(new URL("../src/data/apps.ts", import.meta.url), "utf8");
+  const finance = apps.slice(apps.indexOf('slug: "finance"'));
+  assert.match(finance, /from: "#B3ED37"/i, "/apps card accent.from is the measured lime");
+  assert.match(finance, /glow: "rgba\(179, 237, 55, 0\.2\)"/, "/apps card glow is the measured lime");
+  assert.match(finance, /to: "#BDF83C"/i, "/apps card accent.to is the measured bright core");
+  for (const file of ["src/styles/page-families/auth-surface.css", "src/styles/page-families/account-forms.css"]) {
+    const css = await readFile(new URL(`../${file}`, import.meta.url), "utf8");
+    assert.match(css, /179 237 55/, `${file} uses the measured lime`);
+  }
 });
 
 test("colour: no mint is left on any Finance surface (regression for the recolour)", async () => {
@@ -190,6 +210,8 @@ test("colour: no mint is left on any Finance surface (regression for the recolou
   for (const file of files) {
     const text = await readFile(new URL(`../${file}`, import.meta.url), "utf8");
     assert.doesNotMatch(text, /52[ ,]+211[ ,]+153|#34d399|#7be8c4|#0f1115/i, `${file} still carries the old Finance mint or base`);
+    // The unmeasured lime a predecessor typed (#c2f059 and its #d9fd7f tint): not the icon's lime, never again.
+    assert.doesNotMatch(text, /194[ ,]+240[ ,]+89|#c2f059|#d9fd7f/i, `${file} still carries the unmeasured lime`);
   }
 });
 
