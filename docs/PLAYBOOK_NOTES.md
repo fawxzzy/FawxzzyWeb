@@ -452,3 +452,7 @@ See docs/playbook-notes/2026-12-30-finance-portal.md. Source only; DO NOT MERGE 
 - WHY it changed: the portal checks `readiness.sourceCommit` against this list before retrieving credentials, so the next Fitness release must be listed before it deploys.
 - Rule: the tuple stays 7 entries; new sha last, live sha kept as rollback, oldest dropped.
 - Scope: Handoff allowlist only, no behavior change; no provider, credential, database or deploy effect.
+
+## 2026-12-30 - Mazer fox icon on the website
+
+See docs/playbook-notes/2026-12-30-mazer-fox-icon.md. Source only; no deploy.
