@@ -370,7 +370,7 @@ export const apps: CatalogApp[] = [
     status: "Available now",
     tagline: "Know what is due, what is left, and what is set aside.",
     description:
-      "Track bills, paychecks, and set-asides in one calm view. Installable, and your data stays on your device.",
+      "Track bills, paychecks, and set-asides in one calm view. Installable, with your data kept private to your own Fawxzzy account.",
     detail: {
       headline: "Know what is due before it is due.",
       stories: [
@@ -393,9 +393,9 @@ export const apps: CatalogApp[] = [
         {
           id: "device",
           eyebrow: "On your device",
-          title: "Install it. Your data stays on this device.",
+          title: "Install it. Sign in with your Fawxzzy account.",
           description:
-            "Finance installs to your home screen and stores what you enter on this device only. There is no sign-in yet.",
+            "Finance installs to your home screen and signs in through your Fawxzzy account, so what you enter stays private to that account.",
           media: [],
         },
       ],

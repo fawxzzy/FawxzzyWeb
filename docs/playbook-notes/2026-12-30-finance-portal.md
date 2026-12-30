@@ -1,0 +1,28 @@
+## 2026-12-30 - Finance on the account portal (replaces held #281)
+
+- Type: Source change + copy and contract tests + docs. No deploy, no database, no env, no Supabase function change.
+- WHAT changed:
+  - Replays the two own commits of the held W-B PR #281 (`791b179`, `b579c44`) onto current main (W-A is already main as `b77a380`; the one conflict was the Finance comment in `tests/e2e/fawxzzyweb.spec.ts`, resolved against main's wording): `src/lib/auth/copy-matrix.ts` lead.account is "Works in Fitness, Mazer, and Finance." (shortened: the longer line overflowed the locked mobile account viewport by 11 px), the Finance card says "your data kept private to your own Fawxzzy account" and no longer says "There is no sign-in yet", and the Finance e2e pin now requires the account claim while it still forbids sync, cloud, bank and reminder wording.
+  - Sweep of every place Fitness and Mazer appear in the portal and its mail (table below). The only gaps found: `src/app/oauth/authorize/page.tsx` carried a Mazer-only document title, description, h1 and intro for an OAuth page that also serves Finance (now "App sign-in", naming no single app), and `docs/auth-surface-family.md` named only Fitness and Mazer in the installed-app boundary paragraph.
+  - New `tests/finance-account-parity.test.mjs` (registered in `test:account-copy`): one test per place, so Finance dropping out of any of them fails a unit test, not only an e2e capture.
+  - Removed the held-PR note `2026-12-29-finance-account-claims.md` (it described a stacked, held branch); this note replaces it.
+- Place table (place | file | Fitness | Mazer | Finance before | action):
+  - signed-in lead | `src/lib/auth/copy-matrix.ts` | named | named | missing | replayed #281
+  - consent card / open buttons | `copy-matrix.ts` `AuthAppName`, `mazer-oauth-authorization.tsx` | n/a (handoff) | yes | yes ("Continue to Fawxzzy Finance?") | pinned
+  - OAuth client | `src/lib/auth/oauth-apps.mjs` | n/a | client + redirect | client `0b4c11cc-5445-40ec-a9ed-33d5a6c4e28e`, redirect `https://finance.fawxzzy.com/` | pinned
+  - contexts, legal links, skin | `src/config/account.ts` (read only) | yes | yes | yes | pinned
+  - return allowlist | `src/config/account-return.ts` | yes (+compat origin) | yes (+compat origin) | yes (no compat origin exists) | pinned, incl. no cross-app return
+  - sign-out allowlist | `src/config/account-signout.ts` | no | yes | no, deliberate (no sign-out caller yet) | pinned as off
+  - service registry | `src/lib/account/service-registration.ts` | yes | yes | yes | pinned
+  - status icon | `src/components/account/auth-status.tsx` | yes | yes | yes | pinned
+  - email skin + icon | `supabase/functions/_shared/auth-theme.mjs`, `scripts/email-preview.mjs` | yes | yes | yes | read the rendered output
+  - apps page, catalog install steps, card | `src/app/apps/page.tsx`, `catalog-experience.tsx`, `src/data/apps.ts` | yes | yes | yes (card claim from #281) | pinned
+  - authorize page title | `src/app/oauth/authorize/page.tsx` | n/a | "Mazer sign-in" | Mazer text | fixed, pinned
+  - auth doc | `docs/auth-surface-family.md` | yes | yes | lead only | boundary paragraph fixed, pinned
+  - Delete-account list and legal pages | `copy-matrix.ts` `deleteList`, `src/config/legal.ts` | named | named | absent | NOT changed: "never promise more than account_delete_self removes" and whether that function covers Finance data is database state this lane may not read; follow-up for the Finance database lane
+  - Mazer name row, signout ping, Mazer help | `account-portal.tsx`, `api/account/signout-ping.ts`, help notify | n/a | Mazer-only features | n/a | stays Mazer-only
+- WHY: spec (Zac 2026-12-29): "Finance showing on the account portal like the other apps", sign-in through account.fawxzzy.com, proven by tests and probes.
+- Rule: every app the portal names in one place is named in all of them, or the difference is pinned as deliberate; a Mazer-only page that also serves Finance is neutral, not Mazer-named. New Finance-facing account claims wait for a live Finance sign-in.
+- Merge gate: merge only after the home session confirms a live Finance sign-in through account.fawxzzy.com. Nothing here was checked on a real phone.
+- Evidence (what ran on this branch): `node --test tests/finance-account-parity.test.mjs` 15/15; `npm run test:account-copy` 25/25; `tsc --noEmit` clean; `npm run lint` 0 errors; `npm run build` exit 0; every non-browser `npm run verify` step exit 0 one by one; `npm run emulation:playthrough` 98 pages, 0 failed, 0 console errors, 0 blocked external requests, worst CLS 0.0068; `npm run playbook:verify` passed; email preview rendered and read (Finance name and icon present).
+- Not verified here: the Playwright specs (account-portal, fawxzzyweb, finance-oauth, account-signout; chromium + mobile-webkit), `smoke:lifeline` and real-size captures need local port 3210 or 4312 (the only loopback origins the `auth_test` fakes allow), and both were held by other sessions' servers; those run in CI on the PR head. Nothing was checked on a real phone, and no live Finance sign-in was tried.

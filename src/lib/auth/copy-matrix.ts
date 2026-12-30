@@ -198,7 +198,7 @@ export const AUTH_COPY = {
   lead: {
     resetRequest: "We will email a reset link to the address on your account.",
     newPassword: "Choose a password of at least 10 characters.",
-    account: "Your account works in Fitness and Mazer.",
+    account: "Works in Fitness, Mazer, and Finance.",
     usingAccount: "Using your Fawxzzy account.",
     changeConfirm: "Enter your password to continue.",
     changeUsername: "Your new username works for sign-in right away.",

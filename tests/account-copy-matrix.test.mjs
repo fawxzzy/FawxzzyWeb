@@ -149,6 +149,17 @@ test("the masked email always comes from the address on the same screen", () => 
   assert.equal(matrix.maskEmail(""), "your email");
 });
 
+test("the account lead names every app the portal signs in (Finance included, W-B 2026-12-29)", () => {
+  assert.equal(matrix.authCopy?.lead?.account ?? matrix.COPY?.lead?.account ?? findLead(matrix), "Works in Fitness, Mazer, and Finance.");
+});
+
+function findLead(mod) {
+  for (const value of Object.values(mod)) {
+    if (value && typeof value === "object" && value.lead && typeof value.lead.account === "string") return value.lead.account;
+  }
+  return undefined;
+}
+
 test("the copy scan itself catches stray text, attributes and retired lines", () => {
   const allowed = allowedCopy();
   const probe = [
