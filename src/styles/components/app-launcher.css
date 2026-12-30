@@ -1,5 +1,5 @@
 /* Apps page: app-store style storefront (header, then one card per app with a single Open action).
-   The card look is picked by data-card-design on .catalog-launcher (owner picks 2026-12-30). */
+   The card layout is the "Showcase" tile (owner pick 2026-12-30), set by data-card-design="a" on .catalog-launcher. */
 
 /* Section spacing comes from one grid gap; it is tighter than the shared catalog shell's. */
 main.catalog-page .shell-container {
@@ -185,8 +185,8 @@ main.catalog-page .shell-container {
   }
 }
 
-/* ---- Card designs (owner picks one; the other two are removed afterwards) -------------------------
-   Same markup for all three; only the look changes. Colours come from each app's own accent. */
+/* ---- Card layout: "Showcase" (owner pick 2026-12-30) -------------------------------------------
+   Colours come from each app's own accent. */
 
 /* A "Showcase": a centred tile. Accent wash behind a large icon, name, tags, full-width Open. */
 .catalog-launcher[data-card-design="a"] .app-launcher {
@@ -250,162 +250,6 @@ main.catalog-page .shell-container {
   width: 100%;
 }
 
-/* B "Store rows": one full-width row per app, icon left, Open on the right, like an app store list. */
-.catalog-launcher[data-card-design="b"] {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.catalog-launcher[data-card-design="b"] .app-launcher {
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  grid-template-areas:
-    "icon titles actions"
-    "icon desc actions"
-    "icon meta actions";
-  align-items: center;
-  column-gap: clamp(1.1rem, 3vw, 1.8rem);
-  row-gap: 0.55rem;
-  border-radius: 28px;
-  padding: clamp(1.1rem, 3vw, 1.5rem) clamp(1.1rem, 3vw, 1.75rem);
-  box-shadow:
-    inset 5px 0 0 var(--app-to, rgb(var(--accent))),
-    var(--shadow-card);
-}
-
-.catalog-launcher[data-card-design="b"] .app-launcher__head {
-  display: contents;
-}
-
-.catalog-launcher[data-card-design="b"] .app-launcher__icon {
-  grid-area: icon;
-  width: clamp(5.5rem, 14vw, 7.5rem);
-  height: clamp(5.5rem, 14vw, 7.5rem);
-}
-
-.catalog-launcher[data-card-design="b"] .app-launcher__titles {
-  grid-area: titles;
-}
-
-.catalog-launcher[data-card-design="b"] .app-launcher__description {
-  grid-area: desc;
-  max-width: 38rem;
-  min-height: 0;
-}
-
-.catalog-launcher[data-card-design="b"] .app-launcher__tagline {
-  min-height: 0;
-}
-
-.catalog-launcher[data-card-design="b"] .app-launcher__meta {
-  grid-area: meta;
-}
-
-.catalog-launcher[data-card-design="b"] .app-launcher__actions {
-  grid-area: actions;
-  align-self: center;
-}
-
-@media (max-width: 720px) {
-  .catalog-launcher[data-card-design="b"] .app-launcher {
-    grid-template-columns: auto minmax(0, 1fr);
-    grid-template-areas:
-      "icon titles"
-      "desc desc"
-      "meta meta"
-      "actions actions";
-    row-gap: 0.85rem;
-  }
-
-  .catalog-launcher[data-card-design="b"] .app-launcher__icon {
-    width: 5rem;
-    height: 5rem;
-  }
-
-  .catalog-launcher[data-card-design="b"] .app-launcher__action {
-    width: 100%;
-  }
-}
-
-/* C "Spotlight": glass card with a gradient edge in the app's colours, left-aligned, outlined Open. */
-.catalog-launcher[data-card-design="c"] .app-launcher {
-  border: 1.5px solid transparent;
-  border-radius: 32px;
-  background:
-    radial-gradient(90% 60% at 100% 0%, color-mix(in srgb, var(--app-from) 26%, transparent), transparent 70%) padding-box,
-    linear-gradient(rgb(var(--panel) / 0.94), rgb(var(--panel) / 0.94)) padding-box,
-    linear-gradient(150deg, var(--app-from), color-mix(in srgb, var(--app-to) 10%, transparent) 48%, var(--app-to)) border-box;
-  grid-template-rows: auto auto auto 1fr;
-  gap: 1.15rem;
-  padding: clamp(1.4rem, 3.8vw, 2rem);
-}
-
-.catalog-launcher[data-card-design="c"] .app-launcher__head {
-  grid-template-columns: minmax(0, 1fr);
-  align-items: start;
-  gap: 1.15rem;
-}
-
-.catalog-launcher[data-card-design="c"] .app-launcher__icon {
-  width: clamp(5.5rem, 20vw, 6.5rem);
-  height: clamp(5.5rem, 20vw, 6.5rem);
-  box-shadow:
-    0 0 0 4px rgb(var(--panel)),
-    0 0 0 5px var(--app-to, rgb(var(--accent))),
-    0 0 36px var(--app-glow, rgb(var(--accent) / 0.3));
-}
-
-.catalog-launcher[data-card-design="c"] .app-launcher__titles h2 {
-  background: linear-gradient(120deg, rgb(var(--text)) 30%, var(--app-to, rgb(var(--accent))));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  font-size: clamp(1.8rem, 5vw, 2.2rem);
-}
-
-.catalog-launcher[data-card-design="c"] .app-launcher__category {
-  order: -1;
-  margin: 0 0 0.35rem;
-}
-
-.catalog-launcher[data-card-design="c"] .app-launcher__titles {
-  display: grid;
-}
-
-.catalog-launcher[data-card-design="c"] .app-launcher__tagline {
-  color: rgb(var(--text) / 0.9);
-  font-size: 1.02rem;
-}
-
-.catalog-launcher[data-card-design="c"] .app-launcher__meta li {
-  border: 0;
-  padding: 0;
-  font-size: 0.8rem;
-}
-
-.catalog-launcher[data-card-design="c"] .app-launcher__meta li + li::before {
-  margin-right: 0.5rem;
-  color: rgb(var(--muted) / 0.6);
-  content: "\00b7";
-}
-
-.catalog-launcher[data-card-design="c"] .app-launcher__actions {
-  align-self: end;
-}
-
-.catalog-launcher[data-card-design="c"] .app-launcher__action {
-  justify-content: space-between;
-  width: 100%;
-  border: 1.5px solid var(--app-to, rgb(var(--accent)));
-  background: transparent;
-  color: var(--app-to, rgb(var(--accent)));
-  padding-inline: 1.4rem;
-}
-
-.catalog-launcher[data-card-design="c"] .app-launcher__action:hover {
-  background: linear-gradient(135deg, var(--app-from), var(--app-to));
-  color: #08100a;
-  filter: none;
-}
-
 /* One card per row on a phone: no reserved blank lines, so the cards hug their text. */
 @media (max-width: 560px) {
   .catalog-launcher[data-card-design] .app-launcher__tagline,
@@ -415,14 +259,5 @@ main.catalog-page .shell-container {
 
   .catalog-launcher[data-card-design] .app-launcher {
     grid-template-rows: none;
-  }
-
-  /* The dot separators of design C would wrap onto a new line; the gap alone separates the facts. */
-  .catalog-launcher[data-card-design="c"] .app-launcher__meta li + li::before {
-    content: none;
-  }
-
-  .catalog-launcher[data-card-design="c"] .app-launcher__meta {
-    gap: 0.35rem 1rem;
   }
 }

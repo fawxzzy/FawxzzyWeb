@@ -5,8 +5,8 @@ import { SiteNav } from "@/components/site/site-nav";
 import { apps } from "@/data/apps";
 
 // `/apps` is the three apps and nothing else: no install-steps panel, no itch.io games row and no
-// developer-tool card (owner 2026-12-30). The card look is chosen by `data-card-design` on the launcher.
-export function CatalogExperience({ cardDesign = "a" }: { cardDesign?: "a" | "b" | "c" }) {
+// developer-tool card (owner 2026-12-30). The cards use the "Showcase" layout (owner pick 2026-12-30), set by `data-card-design` on the launcher.
+export function CatalogExperience() {
   return (
     <main
       className="catalog-page app-theme-fawxzzy"
@@ -40,7 +40,7 @@ export function CatalogExperience({ cardDesign = "a" }: { cardDesign?: "a" | "b"
         <section
           aria-labelledby="apps-title"
           className="catalog-launcher"
-          data-card-design={cardDesign}
+          data-card-design="a"
           id="catalog"
         >
           {apps.map((app) => (
