@@ -11,8 +11,6 @@ export const FITNESS_HANDOFF_MASTER_PROJECT_REF = "bxtcuhkotumitoqtrcej";
 
 export const FITNESS_HANDOFF_ACTIVATION = Object.freeze({
   fitnessConsumerMerges: [
-    // Reviewed Fitness main 8a269459 (the production build before the 2eaa14a8 release).
-    "8a2694592012bbc92803b3e99dedc208e2f493a1",
     // Reviewed Fitness main 2eaa14a8 (PR313-317 fix round; the production build before the e25e953a release).
     "2eaa14a8ba442d84075adf96a02f74cf304c2a90",
     // Reviewed Fitness main e25e953a (PR320-324 wave 2: routine archive, bottom tab bar, simpler logger and History, set-up flows, starter plans and calm Today; live; the rollback after the fe49f4ed release).
@@ -21,10 +19,12 @@ export const FITNESS_HANDOFF_ACTIVATION = Object.freeze({
     "fe49f4ed89f52da410a944af778e67cbdc38c955",
     // Reviewed Fitness main 2c761f05 (PR332; the production build before the 0c00bdfd release).
     "2c761f0575da0b3456de84e1ea08df20eaa57932",
-    // Reviewed Fitness main 0c00bdfd (PR333 sign-up name precheck; live; the rollback after the 82188e7d release).
+    // Reviewed Fitness main 0c00bdfd (PR333 sign-up name precheck; the production build before the 82188e7d release).
     "0c00bdfd34f29216c396af87d5bdd25cf7622665",
-    // Reviewed Fitness main 82188e7d; 0c00bdfd above is the live rollback.
+    // Reviewed Fitness main 82188e7d (live; the rollback after the a07ec0b6 release).
     "82188e7d4e1277daeeb5b233e1304b8d72d17e05",
+    // Reviewed Fitness main a07ec0b6 (PR342 session logger Maximum update depth fix); 82188e7d above is the live rollback.
+    "a07ec0b63e55c8547a45c8b0e99d99b35c05290a",
   ],
   state: "active",
 } as const satisfies FitnessHandoffActivation);
