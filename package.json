@@ -37,7 +37,7 @@
     "emulation:playthrough": "node scripts/emulation-playthrough.mjs",
     "test:owner-board-static": "node scripts/assert-owner-board-not-static.mjs",
     "test:analytics": "node --test tests/first-party-analytics-contract.test.mjs",
-    "test:auth-email": "node --test tests/auth-email-contract.test.mjs",
+    "test:auth-email": "node --test tests/auth-email-contract.test.mjs tests/finance-icon.test.mjs",
     "test:mazer-help-notify": "node --test tests/mazer-help-notify-contract.test.mjs",
     "test:username-signin": "node --test tests/username-signin-lockout.test.mjs tests/username-signin-lockout-v4.test.mjs",
     "test:account-copy": "node --test tests/account-copy-length.test.mjs tests/account-copy-matrix.test.mjs",
