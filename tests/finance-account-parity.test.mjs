@@ -173,6 +173,12 @@ test("Finance-only account wording stays inside what is true: no Mazer-only rows
   const lead = copy.AUTH_COPY.lead.account;
   assert.doesNotMatch(lead, /sync|cloud|bank|reminder/iu);
   // The "Mazer name" row is the leaderboard name, a Mazer-only store: Finance never gets one.
-  const portal = read("src/components/account/account-portal.tsx");
-  assert.doesNotMatch(portal, /finance.*mazerName|mazerName.*finance/iu);
+  // Pinned on the real gate functions (not a source regex): the row and the sole-username collapse
+  // are Mazer-only unless the account already holds a Mazer name (a Mazer user opening Finance).
+  const mazerName = loadPortalModule("src/lib/auth/mazer-name.ts");
+  assert.equal(mazerName.showMazerNameRow("finance", null), false);
+  assert.equal(mazerName.showMazerNameRow("fitness", null), false);
+  assert.equal(mazerName.showMazerNameRow("mazer", null), true);
+  assert.equal(mazerName.mazerNameIsSoleUsername("finance", true), false);
+  assert.equal(mazerName.mazerNameIsSoleUsername("mazer", true), true);
 });
