@@ -10,8 +10,9 @@ import { loadPortalModule } from "./helpers/load-portal-ts.mjs";
  * 2026-12-08: a signed-in phone could open Account or Projects (account.fawxzzy.com), tap Apps and
  * then never get back to the main site, because `vercel.json` sends that host's "/" to /apps and
  * the nav's Home link was a relative "/". This runs the real `siteHomeHref` and reads the sources
- * that cannot run without a browser. It also pins the contact split: the portfolio home carries the
- * career address, every legal / Help / support surface keeps the support address.
+ * that cannot run without a browser. It also pins the contact rule: no public page carries an email
+ * address (owner pick 2026-12-29: the bio home and About show none), and every legal / Help / support
+ * surface keeps the support address.
  */
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (path) => readFileSync(resolve(root, path), "utf8");
@@ -72,18 +73,35 @@ test("the home swap runs only after hydration, so the static HTML still says /",
   assert.match(link, /siteHomeHref\(window\.location\.origin\)/);
 });
 
-test("the portfolio home carries the career address and nothing else carries it", () => {
-  assert.match(read("src/data/portfolio.ts"), /export const portfolioEmail = "zjhredfield@icloud\.com";/);
-  assert.doesNotMatch(read("src/data/portfolio.ts"), /fawxzzy@gmail\.com"/);
-  const legal = read("src/config/legal.ts");
-  assert.match(legal, /support@fawxzzy[.]com/);
-  assert.doesNotMatch(legal, /zjhredfield@icloud\.com/);
+const EMAIL_ADDRESS = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g;
+
+test("the home and About pages and their data carry no email address (owner pick 2026-12-29)", () => {
+  const portfolio = read("src/data/portfolio.ts");
+  assert.doesNotMatch(portfolio, /export const portfolioEmail\b/);
+  assert.deepEqual(portfolio.match(EMAIL_ADDRESS), null, "src/data/portfolio.ts names no email address");
+  for (const path of [
+    "src/app/page.tsx",
+    "src/app/about/page.tsx",
+    "src/components/portfolio/bio-home.tsx",
+    "src/components/portfolio/about-experience.tsx",
+  ]) {
+    const source = read(path);
+    assert.doesNotMatch(source, /mailto:/, `${path} has no mailto link`);
+    assert.doesNotMatch(source, /\bemail\s*:/, `${path} passes no email (Person JSON-LD included)`);
+  }
+  // The old dossier home (Projects, Experience, Contact with the career address) is gone, not hidden.
+  assert.throws(() => read("src/components/portfolio/portfolio-experience.tsx"), { code: "ENOENT" });
 });
 
-test("the home smoke script requires the career mailto; the page and its Person JSON-LD read the same constant", () => {
-  assert.match(read("scripts/assert-site-smoke.mjs"), /mailto:zjhredfield@icloud\.com/);
-  assert.match(read("src/app/page.tsx"), /email: portfolioContact\.email/);
-  assert.match(read("src/components/portfolio/portfolio-experience.tsx"), /mailto:\$\{portfolioContact\.email\}/);
+test("every legal / Help / support surface names only the support address", () => {
+  const legal = read("src/config/legal.ts");
+  assert.deepEqual([...new Set(legal.match(EMAIL_ADDRESS))], ["support@fawxzzy.com"]);
+});
+
+test("the site smoke script fails a page that shows an email instead of requiring one", () => {
+  const smoke = read("scripts/assert-site-smoke.mjs");
+  assert.doesNotMatch(smoke, /href="mailto:[^"]+"/, "the smoke script requires no mailto link");
+  assert.match(smoke, /"mailto:"/, "the smoke script rejects mailto: on the home and About pages");
 });
 
 /**

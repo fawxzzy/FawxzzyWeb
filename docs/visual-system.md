@@ -169,7 +169,7 @@ keeps 44px targets at 320px and wider. It links Home (the portfolio), Apps, the
 owner-only Projects board when signed in as the owner, and Account. Account entry points live in the footer
 during this wave so the narrow primary navigation remains uncluttered.
 
-The current footer uses only Apps and Account. Home, Newsletter, build-log,
+The current footer uses only Apps, About me and Account. Home, Newsletter, build-log,
 Discover, and retired social destinations must not return to the footer without a
 new current owner decision. Do not invent legal, support, or social destinations.
 

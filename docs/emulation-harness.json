@@ -29,6 +29,6 @@
     "command": "npm run emulation:playthrough",
     "saves": ["screenshots", "report.json", "contact-sheets", "emulation-receipt"],
     "checks": ["layout-shift", "console-errors", "page-errors", "live-network-attempts", "horizontal-overflow", "color-scheme-applied", "standalone-applied"],
-    "notes": "Screenshots, report.json and per-device contact sheets land under test-results/emulation/run/ (git-ignored). 7 devices x 6 pages x light/dark = 84 pages; CLS budget 0.1. The receipt (emulation-receipt.v1) is written to .playbook/emulation-receipt.json by scripts/emulation-receipt.mjs (git-ignored). The site ships one dark theme, so light and dark both render it; the scheme is still emulated and asserted. Emulation only: nothing here is a real device."
+    "notes": "Screenshots, report.json and per-device contact sheets land under test-results/emulation/run/ (git-ignored). 7 devices x 7 pages (home, apps, about, login, account, new-password, projects) x light/dark = 98 pages; CLS budget 0.1. The receipt (emulation-receipt.v1) is written to .playbook/emulation-receipt.json by scripts/emulation-receipt.mjs (git-ignored). The site ships one dark theme, so light and dark both render it; the scheme is still emulated and asserted. Emulation only: nothing here is a real device."
   }
 }

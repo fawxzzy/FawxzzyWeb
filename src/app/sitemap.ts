@@ -21,6 +21,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
         app.display.poster ? [absolutePublicUrl(app.display.poster.src)] : [],
       ),
     },
+    {
+      url: absolutePublicUrl("/about"),
+      changeFrequency: "monthly",
+      priority: 0.7,
+    },
     ...Object.values(legalCenter.documents).map((document) => ({
       url: absolutePublicUrl(document.path),
       changeFrequency: "monthly" as const,

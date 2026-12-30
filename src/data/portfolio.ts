@@ -1,30 +1,20 @@
-// Portfolio home (`/`) content: the single source of truth for every claim on the page.
+// Personal copy for the home page (`/`, the short bio in `portfolioBio`) and the About page
+// (`/about`, every resume claim). The apps and games live on `/apps` (src/data/apps.ts). Owner
+// decision 2026-12-29: no email and no personal location line on any public page.
 //
 // Truth rules (owner decision 2026-11-30):
-// - Every bullet, stack line, summary and skill line is copied verbatim from the owner's resume
-//   bullet bank (`Resume/_tools/masters/gen_specs.py`; ids in the trailing comments). Never retype,
-//   reword or "improve" a claim here; change the bank first. One documented exception: mz2 uses the
-//   MASTER_RECORD.md wording (see its comment).
-// - A proof chip is a figure re-measured in its repository on `proofAsOf`; a figure that cannot be
-//   re-measured is dropped, not carried over.
-// - Account counts are limited to the two approved phrasings inside the web1 and mz3 bullets.
-//   Fitness carries no account or usage claim.
-// - `tests/e2e/portfolio.spec.ts` fails on the do-not-use words and on present-tense Python.
+// - Every bullet, summary and skill line is copied verbatim from the owner's resume bullet bank
+//   (`Resume/_tools/masters/gen_specs.py`; ids in the trailing comments). Never retype, reword or
+//   "improve" a claim here; change the bank first.
+// - Dates follow the owner's corrections (2026-12-29): Vertafore from Jun 2025, the Full Sail
+//   contract Apr 2024-May 2024.
+// - `tests/e2e/portfolio.spec.ts` fails on the do-not-use words, on present-tense Python and on any
+//   email or personal location line; `tests/site-nav-home.test.mjs` (email) and
+//   `tests/site-content-location.test.mjs` (location) hold the same rules over the source.
 
 export type PortfolioLink = {
   href: string;
   label: string;
-};
-
-export type PortfolioProject = {
-  bullets: readonly string[];
-  dates: string;
-  descriptor: string;
-  id: string;
-  links: readonly PortfolioLink[];
-  name: string;
-  proof: readonly string[];
-  stack: string;
 };
 
 export type PortfolioRole = {
@@ -36,16 +26,23 @@ export type PortfolioRole = {
   title: string;
 };
 
-// Date the proof chips were re-measured (git ls-tree on each origin/main, merged-PR search).
-export const proofAsOf = { dateTime: "2026-11-30", label: "Nov 30, 2026" } as const;
-
 export const portfolioPerson = {
   name: "Zachariah Redfield",
   title: "Software Engineer",
-  location: "Michigan · Open to remote (US)",
   // SUM_SW, verbatim.
   summary:
     "Software engineer with 18 months on an enterprise insurance-licensing platform (Java and Spring Boot microservices, Oracle PL/SQL, Kafka, Angular). Ships production batch jobs, data fixes and full-stack changes on an Agile team, root-causes cross-system defects and proves changes with unit, integration and end-to-end tests. Builds and runs four personal products with CI, tested database migrations and AI-assisted delivery. Earlier: FEMA Corps data and GIS work and a B.S. in Game Development.",
+} as const;
+
+// Home page copy, verbatim from the owner's pick (the "Bio home" layout, 2026-12-29). Not a resume
+// claim: change it only with the owner.
+export const portfolioBio = {
+  headline: "Hey, I make apps and games.",
+  byline: "Zachariah Redfield · Fawxzzy",
+  lines: [
+    "I'm a software engineer by day. The rest of the time I build my own apps and games, and I run every one of them myself.",
+    "Right now that's a workout tracker, a maze game you can play or just watch, and a bills app on the way.",
+  ],
 } as const;
 
 // The public resume file waits for the rebuilt, reviewed cut. While `href` is null the Resume
@@ -55,201 +52,20 @@ export const portfolioResume: { href: string | null; label: string } = {
   label: "Resume",
 };
 
-// The portfolio home's career address (Zac, 2026-12-08): it feeds the home page's Contact
-// section and the Person JSON-LD on that same page (via `portfolioContact.email`) and nothing
-// else. Every legal policy, Help and product-support surface keeps `support@fawxzzy.com`
-// (src/config/legal.ts). Switching the portfolio address is a one-line change here.
-export const portfolioEmail = "zjhredfield@icloud.com";
-
+// Public profile links. No email address is published on the home or About pages (owner decision
+// 2026-12-29); legal, Help and product-support surfaces keep their own address in
+// src/config/legal.ts.
 export const portfolioContact = {
-  email: portfolioEmail,
   github: { href: "https://github.com/fawxzzy", label: "GitHub" },
   linkedin: { href: "https://www.linkedin.com/in/zachariahredfield/", label: "LinkedIn" },
 } as const;
-
-// Newest first by start date.
-export const portfolioProjects: readonly PortfolioProject[] = [
-  {
-    id: "fawxzzy-web",
-    name: "Fawxzzy Web",
-    descriptor: "App Catalog Website",
-    dates: "Apr 2026-Present",
-    stack: "Next.js 16 · TypeScript · Playwright · Vercel",
-    links: [{ href: "/apps", label: "Open the apps" }],
-    bullets: [
-      // web1
-      "Launched fawxzzy.com in Next.js 16 and TypeScript: an app catalog with install guides and launch links, plus product-account sign-in, password reset and account pages (80+ registered accounts).",
-      // web2
-      "Ran 234 pull requests through a verify suite (lint, static export, route smoke checks, accessibility, responsive layout; 49 test files).",
-      // web3
-      "Captured Playwright screenshots of every page on four emulated targets: desktop Chromium and WebKit, iPhone 14 and Pixel 7 profiles.",
-    ],
-    proof: ["234 merged PRs", "49 test files", "4 Playwright targets"],
-  },
-  {
-    id: "mazer-web",
-    name: "Mazer (Web)",
-    descriptor: "Browser Maze Game",
-    dates: "Apr 2026-Present",
-    stack: "TypeScript · Phaser 3 · Supabase · Vitest · Playwright",
-    links: [{ href: "https://mazer.fawxzzy.com", label: "Play Mazer" }],
-    bullets: [
-      // mz1
-      "Ported an Unreal Engine maze game to TypeScript and Phaser 3 for browsers, with seeded generation and a belief-graph explorer agent.",
-      // mz2: the ONE documented verbatim exception. The bank reads `each level's end tile`, which
-      // overstates (79 of 90 levels lock between L10 and L99; every level locks from L100), so this
-      // line uses the owner-approved wording in Resume/01_Masters/MASTER_RECORD.md (answer 6) verbatim.
-      "Launched an endless mode: collect shards to unlock the end tile, from level 10.",
-      // mz3
-      "Added OAuth 2.0 (PKCE) account sign-in with JWT claim checks, plus Supabase progression and game-mode leaderboard RPCs; 20+ players with saved progression.",
-      // mz4
-      "Covered maze generation, agent behavior and architecture rules with 510 test files (Vitest, Playwright), including soak tests.",
-    ],
-    proof: ["733 merged PRs", "2,272 commits", "22 Supabase migrations", "5 CI workflows"],
-  },
-  {
-    id: "playbook",
-    name: "Playbook",
-    descriptor: "Developer CLI",
-    dates: "Mar 2026-Present",
-    stack: "TypeScript · Node.js · GitHub Actions",
-    links: [{ href: "https://github.com/fawxzzy/playbook", label: "Source on GitHub" }],
-    bullets: [
-      // pb1
-      "Wrote and released a TypeScript CLI to analyze repositories, enforce policy checks and verify code changes; its plan-apply-verify loop gates every Fitness change.",
-      // pb3
-      "Set up a profile-driven Claude Code workflow for personal products (task workers, independent reviewers, batched board updates, a deploy-rate queue) with 340+ test cases.",
-      // pb4
-      "Kept a human in the loop: every AI-generated change gets a human sign-off before it ships.",
-    ],
-    proof: [
-      "11 tagged releases (v0.54.0 to v0.90.0)",
-      "MIT license",
-      "381 test files",
-      "14 CI workflows",
-      "75 merged PRs",
-    ],
-  },
-  {
-    id: "fitness",
-    name: "Fawxzzy Fitness",
-    descriptor: "Workout-Tracking PWA",
-    dates: "Feb 2026-Present",
-    stack: "Next.js · TypeScript · Supabase · PostgreSQL",
-    links: [{ href: "https://fitness.fawxzzy.com", label: "Open Fitness" }],
-    bullets: [
-      // ft1
-      "Built a workout-tracking PWA in Next.js and TypeScript: routines, workout sessions, history, an exercise library and progression review, installable from a browser.",
-      // ft2
-      "Engineered a staged workout-planning engine (selection, ranking, session allocation, prescription) with contract tests in CI for each of its 10 stages.",
-      // ft3
-      "Maintained 108 Supabase migrations with row-level security (106 policies), replayed in CI on PGlite and a real Postgres container.",
-      // ft4
-      "Shipped 313 pull requests gated by 17 CI workflows and 501 test files, plus account sign-up, sign-in and password-reset flows.",
-    ],
-    proof: ["108 migrations", "106 RLS policies", "501 test files", "17 CI workflows", "313 merged PRs"],
-  },
-  {
-    id: "portfolio",
-    name: "Portfolio Website",
-    descriptor: "Full-Stack Web App",
-    dates: "Sep 2024-Oct 2024",
-    stack: "JavaScript · HTML · CSS · Node.js · Express · MongoDB",
-    links: [],
-    bullets: [
-      // po1
-      "Crafted a responsive portfolio site in HTML, CSS and JavaScript with a light/dark theme toggle and a mobile stylesheet.",
-      // po2
-      "Coded a Node.js/Express contact-form backend storing messages in MongoDB (Mongoose), rejecting incomplete submissions and setting Helmet security headers and a CORS allowlist.",
-      // po3
-      "Showcased game and web projects with write-ups, skills and an itch.io portfolio link across 168 commits.",
-    ],
-    proof: [],
-  },
-];
-
-// Game projects, newest first. Space Game is role and stack only (no specific-system claim).
-export const portfolioGames: readonly PortfolioProject[] = [
-  {
-    id: "mazer-ue5",
-    name: "Mazer (Unreal Engine 5)",
-    descriptor: "Procedural Maze Game",
-    dates: "Dec 2023-Mar 2024",
-    stack: "Unreal Engine 5.2 · C++ · UMG · Blueprints",
-    links: [{ href: "https://clovercode.itch.io/mazer", label: "itch.io" }],
-    bullets: [
-      // ue1
-      "Authored about 3,450 lines of C++ for a third-person maze game: a grid-based generator carving a new layout every run with backtracking, checkpoints and shortcuts.",
-      // ue2
-      "Devised an AI player solving each level by neighbor-tile search with backtracking, powering a main-menu demo and a watch mode.",
-      // ue3
-      "Created camera, HUD, pause and options menus as C++ UMG widgets on Game Instance, Game Mode and Game State classes.",
-      // ue4
-      "Packaged a playable Windows build (a 216,699,560-byte installer, March 2024) and fixed bugs from QA testing.",
-    ],
-    proof: [],
-  },
-  {
-    id: "realm-blade",
-    name: "Realm Blade",
-    descriptor: "3D Roguelite",
-    dates: "Aug 2023-Nov 2023",
-    stack: "Unreal Engine · team of 5",
-    links: [{ href: "https://bigpapaergodzillas.itch.io/realm-blade", label: "itch.io" }],
-    bullets: [
-      // rb1
-      "Programmed progression and reward systems and level-to-level transitions for a five-person team's 3D roguelite.",
-      // rb2
-      "Scripted enemy spawning with optional spawn locations, holding framerate steady as waves arrived.",
-      // rb3
-      "Designed a themed level and its loot placement, and contributed visual effects.",
-      // rb4
-      "Tested builds through QA with team artists, designers and programmers.",
-    ],
-    proof: [],
-  },
-  {
-    id: "space-game",
-    name: "A Hard Pill to Swallow... but in Space",
-    descriptor: "Space Shooter",
-    dates: "Mar 2023",
-    stack: "C++ · Vulkan · CMake · Gateware · team of 5",
-    links: [],
-    bullets: [
-      // sg1
-      "Served as gameplay programmer on a five-person Full Sail team building a space shooter in C++ with a Vulkan renderer.",
-      // sg2
-      "Finished the team's gold build in March 2023: three levels of enemy ships and asteroid fields, a charged shot, music and sound effects.",
-    ],
-    proof: [],
-  },
-  {
-    id: "hard-pill",
-    name: "A Hard Pill to Swallow",
-    descriptor: "Wave-Based Shooter",
-    dates: "Jul 2022-Sep 2022",
-    stack: "Unity · C# · team project",
-    links: [{ href: "https://clovercode.itch.io/hard-pill-to-swallow", label: "itch.io" }],
-    bullets: [
-      // hp1
-      "Coded dynamic spawning of enemies and objects for a wave-based Unity shooter while keeping framerate consistent.",
-      // hp2
-      "Delivered randomized loot spawns, item drops with animations and interactable objects resetting each round.",
-      // hp3
-      "Engineered a load screen and a Game Manager linking game systems and environment changes between levels.",
-      // hp4
-      "Laid out a themed level with hidden loot and key-locked doors, and tracked bugs through QA testing.",
-    ],
-    proof: [],
-  },
-];
 
 export const portfolioExperience: readonly PortfolioRole[] = [
   {
     id: "vertafore",
     organization: "Vertafore",
     title: "Software Engineer I",
-    dates: "May 2025-Present",
+    dates: "Jun 2025-Present",
     location: "Lansing, Michigan | Hybrid",
     bullets: [
       // batch
@@ -274,7 +90,7 @@ export const portfolioExperience: readonly PortfolioRole[] = [
     id: "full-sail-contract",
     organization: "Full Sail University",
     title: "Software Engineer (Contract)",
-    dates: "Mar 2025-May 2025",
+    dates: "Apr 2024-May 2024",
     location: null,
     bullets: [
       // fs1

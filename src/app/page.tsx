@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PortfolioExperience } from "@/components/portfolio/portfolio-experience";
+import { BioHome } from "@/components/portfolio/bio-home";
 import { StructuredData } from "@/components/seo/structured-data";
 import {
   portfolioContact,
@@ -16,7 +16,7 @@ const metadataBase = publicPageMetadata({
 
 export const metadata: Metadata = {
   ...metadataBase,
-  // The portfolio is the site home: keep the owner's name as the full document title.
+  // The site home is the owner's own page: keep the owner's name as the full document title.
   title: { absolute: `${portfolioPerson.name} | ${portfolioPerson.title}` },
 };
 
@@ -27,14 +27,13 @@ export default function HomePage() {
       <StructuredData
         data={personStructuredData({
           description: portfolioDescription,
-          email: portfolioContact.email,
           jobTitle: portfolioPerson.title,
           name: portfolioPerson.name,
           sameAs: [portfolioContact.linkedin.href, portfolioContact.github.href],
         })}
         id="fawxzzy-person-structured-data"
       />
-      <PortfolioExperience />
+      <BioHome />
     </>
   );
 }

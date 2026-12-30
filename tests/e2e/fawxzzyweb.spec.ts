@@ -4,7 +4,8 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { productIdentity } from "../../src/config/product";
-import { apps, isLiveApp } from "../../src/data/apps";
+import { apps, developerTool, games, isLiveApp } from "../../src/data/apps";
+import { portfolioBio } from "../../src/data/portfolio";
 import { oauthApps } from "../../src/lib/auth/oauth-apps.mjs";
 import {
   analyticsApps,
@@ -26,7 +27,7 @@ test("visual-system documentation keeps Newsletter historical only", async () =>
   expect(visualSystem).toContain("## Historical editorial template");
   expect(visualSystem).toContain("`/newsletter` is intentionally\nabsent and returns 404");
   expect(visualSystem).toContain("immutable comparison evidence");
-  expect(visualSystem).toContain("The current footer uses only Apps and Account");
+  expect(visualSystem).toContain("The current footer uses only Apps, About me and Account");
   expect(visualSystem).toContain(
     "Wave 2B editorial families remain historical provenance only",
   );
@@ -88,14 +89,38 @@ test("first-party analytics stays closed, anonymous, and provider-gated", async 
   expect(client).not.toContain("document.cookie");
 });
 
-test("root is the portfolio home and stays a static, indexable page", async ({ page }) => {
-  // Owner decision 2026-11-30: `/` is the Layout A "Dossier" portfolio for the owner, not a redirect.
+test("root is the bio home and stays a static, indexable page", async ({ page }) => {
+  // Owner decision 2026-12-29: `/` is the "Bio home" (wolf, hello line, two-line bio, See my apps,
+  // LinkedIn and GitHub), not a redirect. The resume moved to `/about`; the project list is gone.
   const response = await page.goto("/");
   expect(response?.ok()).toBe(true);
   await expect(page).toHaveURL(/127\.0\.0\.1:\d+\/$/);
 
   await expect(page).toHaveTitle("Zachariah Redfield | Software Engineer");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Zachariah Redfield");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(portfolioBio.headline);
+  await expect(page.locator(".bio-home__byline")).toHaveText(portfolioBio.byline);
+  await expect(page.locator(".bio-home__text")).toHaveText([...portfolioBio.lines]);
+  await expect(page.locator(".bio-home__wolf img")).toBeVisible();
+  await expect(page.getByRole("link", { name: "See my apps" })).toHaveAttribute(
+    "href",
+    productIdentity.appsPath,
+  );
+  const profiles = page.getByRole("list", { name: "Profiles" });
+  await expect(profiles.getByRole("link")).toHaveCount(2);
+  await expect(profiles.getByRole("link", { name: "LinkedIn" })).toHaveAttribute(
+    "href",
+    "https://www.linkedin.com/in/zachariahredfield/",
+  );
+  await expect(profiles.getByRole("link", { name: "GitHub" })).toHaveAttribute(
+    "href",
+    "https://github.com/fawxzzy",
+  );
+  // The home page is the bio only: no project list, résumé sections, contact block, location or email.
+  await expect(page.locator("body")).not.toContainText(
+    /Michigan|Open to remote|Experience|Education|Skills|Projects|Contact|Newest first/,
+  );
+  await expect(page.locator('a[href^="mailto:"]')).toHaveCount(0);
+  await expect(page.locator(".portfolio-dossier, .portfolio-entry, .portfolio-proof")).toHaveCount(0);
   await expect(page.locator('meta[name="apple-mobile-web-app-title"]')).toHaveAttribute(
     "content",
     "Fawxzzy",
@@ -112,6 +137,8 @@ test("root is the portfolio home and stays a static, indexable page", async ({ p
   expect(html).not.toContain("data-compatibility-identity");
   expect(html).not.toContain("Built by Fawxzzy.");
   expect(html).not.toContain("Creator. Builder. Fitness. Gamer.");
+  // No email address anywhere on the page, including the Person structured data.
+  expect(html).not.toMatch(/mailto:|"email"/);
 });
 
 test("the header shows the live-count slot instead of the brand text and opens no live connection off production", async ({ page }) => {
@@ -160,7 +187,9 @@ test("the shared shell links Home and Apps and has no social-profile surface", a
   await expect(primaryNav.locator('a[aria-current="page"]')).toHaveCount(1);
 
   const footer = page.getByRole("navigation", { name: "Footer" });
-  await expect(footer.getByRole("link")).toHaveText(["Apps", "Account"]);
+  await expect(footer.getByRole("link")).toHaveText(["Apps", "About me", "Account"]);
+  await expect(footer.getByRole("link", { name: "About me" })).toHaveAttribute("href", "/about");
+  await expect(footer.getByRole("link", { name: "About me" })).toHaveClass(/site-footer__accent/);
   await expect(footer.getByRole("link", { name: "Account" })).toHaveAttribute(
     "href",
     "https://account.fawxzzy.com/account",
@@ -181,12 +210,12 @@ test("public discovery files expose only canonical indexable routes", async ({
   expect(sitemapResponse.ok()).toBe(true);
   expect(sitemapResponse.headers()["content-type"]).toContain("application/xml");
   const sitemap = await sitemapResponse.text();
-  const expectedRoutes = ["/apps"];
+  const expectedRoutes = ["/apps", "/about"];
 
   for (const route of expectedRoutes) {
     expect(sitemap).toContain(`<loc>${new URL(route, productIdentity.canonicalOrigin).href}</loc>`);
   }
-  // The root is the portfolio home: it is the first sitemap entry.
+  // The root is the bio home: it is the first sitemap entry.
   expect(sitemap).toContain(`<loc>${productIdentity.canonicalOrigin}/</loc>`);
   for (const excluded of [
     "/discover",
@@ -220,6 +249,7 @@ test("public routes carry social metadata and grounded structured data", async (
   const publicRoutes = [
     { path: "/", image: productIdentity.linkPreview.url },
     { path: "/apps", image: productIdentity.linkPreview.url },
+    { path: "/about", image: productIdentity.linkPreview.url },
     { path: "/discover", image: productIdentity.linkPreview.url },
   ];
 
@@ -263,6 +293,11 @@ test("public routes carry social metadata and grounded structured data", async (
     "Organization",
     "WebSite",
   ]);
+
+  // The About page carries the site graph only: the Person graph belongs to the home page.
+  await page.goto("/about");
+  await expect(page.locator("#fawxzzy-site-structured-data")).toHaveCount(1);
+  await expect(page.locator("#fawxzzy-person-structured-data")).toHaveCount(0);
 
   await page.goto("/apps");
   const catalogGraph = JSON.parse(
@@ -372,10 +407,17 @@ test("apps route is a store-style list with one Open action per app, then instal
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Apps");
   await expect(page.locator("body")).not.toContainText("App catalog");
   await expect(page.locator("body")).not.toContainText("Pick your app.");
-  const sectionOrder = await page.locator(".catalog-storehead, .catalog-launcher, .catalog-install").evaluateAll(
-    (sections) => sections.map((section) => section.className),
-  );
-  expect(sectionOrder).toEqual(["catalog-storehead", "catalog-launcher", "catalog-install surface-panel"]);
+  const sectionOrder = await page
+    .locator(".catalog-storehead, .catalog-launcher, .catalog-install, .catalog-games, .catalog-dev")
+    .evaluateAll((sections) => sections.map((section) => section.className));
+  // Apps, install help, then the Games row and the "For developers" card (owner pick 2026-12-29).
+  expect(sectionOrder).toEqual([
+    "catalog-storehead",
+    "catalog-launcher",
+    "catalog-install surface-panel",
+    "catalog-games",
+    "catalog-dev",
+  ]);
 
   // Previews were retired as outdated, and the empty feedback dialog is gone with them.
   await expect(page.getByRole("button")).toHaveCount(0);
@@ -455,6 +497,97 @@ test("apps route is a store-style list with one Open action per app, then instal
   await expect(page.getByRole("navigation", { name: "Footer" })).toBeVisible();
 });
 
+test("apps route lists the older games on itch.io and the Playbook developer card", async ({ page }) => {
+  await page.goto("/apps");
+
+  // The data is the single source of truth; pin the three itch.io pages so a link change is deliberate.
+  expect(games.map((game) => [game.slug, game.href])).toEqual([
+    ["mazer-ue5", "https://clovercode.itch.io/mazer"],
+    ["realm-blade", "https://bigpapaergodzillas.itch.io/realm-blade"],
+    ["hard-pill-to-swallow", "https://clovercode.itch.io/hard-pill-to-swallow"],
+  ]);
+
+  const gamesSection = page.locator("section#games");
+  await expect(gamesSection.getByRole("heading", { level: 2, name: "Games", exact: true })).toBeVisible();
+  await expect(gamesSection).toContainText("Older games on itch.io");
+  await expect(gamesSection.locator("[data-catalog-game]")).toHaveCount(3);
+  await expect(gamesSection.getByRole("link")).toHaveCount(3);
+
+  for (const game of games) {
+    const card = gamesSection.locator(`[data-catalog-game="${game.slug}"]`);
+    await expect(card).toHaveCount(1);
+    await expect(card.getByRole("heading", { level: 3, name: game.name, exact: true })).toBeVisible();
+    await expect(card.locator(".catalog-game__meta")).toHaveText(game.summary);
+    await expect(card).toContainText(game.description);
+    // The cover is a decorative name tile; the heading above carries the name for assistive tech.
+    await expect(card.locator(".catalog-game__cover")).toHaveAttribute("aria-hidden", "true");
+    await expect(card.getByRole("link")).toHaveCount(1);
+    const play = card.getByRole("link", { name: /^Play on itch\.io/ });
+    await expect(play).toHaveAttribute("href", game.href);
+    await expect(play).toContainText(game.name);
+  }
+
+  // The games are not apps: they add no launcher cards and no install claims.
+  await expect(page.locator("[data-app-launcher]")).toHaveCount(apps.length);
+  await expect(gamesSection).not.toContainText(/add to home screen|install/iu);
+  await expect(page.locator("body")).not.toContainText("Game covers are placeholders");
+
+  const developer = page.locator('section[data-catalog-developer-tool="playbook"]');
+  await expect(developer).toHaveCount(1);
+  await expect(developer).toContainText("For developers");
+  await expect(developer.getByRole("heading", { level: 2, name: "Playbook", exact: true })).toBeVisible();
+  await expect(developer).toContainText(developerTool.description);
+  await expect(developer.getByRole("link")).toHaveCount(1);
+  const viewOnGitHub = developer.getByRole("link", { name: /^View on GitHub/ });
+  await expect(viewOnGitHub).toHaveAttribute("href", "https://github.com/fawxzzy/playbook");
+  expect(developerTool.href).toBe("https://github.com/fawxzzy/playbook");
+});
+
+test("deep links on Apps and About land below the sticky site header", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  // Every section or card with an id is a deep-link target. The pinned ids keep an empty scan from passing.
+  const pinned: Record<string, string[]> = {
+    "/apps": ["catalog", ...apps.map((app) => app.slug), "games"],
+    "/about": ["experience", "education", "skills"],
+  };
+
+  for (const [route, expectedIds] of Object.entries(pinned)) {
+    await page.goto(route);
+    const ids = await page
+      .locator("main section[id], main article[id]")
+      .evaluateAll((nodes) => nodes.map((node) => node.id));
+    expect(ids).toEqual(expect.arrayContaining(expectedIds));
+
+    for (const id of ids) {
+      // A fresh document load, the way a link from another page or site opens the anchor.
+      await page.goto("about:blank");
+      await page.goto(`${route}#${id}`);
+      await expect
+        .poll(
+          () =>
+            page.evaluate((targetId) => {
+              const nav = document.querySelector(".site-nav");
+              const target = document.getElementById(targetId);
+              if (!nav || !target) return { missing: true };
+              const navBottom = nav.getBoundingClientRect().bottom;
+              const top = target.getBoundingClientRect().top;
+              const atBottom =
+                Math.ceil(window.scrollY + window.innerHeight) >= document.documentElement.scrollHeight - 1;
+              return {
+                sticky: getComputedStyle(nav).position === "sticky",
+                // The target's top edge is not hidden under the header...
+                clear: top >= navBottom - 0.5,
+                // ...and the page really scrolled to it (or ran out of page below it).
+                reached: top <= navBottom + 48 || atBottom,
+              };
+            }, id),
+          { message: `${route}#${id} opens below the sticky site header` },
+        )
+        .toEqual({ sticky: true, clear: true, reached: true });
+    }
+  }
+});
+
 test("Apps launches each product without an extra detail page", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
 
@@ -495,8 +628,9 @@ test("Wave 1 interactions retain 44px targets and reduced-motion restraint", asy
   await page.goto("/apps");
 
   const targetHeights = await page
-    .locator(".app-launcher__action, .site-footer a")
+    .locator(".app-launcher__action, .catalog-game__link, .catalog-dev .catalog-button, .site-footer a")
     .evaluateAll((elements) => elements.map((element) => element.getBoundingClientRect().height));
+  expect(targetHeights.length).toBeGreaterThan(apps.length + games.length);
   expect(Math.min(...targetHeights)).toBeGreaterThanOrEqual(44);
 
   const motion = await page.locator(".app-launcher__action").first().evaluate((element) => {
@@ -716,7 +850,7 @@ test("provider redirects preserve permanent and reversible compatibility boundar
   const readme = await readFile(resolve(process.cwd(), "README.md"), "utf8");
 
   expect(readme).toContain("Real static fallback pages exist only for `/discover` and `/trove`");
-  expect(readme).toContain("`/` is the portfolio home");
+  expect(readme).toContain("`/` is the bio home");
   expect(readme).toContain("paths are provider-only redirects");
   expect(readme).toContain("local and non-Vercel static hosts intentionally return 404");
 
@@ -740,7 +874,7 @@ test("provider redirects preserve permanent and reversible compatibility boundar
     destination: "https://finance.fawxzzy.com",
     permanent: true,
   });
-  // The apex root is the portfolio home (2026-11-30). The only `/` redirect allowed is the
+  // The apex root is the bio home (2026-12-29). The only `/` redirect allowed is the
   // reversible one scoped to the account host, which keeps account.fawxzzy.com/ on Apps.
   expect(
     vercelConfig.redirects.filter((redirect: { source: string }) => redirect.source === "/"),
@@ -768,6 +902,7 @@ test("public routes load without browser errors or framework overlays", async ({
   for (const route of [
     "/",
     "/apps",
+    "/about",
     "/discover",
     "/trove",
   ]) {
@@ -802,6 +937,7 @@ test("public routes load without browser errors or framework overlays", async ({
 for (const route of [
   "/",
   "/apps",
+  "/about",
   "/discover",
   "/trove",
 ]) {
@@ -819,6 +955,7 @@ test("primary navigation adapts without clipping from 320px through desktop", as
   const routes = [
     "/",
     "/apps",
+    "/about",
     "/discover",
     "/trove",
   ];
@@ -892,7 +1029,10 @@ test("primary navigation adapts without clipping from 320px through desktop", as
       expect(geometry.targetsInsideNav).toBe(true);
       expect(geometry.minimumTargetHeight).toBeGreaterThanOrEqual(44);
       await expect(primaryNav.locator(".site-nav__presence")).toBeVisible();
-      await expect(primaryNav.locator('a[aria-current="page"]')).toHaveCount(1);
+      // About me is a footer destination, so the primary tabs mark no current page on /about.
+      await expect(primaryNav.locator('a[aria-current="page"]'), `${route} current tab`).toHaveCount(
+        route === "/about" ? 0 : 1,
+      );
     }
   }
 
@@ -1003,6 +1143,7 @@ test("primary navigation stays viewport-sticky while the document owns scrolling
   for (const route of [
     "/",
     "/apps",
+    "/about",
     "/discover",
   ]) {
     await page.goto(route);

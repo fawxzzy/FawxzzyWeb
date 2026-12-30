@@ -79,12 +79,12 @@ authentication, billing, or account mutation.
 
 ## Website and account host split
 
-`https://fawxzzy.com` is the public site and owns the portfolio home (the site root), Apps, legal pages, and the public
+`https://fawxzzy.com` is the public site and owns the bio home (the site root), About (`/about`), Apps, legal pages, and the public
 Projects boards at `/projects` (canonical `https://fawxzzy.com/projects`, kept `noindex`).
 `https://account.fawxzzy.com` is only for the account, log in, sign out, reset, and auth screens.
-Its root is not the portfolio: `vercel.json` sends `https://account.fawxzzy.com/` to `/apps` with a
+Its root is not the bio home: `vercel.json` sends `https://account.fawxzzy.com/` to `/apps` with a
 temporary (307) redirect scoped to that host (`has: [{ type: "host", value: "account.fawxzzy.com" }]`),
-so the apex root alone serves the portfolio home. The shared navigation's Home link (`/`) therefore lands on
+so the apex root alone serves the bio home. The shared navigation's Home link (`/`) therefore lands on
 Apps when followed on the account host.
 
 Projects is the owner's private view. The shared navigation renders no Projects link in static HTML; it

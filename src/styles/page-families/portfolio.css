@@ -1,7 +1,8 @@
-/* Portfolio home (`/`): Layout A "Dossier" (owner pick 2026-11-30).
-   One narrow reading column on the shared ambient background, built from the shared
-   site-nav, surface-panel, catalog-button and meta-chip primitives. Content lives in
-   src/data/portfolio.ts; this file owns only the dossier layout. */
+/* Portfolio page family: the "Bio home" (`/`, owner pick 2026-12-29) and the About page's
+   "Dossier" resume column (`/about`; Layout A, owner pick 2026-11-30, moved off the home page
+   2026-12-29). Both sit on the shared ambient background and reuse the shared site-nav,
+   surface-panel, catalog-button and meta-chip primitives. Content lives in
+   src/data/portfolio.ts; this file owns only the layout. */
 
 .portfolio-page {
   position: relative;
@@ -23,6 +24,120 @@
 /* The shared nav carries a large bottom margin for the catalog hero; the dossier spaces itself. */
 .portfolio-page > .shell-container > .site-nav {
   margin-bottom: 0;
+}
+
+/* Bio home (`/`): wolf, one-line hello, name line, two-line bio, one action, profile links.
+   Phones stack the wolf above the text, left-aligned; wide screens put it beside the text. */
+.bio-home {
+  display: grid;
+  align-items: center;
+  gap: 1.75rem;
+  min-height: min(78vh, 45rem);
+  padding: 3.5rem 0 2.5rem;
+}
+
+/* The glow ring is part of the tile: the tile is inset by the ring's width so the ring's outer edge
+   lines up with the text column instead of running past the 8px phone gutter (it sat 2px off-screen
+   at 320-430px). tests/e2e/portfolio.spec.ts reads --bio-wolf-ring and pins this. */
+.bio-home__wolf {
+  --bio-wolf-ring: 10px;
+  justify-self: start;
+  width: min(56vw, 18.75rem);
+  aspect-ratio: 1;
+  margin: var(--bio-wolf-ring);
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 0.08);
+  border-radius: 28%;
+  box-shadow:
+    0 0 0 var(--bio-wolf-ring) rgb(var(--accent) / 0.05),
+    0 40px 120px rgb(var(--accent) / 0.14);
+}
+
+.bio-home__wolf img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.bio-home__copy {
+  min-width: 0;
+}
+
+.bio-home h1 {
+  margin: 0;
+  font-size: clamp(2.375rem, 7vw, 4.25rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.02;
+}
+
+.bio-home__byline {
+  margin: 0.875rem 0 0;
+  color: rgb(var(--accent));
+  font-size: 0.94rem;
+  font-weight: 600;
+}
+
+.bio-home__text {
+  max-width: 46ch;
+  margin: 0.875rem 0 0;
+  color: rgb(var(--muted));
+  font-size: 1.125rem;
+  line-height: 1.6;
+}
+
+.bio-home__text + .bio-home__text {
+  margin-top: 0.625rem;
+}
+
+.bio-home__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1.375rem;
+}
+
+.bio-home__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bio-home__links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  border-radius: 999px;
+  padding: 0 0.75rem;
+  color: rgb(var(--muted));
+  font-size: 0.94rem;
+  font-weight: 600;
+}
+
+.bio-home__links a:hover {
+  background: rgb(255 255 255 / 0.06);
+  color: rgb(var(--text));
+}
+
+.bio-home__links a:focus-visible {
+  outline: 3px solid rgb(var(--accent) / 0.62);
+  outline-offset: 2px;
+}
+
+@media (min-width: 860px) {
+  .bio-home {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 3.5rem;
+  }
+
+  .bio-home__wolf {
+    width: 18.75rem;
+  }
 }
 
 .portfolio-dossier {
@@ -57,12 +172,6 @@
   font-weight: 660;
 }
 
-.portfolio-hero__location {
-  margin: 0;
-  color: rgb(var(--muted));
-  font-size: 0.95rem;
-}
-
 .portfolio-hero__summary {
   margin: 0.35rem 0 0;
   color: rgb(var(--text) / 0.9);
@@ -77,8 +186,7 @@
   margin-top: 0.6rem;
 }
 
-.portfolio-hero__actions .catalog-button,
-.portfolio-contact .catalog-button {
+.portfolio-hero__actions .catalog-button {
   min-height: 2.75rem;
 }
 
@@ -111,7 +219,7 @@
 .portfolio-section {
   display: grid;
   gap: 1rem;
-  scroll-margin-top: 5.5rem;
+  scroll-margin-top: var(--sticky-nav-clearance);
 }
 
 .portfolio-section__head {
@@ -234,52 +342,6 @@
   margin-top: 0.5rem !important;
 }
 
-/* Dated proof chips */
-.portfolio-proof {
-  display: grid;
-  gap: 0.4rem;
-}
-
-.portfolio-proof__label {
-  margin: 0;
-  color: rgb(var(--subtle));
-  font-size: 0.74rem;
-  font-weight: 620;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.portfolio-proof ul,
-.portfolio-entry__links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.portfolio-link-chip {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
-  border: 1px solid rgb(var(--accent) / 0.3);
-  border-radius: 999px;
-  padding: 0.5rem 1rem;
-  color: rgb(var(--accent));
-  font-size: 0.86rem;
-  font-weight: 640;
-}
-
-.portfolio-link-chip:hover {
-  background: rgb(var(--accent) / 0.1);
-}
-
-.portfolio-link-chip[data-portfolio-external]::after {
-  margin-left: 0.4rem;
-  content: "\2197";
-}
-
 /* Skills */
 .portfolio-skills {
   display: grid;
@@ -314,36 +376,15 @@
   line-height: 1.55;
 }
 
-/* Contact */
-.portfolio-contact {
-  display: grid;
-  gap: 0.9rem;
-  border: 1px solid rgb(255 255 255 / 0.07);
-  border-radius: 18px;
-  padding: clamp(1rem, 4vw, 1.4rem);
-}
-
-.portfolio-contact p {
-  margin: 0;
-  color: rgb(var(--muted));
-}
-
-.portfolio-contact ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.portfolio-contact a {
-  overflow-wrap: anywhere;
-}
-
 @media (max-width: 520px) {
   .portfolio-page {
     padding-top: 0.5rem;
+  }
+
+  .bio-home {
+    gap: 1.5rem;
+    min-height: 0;
+    padding: 1.5rem 0 1rem;
   }
 
   .portfolio-skills > div {

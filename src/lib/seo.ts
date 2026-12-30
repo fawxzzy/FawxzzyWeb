@@ -8,6 +8,7 @@ const defaultSocialImage = productIdentity.linkPreview;
 export const publicIndexableRoutes = [
   "/",
   productIdentity.appsPath,
+  "/about",
   "/privacy",
   "/terms",
   "/legal/mazer/privacy",
@@ -93,16 +94,15 @@ export function siteStructuredData() {
 
 type PersonStructuredDataInput = {
   description: string;
-  email: string;
   jobTitle: string;
   name: string;
   sameAs: readonly string[];
 };
 
-// Person markup for the portfolio home. Facts come only from `src/data/portfolio.ts`.
+// Person markup for the home page. Facts come only from `src/data/portfolio.ts`. It carries no
+// email address: none is published on the public pages (owner decision 2026-12-29).
 export function personStructuredData({
   description,
-  email,
   jobTitle,
   name,
   sameAs,
@@ -116,7 +116,6 @@ export function personStructuredData({
         "@id": `${productIdentity.canonicalOrigin}/#person`,
         "@type": "Person",
         description,
-        email: `mailto:${email}`,
         jobTitle,
         name,
         sameAs: [...sameAs],

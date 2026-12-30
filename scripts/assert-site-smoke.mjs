@@ -1,4 +1,5 @@
-import { apps } from "../src/data/apps.ts";
+import { apps, developerTool, games } from "../src/data/apps.ts";
+import { portfolioBio, portfolioContact, portfolioExperience } from "../src/data/portfolio.ts";
 
 const catalogApps = apps.map((app) => ({
   live: app.availability === "live",
@@ -19,22 +20,51 @@ async function assertRoute(baseUrl, path, expectedText) {
 
   return html;
 }
+
+// Owner pick 2026-12-29: the footer is Apps, About me, Account on every page.
+function assertFooterLinks(html, path) {
+  const footerHtml = html.slice(html.indexOf('aria-label="Footer"'));
+  const footerNavHtml = footerHtml.slice(0, footerHtml.indexOf("</nav>"));
+  const footerLinks = [...footerNavHtml.matchAll(/<a [^>]*>([^<]*)<\/a>/g)].map((match) => match[1]);
+  if (JSON.stringify(footerLinks) !== JSON.stringify(["Apps", "About me", "Account"])) {
+    throw new Error(`The shared footer on ${path} exposed unexpected links: ${footerLinks.join(", ")}.`);
+  }
+  if (!footerNavHtml.includes('href="/about"')) {
+    throw new Error(`The footer About me link on ${path} does not open /about.`);
+  }
+}
+
+// The home and About pages publish no email and no personal location line (owner pick 2026-12-29).
+function assertNoContactDetails(html, path) {
+  for (const retired of ["mailto:", '"email":"', "Open to remote"]) {
+    if (html.includes(retired)) {
+      throw new Error(`${path} published a retired contact detail: ${retired}.`);
+    }
+  }
+}
+
 export async function assertSiteSmoke(baseUrl) {
-  // `/` is the portfolio home (owner decision 2026-11-30): a real static page, not a redirect.
+  // `/` is the bio home (owner pick 2026-12-29; a real static page since 2026-11-30, not a redirect).
   const rootHtml = await assertRoute(baseUrl, "/", "Zachariah Redfield");
   if (rootHtml.includes('http-equiv="refresh"') || rootHtml.includes("data-compatibility-identity")) {
     throw new Error("The root still rendered the retired Apps redirect fallback.");
   }
   for (const required of [
     "Software Engineer",
-    'id="projects"',
-    'id="contact"',
-    'href="mailto:zjhredfield@icloud.com"',
+    portfolioBio.headline,
+    portfolioBio.byline,
+    "/brand/fawxzzy-wolf.png",
+    `href="${portfolioContact.linkedin.href}"`,
+    `href="${portfolioContact.github.href}"`,
     'id="fawxzzy-person-structured-data"',
   ]) {
     if (!rootHtml.includes(required)) {
-      throw new Error(`The portfolio home is missing ${required}.`);
+      throw new Error(`The bio home is missing ${required}.`);
     }
+  }
+  const seeMyApps = rootHtml.match(/<a\b[^>]*>See my apps<\/a>/);
+  if (!seeMyApps || !seeMyApps[0].includes('href="/apps"')) {
+    throw new Error("The bio home did not link See my apps to /apps.");
   }
   for (const retired of [
     "Built by Fawxzzy.",
@@ -43,13 +73,21 @@ export async function assertSiteSmoke(baseUrl) {
     "creator-profile",
     "storefront-hero",
     "tiktok.com",
+    // The 2026-11-30 dossier home: its resume moved to /about, the rest was dropped (owner pick 2026-12-29).
+    "portfolio-dossier",
+    'id="projects"',
+    'id="experience"',
+    'id="contact"',
+    "Newest first",
   ]) {
     if (rootHtml.includes(retired)) {
-      throw new Error(`The portfolio home rendered retired Home content: ${retired}.`);
+      throw new Error(`The bio home rendered retired Home content: ${retired}.`);
     }
   }
+  assertNoContactDetails(rootHtml, "/");
+  assertFooterLinks(rootHtml, "/");
   if (rootHtml.includes("data-app-card") || rootHtml.includes("data-app-launcher")) {
-    throw new Error("The portfolio home duplicated the app catalog instead of linking to it.");
+    throw new Error("The bio home duplicated the app catalog instead of linking to it.");
   }
   const appsHtml = await assertRoute(
     baseUrl,
@@ -105,6 +143,28 @@ export async function assertSiteSmoke(baseUrl) {
   if (!appsHtml.includes("Add them to your home screen")) {
     throw new Error("The app catalog did not render the brief installation guide.");
   }
+  // Owner pick 2026-12-29: a Games row (older itch.io games) and a "For developers" Playbook card
+  // sit under the install steps.
+  if (!appsHtml.includes('id="games"')) {
+    throw new Error("/apps did not render the Games row.");
+  }
+  for (const game of games) {
+    if (!appsHtml.includes(`data-catalog-game="${game.slug}"`) || !appsHtml.includes(`href="${game.href}"`)) {
+      throw new Error(`/apps did not render ${game.name} with its itch.io link ${game.href}.`);
+    }
+  }
+  if ((appsHtml.match(/data-catalog-game=/g) ?? []).length !== games.length) {
+    throw new Error("/apps did not render exactly one card per game.");
+  }
+  if (appsHtml.includes("Game covers are placeholders")) {
+    throw new Error("/apps shipped the placeholder-cover note the owner pick left out.");
+  }
+  if (
+    !appsHtml.includes(`data-catalog-developer-tool="${developerTool.name.toLowerCase()}"`) ||
+    !appsHtml.includes(`href="${developerTool.href}"`)
+  ) {
+    throw new Error(`/apps did not render the ${developerTool.name} developer card linking ${developerTool.href}.`);
+  }
   // Previews are retired as outdated: no preview or feedback controls and no preview posters.
   if (/storefront-poster|data-app-preview|data-app-feedback|<dialog\b/u.test(appsHtml)) {
     throw new Error("/apps still rendered retired preview or feedback controls.");
@@ -127,12 +187,22 @@ export async function assertSiteSmoke(baseUrl) {
   if (appsHtml.includes('href="/newsletter"')) {
     throw new Error("The app catalog still linked to the retired newsletter archive.");
   }
-  const footerHtml = appsHtml.slice(appsHtml.indexOf('aria-label="Footer"'));
-  const footerNavHtml = footerHtml.slice(0, footerHtml.indexOf("</nav>"));
-  const footerLinks = [...footerNavHtml.matchAll(/<a [^>]*>([^<]*)<\/a>/g)].map((match) => match[1]);
-  if (JSON.stringify(footerLinks) !== JSON.stringify(["Apps", "Account"])) {
-    throw new Error(`The shared footer exposed unexpected links: ${footerLinks.join(", ")}.`);
+  assertFooterLinks(appsHtml, "/apps");
+
+  // `/about` carries the resume material that left the home (owner pick 2026-12-29), with no email.
+  const aboutHtml = await assertRoute(baseUrl, "/about", "Zachariah Redfield");
+  for (const required of ['id="experience"', 'id="education"', 'id="skills"', "Jun 2025", "Apr 2024"]) {
+    if (!aboutHtml.includes(required)) {
+      throw new Error(`/about is missing ${required}.`);
+    }
   }
+  for (const role of portfolioExperience) {
+    if (!aboutHtml.includes(role.dates)) {
+      throw new Error(`/about did not render the ${role.organization} dates ${role.dates}.`);
+    }
+  }
+  assertNoContactDetails(aboutHtml, "/about");
+  assertFooterLinks(aboutHtml, "/about");
 
   const discoverHtml = await assertRoute(
     baseUrl,

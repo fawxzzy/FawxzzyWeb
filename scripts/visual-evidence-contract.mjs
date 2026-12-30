@@ -1,6 +1,7 @@
 export const visualEvidenceRoutes = Object.freeze([
   { id: "home", path: "/", family: "portfolio" },
   { id: "apps", path: "/apps", family: "catalog" },
+  { id: "about", path: "/about", family: "portfolio" },
   { id: "discover", path: "/discover", family: "compatibility" },
   { id: "trove", path: "/trove", family: "compatibility" },
   { id: "login", path: "/login", family: "utility" },

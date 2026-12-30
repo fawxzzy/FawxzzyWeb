@@ -19,6 +19,9 @@
   --earth: 24 29 25;
   --earth-soft: 51 62 53;
   --shadow-card: 0 30px 90px rgba(0, 0, 0, 0.38);
+  /* Where a deep-linked section lands (/apps#games, /about#experience): below the sticky
+     .site-nav (about 67px tall on phones, 72px on desktop) with a small gap. */
+  --sticky-nav-clearance: 5.5rem;
 }
 
 @theme inline {
