@@ -428,7 +428,7 @@ const EMAIL_ICON_SOURCES = {
   website: { source: "FawxzzyWeb public/app/icon-192.png", sha256: "706fbaae6ed1f82d736b03f8d334246257c7c2ad12d8d2edb4b2ca4a37525018" },
   fitness: { source: "fawxzzy-fitness public/app/icon-192.png", sha256: "558f4236982b7d81b37e9beebebbab6de990ba5c4f8e1326686d56ac1f387b84" },
   mazer: { source: "mazer public/icons/icon-192.png", sha256: "cf8f46d880655b987bd10d9d371117525043cf842d7cb10270e741a653f30785" },
-  finance: { source: "fawxzzy-finance public/icon-192.png", sha256: "3f49dbb9ef34bb1d45bac1cd61670ee63285e012a5c15ed50653a406d0e7744a" },
+  finance: { source: "fawxzzy-finance public/icon-192.png", sha256: "ba1460cdfd522de1b5a380879dc975d913025c65c7bd008a9792e86a0cf22857" },
 };
 
 test("icons: every theme's email icon is an absolute https URL on the account host under /email/icons/", () => {
@@ -490,9 +490,9 @@ test("icons: separate portal icons per skin, pinned (Mazer M, Fitness fox, Fawxz
     website: "706fbaae6ed1f82d736b03f8d334246257c7c2ad12d8d2edb4b2ca4a37525018",
     fitness: "68ea981e132b52b38a8cf56a9c931361881a52b19cb302eedc7502448f82a23e",
     mazer: "d369527a7cf096cc16dc701ef8986b70875a78eff17a3e5016d27e0beec00826",
-    // The real Fawxzzy Finance icon (public/apps/finance/storefront-icon.webp, the storefront render of
+    // The Fawxzzy Finance logo icon (public/apps/finance/storefront-icon.webp, the 256 px storefront render of
     // the icon finance.fawxzzy.com ships); the email PNG keeps its own pin in the contract above.
-    finance: "9194ffe8dd20c04b4a6d21b2709ff603c5422f801534ef17941e3cbb23649d38",
+    finance: "dd18b47225b5bdbc889cf61a457d6afa3964d658857835ff7c8723212ef3bf3b",
   };
   for (const [id, theme] of Object.entries(authThemes)) {
     const bytes = await readFile(new URL(`../public${theme.iconPath}`, import.meta.url));

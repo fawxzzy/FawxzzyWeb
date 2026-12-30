@@ -409,14 +409,14 @@ export const apps: CatalogApp[] = [
     },
     icon: {
       src: "/apps/finance/icon.png",
-      sha256: "7E056B87C1AFADB2A248C69D41A4DBC5C986C231C2E6847EDF37F638F39E0D15",
+      sha256: "632DE6B7B7F5DB4126C462DF1B9E5EE52BE8A99DFA9E01370BA639FC3A77239E",
       source:
-        "Exact copy of the Fawxzzy Finance app icon-512.png from the fawxzzy-finance repo at origin/main (scaffold commit 18e9479) on December 29, 2026",
+        "Exact copy of the Fawxzzy Finance app icon-512.png (rendered from brand/source/fawxzzy-finance-logo-1254.png, sha256 c9b6d39a...8219) from the fawxzzy-finance repo at main 6b5cb18 on December 29, 2026; refresh with scripts/render-finance-assets.mjs",
     },
     display: {
       icon: {
         src: "/apps/finance/storefront-icon.webp",
-        sha256: "9194FFE8DD20C04B4A6D21B2709FF603C5422F801534EF17941E3CBB23649D38",
+        sha256: "DD18B47225B5BDBC889CF61A457D6AFA3964D658857835FF7C8723212EF3BF3B",
         source: "Responsive 256 px WebP derivative of the canonical Finance icon for storefront display",
       },
     },

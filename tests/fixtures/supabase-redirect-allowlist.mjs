@@ -3,7 +3,7 @@
 // redirect falls back to the Site URL. Provider settings cannot be changed from this repo: if the
 // dashboard list changes, update this fixture in the same PR as the code that needs it.
 // 2026-12-29: the 4 Finance entries (sign-up and recovery, each with and without the OAuth continuation)
-// were added to the live list by the home session, additive, before the Finance go-live PR merged.
+// are expected on the live list (added additively by the home session); confirm in the Supabase dashboard before relying on it.
 export const SUPABASE_REDIRECT_ALLOWLIST = Object.freeze([
   "https://account.fawxzzy.com/auth/confirm",
   "https://account.fawxzzy.com/auth/confirm?app=fitness&returnTo=https%3A%2F%2Ffitness.fawxzzy.com%2F",
