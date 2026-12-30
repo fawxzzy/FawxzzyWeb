@@ -67,8 +67,8 @@ assert(
   "Portable evidence must track pre-interaction MP4 requests.",
 );
 
-// Only Apps carries a budget. The 2026-11-30 portfolio home at `/` is a server-rendered page whose
-// historical baseline entry predates it; it has no budget until one is measured and approved.
+// Only Apps carries a budget. The bio home at `/` (2026-12-29; the portfolio home before it) and
+// `/about` are server-rendered pages with no budget until one is measured and approved.
 const routeFiles = {
   "/apps": "out/apps.html",
 };

@@ -15,6 +15,18 @@ assert(visualEvidenceRoutes.length === 12, "Visual evidence must cover the 12 go
 assert(new Set(visualEvidenceRoutes.map(({ path }) => path)).size === visualEvidenceRoutes.length, "Visual evidence routes must be unique.");
 assert(visualEvidenceBrowsers.length === 4, "Visual evidence must cover four declared UI target classes.");
 assert(visualEvidenceRoutes.length * visualEvidenceBrowsers.length === 48, "Visual evidence must produce exactly 48 page-target captures.");
+// The doc's matrix counts are read back from the contract: adding /about (2026-12-29) once left the
+// doc naming 11 states while the contract had 12.
+const releaseEvidenceDoc = await readFile("docs/release-evidence.md", "utf8");
+const docStateCounts = [...releaseEvidenceDoc.matchAll(/\b(\d+) (?:governed page )?states\b/g)].map((match) => Number(match[1]));
+assert(
+  docStateCounts.length >= 4 && docStateCounts.every((count) => count === visualEvidenceRoutes.length),
+  `docs/release-evidence.md must name ${visualEvidenceRoutes.length} page states in each target line (found ${docStateCounts.join(", ") || "none"}).`,
+);
+assert(
+  releaseEvidenceDoc.includes(`${visualEvidenceRoutes.length * visualEvidenceBrowsers.length}-route/target`),
+  `docs/release-evidence.md must name the ${visualEvidenceRoutes.length * visualEvidenceBrowsers.length}-route/target matrix.`,
+);
 const evidenceTargets = new Map(visualEvidenceBrowsers.map((target) => [target.id, target]));
 assert(evidenceTargets.get("windows-chromium")?.deviceName === "Desktop Chrome", "Windows evidence must use Desktop Chrome.");
 assert(evidenceTargets.get("macos-webkit")?.deviceName === "Desktop Safari", "macOS evidence must use Desktop Safari.");

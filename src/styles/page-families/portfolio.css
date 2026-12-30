@@ -1,7 +1,7 @@
 /* Portfolio page family: the "Bio home" (`/`, owner pick 2026-12-29) and the About page's
    "Dossier" resume column (`/about`; Layout A, owner pick 2026-11-30, moved off the home page
-   2026-12-29). Both sit on the shared ambient background and reuse the shared site-nav,
-   surface-panel, catalog-button and meta-chip primitives. Content lives in
+   2026-12-29). Both sit on the shared ambient background and reuse the shared site-nav and
+   catalog-button primitives; the About cards also use surface-panel. Content lives in
    src/data/portfolio.ts; this file owns only the layout. */
 
 .portfolio-page {

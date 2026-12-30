@@ -10,12 +10,12 @@ container build therefore bind to the same reviewable 40-character source commit
 
 ## Artifact contents
 
-- 11 governed page states, including the portfolio home (`/`), reset-request,
-  new-password recovery, and the real 404 surface, in a Windows-class desktop
-  Chromium emulation at 1440×900.
-- The same 11 states in a macOS-class desktop WebKit emulation at 1440×900.
-- The same 11 states in an iPhone 14-class WebKit emulation at 390×844.
-- The same 11 states in a Pixel 7-class Android Chromium emulation at 412×839.
+- 12 governed page states, including the bio home (`/`), the About page (`/about`),
+  reset-request, new-password recovery, and the real 404 surface, in a Windows-class
+  desktop Chromium emulation at 1440×900.
+- The same 12 states in a macOS-class desktop WebKit emulation at 1440×900.
+- The same 12 states in an iPhone 14-class WebKit emulation at 390×844.
+- The same 12 states in a Pixel 7-class Android Chromium emulation at 412×839.
 - `visual-manifest.json` with the actual capture host, emulation mode, target
   class, route, family, engine, viewport, byte size, image
   dimensions, SHA-256, observed LCP/CLS, initial transfer bytes, route JavaScript,
