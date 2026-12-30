@@ -6,3 +6,4 @@
 - Rule: An app's display name is `app.name`; any place that prints it (card, account marker, email) must equal it, and a test compares them. `/apps` lists apps only; a new section there needs the owner's say-so and a test.
 - Evidence: lint, tsc, build, `assert-site-smoke`, targeted e2e on chromium and mobile-webkit, phone (390, 320) and desktop captures of each design, Playbook verify.
 - Status: source only. The `auth-send-email` Edge Function ships the theme file, so the email marker changes only when that function is redeployed (not done here). Nothing merged or deployed.
+- Visual baseline: the four `*:apps` entries in `tests/visual-baselines/fawxzzyweb-v1.json` come from a Linux capture on a throwaway CI branch (run 52671584376, branch deleted after the artifact was downloaded); the other 44 keys keep main's values. The page height drop is the removed install, games and Playbook sections.
