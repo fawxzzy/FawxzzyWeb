@@ -445,3 +445,10 @@ See docs/playbook-notes/2026-12-29-playbook-join.md. Source only; no deploy.
 ## 2026-12-30 - Finance on the account portal (replaces held #281)
 
 See docs/playbook-notes/2026-12-30-finance-portal.md. Source only; DO NOT MERGE until the home session confirms a live Finance sign-in.
+## 2026-12-30 - Fitness handoff allowlist adds a07ec0b6
+
+- Type: Auth handoff allowlist
+- WHAT changed: `FITNESS_HANDOFF_ACTIVATION.fitnessConsumerMerges` adds Fitness main `a07ec0b63e55c8547a45c8b0e99d99b35c05290a` (PR342 session logger Maximum update depth fix), keeps `82188e7d4e1277daeeb5b233e1304b8d72d17e05` (live) as the rollback entry and drops the oldest `8a2694592012bbc92803b3e99dedc208e2f493a1`; `docs/fitness-session-handoff.md` and `tests/e2e/fitness-handoff.spec.ts` match.
+- WHY it changed: the portal checks `readiness.sourceCommit` against this list before retrieving credentials, so the next Fitness release must be listed before it deploys.
+- Rule: the tuple stays 7 entries; new sha last, live sha kept as rollback, oldest dropped.
+- Scope: Handoff allowlist only, no behavior change; no provider, credential, database or deploy effect.

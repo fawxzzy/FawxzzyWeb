@@ -28,7 +28,7 @@
 }
 
 .auth-surface[data-auth-product="finance"] {
-  --base: #0f1115;
+  --base: #0d0f0d;
 }
 
 /* The page behind the surface: product base colour plus the soft accent glow over the top 380px. */
@@ -47,7 +47,7 @@
 }
 
 .app-theme-fawxzzy.account-page--utility:has(.auth-surface[data-auth-product="finance"]) {
-  background: radial-gradient(70% 70% at 50% 0%, rgb(52 211 153 / 0.16), transparent 72%) top / 100% 380px no-repeat, #0f1115;
+  background: radial-gradient(70% 70% at 50% 0%, rgb(179 237 55 / 0.16), transparent 72%) top / 100% 380px no-repeat, #0d0f0d;
 }
 
 .account-page--utility .account-shell--utility:has(.auth-surface) {
