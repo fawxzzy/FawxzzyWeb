@@ -320,14 +320,14 @@ export const apps: CatalogApp[] = [
     },
     icon: {
       src: "/apps/mazer/icon.png",
-      sha256: "91764E546B8C1488B3D48BAEDA927AE18600B088178E190244FB9D8CE35E2440",
+      sha256: "291B26222DE6287AD98E9D12FA6A364E9562DCFFBBE6CF134A628D9BFF462BF8",
       source:
-        "Exact public readback of the current Mazer production app icon at /icons/mazer-app-icon.png on July 16, 2026",
+        "Byte copy of Mazer public/icons/mazer-app-icon.png (the Mazer fox icon, 1024 px), Mazer main 815a50a4, December 30, 2026",
     },
     display: {
       icon: {
         src: "/apps/mazer/storefront-icon.webp",
-        sha256: "D369527A7CF096CC16DC701EF8986B70875A78EFF17A3E5016D27E0BEEC00826",
+        sha256: "81B95441459A5B02A7B471E9D659CFC369E39BDB8FF1E0A16EA5D71B9064B77D",
         source: "Responsive WebP derivative of the canonical Mazer icon for storefront display",
       },
       poster: {
@@ -370,7 +370,7 @@ export const apps: CatalogApp[] = [
     status: "Available now",
     tagline: "Know what is due, what is left, and what is set aside.",
     description:
-      "Track bills, paychecks, and set-asides in one calm view. Installable, and your data stays on your device.",
+      "Track bills, paychecks, and set-asides in one calm view. Installable, with your data kept private to your own Fawxzzy account.",
     detail: {
       headline: "Know what is due before it is due.",
       stories: [
@@ -393,9 +393,9 @@ export const apps: CatalogApp[] = [
         {
           id: "device",
           eyebrow: "On your device",
-          title: "Install it. Your data stays on this device.",
+          title: "Install it. Sign in with your Fawxzzy account.",
           description:
-            "Finance installs to your home screen and stores what you enter on this device only. There is no sign-in yet.",
+            "Finance installs to your home screen and signs in through your Fawxzzy account, so what you enter stays private to that account.",
           media: [],
         },
       ],
@@ -409,23 +409,23 @@ export const apps: CatalogApp[] = [
     },
     icon: {
       src: "/apps/finance/icon.png",
-      sha256: "632DE6B7B7F5DB4126C462DF1B9E5EE52BE8A99DFA9E01370BA639FC3A77239E",
+      sha256: "2379A8110AAAA1AA961897C761FE4A45995DA47BF8AC446DA980E7F4E6FD42ED",
       source:
-        "Exact copy of the Fawxzzy Finance app icon-512.png (rendered from brand/source/fawxzzy-finance-logo-1254.png, sha256 c9b6d39a...8219) from the fawxzzy-finance repo at main 6b5cb18 on December 29, 2026; refresh with scripts/render-finance-assets.mjs",
+        "512 px rounded-tile PNG (real alpha) rendered from the pinned Fawxzzy Finance icon v2 (brand/source/fawxzzy-finance-icon-v2.png, sha256 f8f48ea6...8d92) by scripts/render-finance-icon.mjs; never upscaled",
     },
     display: {
       icon: {
         src: "/apps/finance/storefront-icon.webp",
-        sha256: "DD18B47225B5BDBC889CF61A457D6AFA3964D658857835FF7C8723212EF3BF3B",
-        source: "Responsive 256 px WebP derivative of the canonical Finance icon for storefront display",
+        sha256: "2F8DBD66C7EB0C87A525581DD2E652F3233379371A1533E18DED4206C00DA425",
+        source: "384 px WebP (lossy colour, lossless alpha) of the same pinned Finance icon v2 render for storefront display; scripts/render-finance-icon.mjs",
       },
     },
     latestUpdate: "Installable and kept on your device",
     accent: {
-      from: "#34D399",
-      glow: "rgba(52, 211, 153, 0.2)",
-      panel: "rgba(8, 18, 15, 0.92)",
-      to: "#7BE8C4",
+      from: "#B3ED37",
+      glow: "rgba(179, 237, 55, 0.2)",
+      panel: "rgba(12, 15, 9, 0.92)",
+      to: "#BDF83C",
     },
   },
 ];

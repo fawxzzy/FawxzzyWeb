@@ -3,17 +3,17 @@ import { MazerOAuthAuthorization } from "@/components/account/mazer-oauth-author
 import { accountPageMetadata } from "@/lib/account-metadata";
 
 export const metadata = accountPageMetadata(
-  "Mazer sign-in",
-  "Sign in to Mazer with your Fawxzzy account.",
+  "App sign-in",
+  "Sign in to Mazer or Fawxzzy Finance with your Fawxzzy account.",
   "/oauth/authorize",
 );
 
-export default function MazerOAuthAuthorizePage() {
+export default function OAuthAuthorizePage() {
   return (
     <AccountPageShell
       eyebrow="Fawxzzy account"
-      intro="One secure account for Mazer and every Fawxzzy app."
-      title="Mazer sign-in."
+      intro="One secure account for every Fawxzzy app."
+      title="App sign-in."
       variant="utility"
     >
       <MazerOAuthAuthorization />

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import test from "node:test";
@@ -290,6 +291,9 @@ test("the Mazer authorization loader follows Mazer's timeline: bare under 150 ms
   assert.match(css, /animation: oauth-loader-breathe 1\.2s ease-in-out infinite;/);
   const icon = read("src/components/account/mazer-loader-icon.ts");
   assert.match(icon, /"data:image\/webp;base64,[A-Za-z0-9+/=]+"/);
+  // Mazer fox icon (Mazer src/brand/bootLoaderIconData.ts WEBP_SHA256); the 2026-12-30 swap replaced the M.
+  const loaderWebp = Buffer.from(icon.match(/base64,([A-Za-z0-9+/=]+)"/)[1], "base64");
+  assert.equal(createHash("sha256").update(loaderWebp).digest("hex"), "99910ed97e64618d9f29e13e94934eae6b4b578b68e293448d38620ffdcd1d1d");
 });
 
 test("the Mazer authorization loading state has no visible text", () => {

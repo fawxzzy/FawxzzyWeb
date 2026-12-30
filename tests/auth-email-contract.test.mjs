@@ -427,8 +427,8 @@ test("emails carry exactly one image (the app icon) and no webfonts, trackers or
 const EMAIL_ICON_SOURCES = {
   website: { source: "FawxzzyWeb public/app/icon-192.png", sha256: "706fbaae6ed1f82d736b03f8d334246257c7c2ad12d8d2edb4b2ca4a37525018" },
   fitness: { source: "fawxzzy-fitness public/app/icon-192.png", sha256: "558f4236982b7d81b37e9beebebbab6de990ba5c4f8e1326686d56ac1f387b84" },
-  mazer: { source: "mazer public/icons/icon-192.png", sha256: "cf8f46d880655b987bd10d9d371117525043cf842d7cb10270e741a653f30785" },
-  finance: { source: "fawxzzy-finance public/icon-192.png", sha256: "ba1460cdfd522de1b5a380879dc975d913025c65c7bd008a9792e86a0cf22857" },
+  mazer: { source: "mazer public/icons/icon-192.png", sha256: "e59d7b6cc68fd3912859c65b336d41f05497e9c1b3567ae80c42ba376a8c4b5a" },
+  finance: { source: "FawxzzyWeb scripts/render-finance-icon.mjs (192 px rounded-tile PNG from the pinned Finance icon v2)", sha256: "542add03343a19cb144bbfa363036f569d2b5793988323589b2fe3af61a1a55a" },
 };
 
 test("icons: every theme's email icon is an absolute https URL on the account host under /email/icons/", () => {
@@ -483,16 +483,16 @@ test("parity: the email icon shows the same artwork as the portal auth screen ic
   }
 });
 
-test("icons: separate portal icons per skin, pinned (Mazer M, Fitness fox, Fawxzzy fox F, Finance mark); the retired Fitness trident stays deleted", async () => {
+test("icons: separate portal icons per skin, pinned (Mazer fox, Fitness fox, Fawxzzy fox F, Finance mark); the retired Fitness trident stays deleted", async () => {
   const { createHash } = await import("node:crypto");
   const { existsSync } = await import("node:fs");
   const PORTAL_ICON_SHA256 = {
     website: "706fbaae6ed1f82d736b03f8d334246257c7c2ad12d8d2edb4b2ca4a37525018",
     fitness: "68ea981e132b52b38a8cf56a9c931361881a52b19cb302eedc7502448f82a23e",
-    mazer: "d369527a7cf096cc16dc701ef8986b70875a78eff17a3e5016d27e0beec00826",
-    // The Fawxzzy Finance logo icon (public/apps/finance/storefront-icon.webp, the 256 px storefront render of
-    // the icon finance.fawxzzy.com ships); the email PNG keeps its own pin in the contract above.
-    finance: "dd18b47225b5bdbc889cf61a457d6afa3964d658857835ff7c8723212ef3bf3b",
+    mazer: "81b95441459a5b02a7b471e9d659cfc369e39bdb8ff1e0a16ea5d71b9064b77d",
+    // The Fawxzzy Finance icon v2 (public/apps/finance/storefront-icon.webp, the 384 px storefront render from
+    // the pinned source; tests/finance-icon.test.mjs owns the pipeline pins); the email PNG keeps its own pin above.
+    finance: "2f8dbd66c7eb0c87a525581dd2e652f3233379371a1533e18ded4206c00da425",
   };
   for (const [id, theme] of Object.entries(authThemes)) {
     const bytes = await readFile(new URL(`../public${theme.iconPath}`, import.meta.url));

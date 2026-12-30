@@ -649,10 +649,12 @@ test("app origins use branded launch homes and preserve legacy rollback entrypoi
   const finance = apps.find((app) => app.slug === "finance");
   expect(finance?.name).toBe("Fawxzzy Finance");
   expect(finance?.origin.current).toBe(oauthApps.finance.origin);
-  // Live since 2026-12-29: installable, kept on the device. No account or cloud claims until W-B (sign-in verified).
+  // Live since 2026-12-29: installable, kept on the device. Account claims arrive with W-B (sign-in verified).
   expect(finance && isLiveApp(finance)).toBe(true);
   expect(finance?.latestUpdate).toBe("Installable and kept on your device");
-  expect(finance?.description).not.toMatch(/account|private|sync|cloud|bank|reminder/iu);
+  // W-B: the account claim is allowed now, but still no cloud, sync, bank or reminder promises.
+  expect(finance?.description).toMatch(/private to your own Fawxzzy account/iu);
+  expect(finance?.description).not.toMatch(/sync|cloud|bank|reminder/iu);
 });
 // One display name per app: the card title (and detail page, icon alt, structured data) is `app.name`, and the
 // account site's sign-in marker and the email marker print the same name, so a short title cannot creep back in.

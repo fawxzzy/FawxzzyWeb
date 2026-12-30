@@ -24,14 +24,14 @@ The icon is the only image. It is an absolute https URL on the account host, `ht
 | --- | --- | --- | --- |
 | Fawxzzy (website) | `public/email/icons/website-192.png` | FawxzzyWeb `public/app/icon-192.png` | `706fbaae6ed1f82d736b03f8d334246257c7c2ad12d8d2edb4b2ca4a37525018` |
 | Fitness | `public/email/icons/fitness-192.png` | fawxzzy-fitness main `public/app/icon-192.png` (same bytes as `https://fitness.fawxzzy.com/app/icon-192.png`) | `558f4236982b7d81b37e9beebebbab6de990ba5c4f8e1326686d56ac1f387b84` |
-| Mazer | `public/email/icons/mazer-192.png` | mazer main `public/icons/icon-192.png` (same bytes as `https://mazer.fawxzzy.com/icons/icon-192.png`) | `cf8f46d880655b987bd10d9d371117525043cf842d7cb10270e741a653f30785` |
-| Fawxzzy Finance | `public/email/icons/finance-192.png` | fawxzzy-finance `public/icon-192.png` (the Finance logo icon rendered from `brand/source/fawxzzy-finance-logo-1254.png` (Finance PR 16); matches `https://finance.fawxzzy.com/icon-192.png` once that PR is deployed; the portal sign-in screen shows the same mark from `public/apps/finance/storefront-icon.webp`) | `ba1460cdfd522de1b5a380879dc975d913025c65c7bd008a9792e86a0cf22857` |
+| Mazer | `public/email/icons/mazer-192.png` | mazer main `public/icons/icon-192.png` (same bytes as `https://mazer.fawxzzy.com/icons/icon-192.png`) | `e59d7b6cc68fd3912859c65b336d41f05497e9c1b3567ae80c42ba376a8c4b5a` |
+| Fawxzzy Finance | `public/email/icons/finance-192.png` | rendered in this repo by `scripts/render-finance-icon.mjs` from the pinned icon v2 (`brand/source/fawxzzy-finance-icon-v2.png`, sha256 `f8f48ea6...8d92`): rounded-tile alpha, defringed, lanczos3 downscale only; pins in `scripts/finance-icon-v2.pins.json`; the portal sign-in screen shows the same render from `public/apps/finance/storefront-icon.webp` (384 px) | `542add03343a19cb144bbfa363036f569d2b5793988323589b2fe3af61a1a55a` |
 
 Rule: never rename or delete these files. Emails already in inboxes point at them. To change an icon, copy the new branding output over the file, update the sha256 in the test and this table, and deploy the portal before the function.
 
 ### Deploy order for template changes
 
-1. Deploy the portal (Vercel) and check that `https://account.fawxzzy.com/email/icons/{website,fitness,mazer,finance}-192.png` each return 200 `image/png` (Finance's `finance-192.png` is served from this host too, so a Finance email never loads before the portal that carries it).
+1. Deploy the portal (Vercel) and check that `https://account.fawxzzy.com/email/icons/{website,fitness,mazer,finance}-192.png` each return 200 `image/png` (Finance's `finance-192.png` is served from this host too, so a Finance email never loads before the portal that carries it). The icon is a hosted asset: a new Finance icon needs the portal deploy only. A change to a theme accent (`accentRgb` in `_shared/auth-theme.mjs`) is bundled into the function and needs step 2.
 2. Then deploy the function (owner, ask-first): `supabase functions deploy auth-send-email --project-ref bxtcuhkotumitoqtrcej`. Deploying the function first sends emails with a broken image until step 1.
 
 ### Client limits (dark mode and styling)
