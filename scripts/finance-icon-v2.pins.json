@@ -1,0 +1,21 @@
+{
+  "source": {
+    "path": "brand/source/fawxzzy-finance-icon-v2.png",
+    "sha256": "f8f48ea691e5c62d0da6b1d4e05d1931de6b8421ba7b757fc185330753ec8d92"
+  },
+  "masterSize": 600,
+  "outputs": {
+    "public/apps/finance/icon.png": {
+      "size": 512,
+      "sha256": "2379a8110aaaa1aa961897c761fe4a45995da47bf8ac446da980e7f4e6fd42ed"
+    },
+    "public/apps/finance/storefront-icon.webp": {
+      "size": 384,
+      "sha256": "2f8dbd66c7eb0c87a525581dd2e652f3233379371a1533e18ded4206c00da425"
+    },
+    "public/email/icons/finance-192.png": {
+      "size": 192,
+      "sha256": "542add03343a19cb144bbfa363036f569d2b5793988323589b2fe3af61a1a55a"
+    }
+  }
+}
