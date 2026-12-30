@@ -50,7 +50,7 @@ errors fail the capture.
 GitHub keeps the artifact for 30 days. The exact artifact URL and checksums belong
 in visual-acceptance and release receipts.
 
-The same 44-route/target matrix is protected by `npm run test:visual-regression`.
+The same 48-route/target matrix is protected by `npm run test:visual-regression`.
 The committed baseline stores compact 32×32, eight-step quantized RGB signatures
 instead of duplicating full-resolution screenshots. Verification fails on route
 or target drift, width changes, height drift above three percent, mean channel
