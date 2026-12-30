@@ -93,7 +93,7 @@ Failure mode: visual mimicry without a shared structural contract drifts into ab
 
 ## Installed-app navigation boundary
 
-Manifest scope is same-origin. Therefore an installed Fitness or Mazer app cannot make the cross-origin account website behave like an in-scope top-level PWA document. The shared contract centralizes Auth semantics, validation, copy, presentation tokens, and verified return targets, while each installed product owns a same-origin account shell in its own visual language. That shell may broker to the canonical account service, but it must not duplicate Auth authority, iframe the account host, depend on experimental scope extensions, spoof browser chrome, or rely only on browser history for return navigation.
+Manifest scope is same-origin. Therefore an installed Fitness, Mazer, or Finance app cannot make the cross-origin account website behave like an in-scope top-level PWA document. The shared contract centralizes Auth semantics, validation, copy, presentation tokens, and verified return targets, while each installed product owns a same-origin account shell in its own visual language. That shell may broker to the canonical account service, but it must not duplicate Auth authority, iframe the account host, depend on experimental scope extensions, spoof browser chrome, or rely only on browser history for return navigation.
 
 A back or return action is rendered only from a closed product registry entry. Arbitrary query-string return URLs are never accepted. Website and active Fitness contexts have verified destinations; Mazer gains an installed-app return control only after its owner-side consumer is released and observed.
 

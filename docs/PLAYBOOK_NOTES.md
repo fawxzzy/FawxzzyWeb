@@ -442,6 +442,6 @@ This file is a project-local inbox for repo-specific Playbook notes that may lat
 
 See docs/playbook-notes/2026-12-29-playbook-join.md. Source only; no deploy.
 
-## 2026-12-29 - Finance account claims (W-B, held)
+## 2026-12-30 - Finance on the account portal (replaces held #281)
 
-See docs/playbook-notes/2026-12-29-finance-account-claims.md. Source only; DO NOT MERGE until Finance sign-in is verified.
+See docs/playbook-notes/2026-12-30-finance-portal.md. Source only; DO NOT MERGE until the home session confirms a live Finance sign-in.
