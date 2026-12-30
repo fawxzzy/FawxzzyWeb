@@ -570,7 +570,7 @@ test("app origins use branded launch homes and preserve legacy rollback entrypoi
   const finance = apps.find((app) => app.slug === "finance");
   expect(finance?.name).toBe("Fawxzzy Finance");
   expect(finance?.origin.current).toBe(oauthApps.finance.origin);
-  // Live since 2026-12-29: installable, free, kept on the device. No account or cloud claims until W-B (sign-in verified).
+  // Live since 2026-12-29: installable, kept on the device. No account or cloud claims until W-B (sign-in verified).
   expect(finance && isLiveApp(finance)).toBe(true);
   expect(finance?.latestUpdate).toBe("Installable and kept on your device");
   expect(finance?.description).not.toMatch(/account|private|sync|cloud|bank|reminder/iu);
