@@ -1,13 +1,5 @@
 This file is a project-local inbox for repo-specific Playbook notes that may later be promoted upstream.
 
-## 2026-12-30 - One display name per app: "Fawxzzy Fitness" on the card and the account site
-
-- Type: Catalog data + account email theme + copy + tests; no behavior change
-- WHAT changed: `apps.ts` names the Fitness app `Fawxzzy Fitness` (card title, detail page, icon alt and structured data all read `app.name`), the `/apps` meta description says `Fawxzzy Fitness`, and the account theme in `auth-theme.mjs` prints the same `Fawxzzy Fitness` kicker and `Fawxzzy Fitness account` label on the sign-in card and in email, matching the Finance entry. New test `each app card title matches its account-site marker` pins card title = theme kicker and label = `<kicker> account` for fitness, mazer and finance.
-- WHY it changed: The live Apps card still read `Fitness` while Finance read `Fawxzzy Finance`, and the sign-in/email marker used a third spelling rule. One name per app, derived in one place, stops a short title creeping back.
-- Rule: An app's display name is `app.name`; any place that prints it (card, account marker, email) must equal it, and a test compares them.
-- Scope: Source and local regression only. Production changes only after the next build; no database, provider or credential effect. The `auth-send-email` Edge Function ships the theme file, so the email marker changes only when that function is redeployed (not done here).
-
 ## 2026-11-26 - Password reset works in any browser; a refused send never reads as sent
 
 - Type: Portal code + Edge Function source (`auth-send-email/plan.mjs`, not deployed) + tests + docs

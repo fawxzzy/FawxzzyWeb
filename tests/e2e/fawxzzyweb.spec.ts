@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { productIdentity } from "../../src/config/product";
-import { apps, developerTool, games, isLiveApp } from "../../src/data/apps";
+import { apps, isLiveApp } from "../../src/data/apps";
 import { portfolioBio } from "../../src/data/portfolio";
 import { oauthApps } from "../../src/lib/auth/oauth-apps.mjs";
 import { authThemes } from "../../supabase/functions/_shared/auth-theme.mjs";
@@ -401,7 +401,7 @@ test("editorial pages keep clear mobile hierarchy and interaction contracts", as
   expect(motion.transition).toBe("0s");
 });
 
-test("apps route is a store-style list with one Open action per app, then install help", async ({ page, request }) => {
+test("apps route is a store-style list with one Open action per app and nothing else", async ({ page, request }) => {
   test.setTimeout(120_000);
   await page.goto("/apps");
 
@@ -411,14 +411,9 @@ test("apps route is a store-style list with one Open action per app, then instal
   const sectionOrder = await page
     .locator(".catalog-storehead, .catalog-launcher, .catalog-install, .catalog-games, .catalog-dev")
     .evaluateAll((sections) => sections.map((section) => section.className));
-  // Apps, install help, then the Games row and the "For developers" card (owner pick 2026-12-29).
-  expect(sectionOrder).toEqual([
-    "catalog-storehead",
-    "catalog-launcher",
-    "catalog-install surface-panel",
-    "catalog-games",
-    "catalog-dev",
-  ]);
+  // Owner 2026-12-30: the header and the three app cards only. No install panel, no Games row, no developer card.
+  expect(sectionOrder).toEqual(["catalog-storehead", "catalog-launcher"]);
+
 
   // Previews were retired as outdated, and the empty feedback dialog is gone with them.
   await expect(page.getByRole("button")).toHaveCount(0);
@@ -481,14 +476,9 @@ test("apps route is a store-style list with one Open action per app, then instal
   await expect(page.locator(".app-store-card__category")).toHaveCount(0);
   await expect(page.locator("[data-review-placeholder]")).toHaveCount(0);
   await expect(page.locator('img[src="/brand/trove-foxmark.png"]')).toHaveCount(0);
-  const installGuide = page.getByRole("region", { name: "Add them to your home screen" });
-  await expect(installGuide).toBeVisible();
-  await expect(installGuide.getByRole("listitem")).toHaveCount(3);
-  await expect(installGuide).toContainText("Tap Share, then Add to Home Screen.");
-  await expect(installGuide).toContainText("Open the browser menu, then tap Install app.");
-  await expect(installGuide).toContainText(
-    "Use the install icon in the address bar or browser menu.",
-  );
+  await expect(page.getByRole("region", { name: "Add them to your home screen" })).toHaveCount(0);
+  await expect(page.locator("body")).not.toContainText(/itch\.io|Playbook|For developers/u);
+  await expect(page.locator('[data-catalog-game], [data-catalog-developer-tool], section#games')).toHaveCount(0);
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
     "content",
     new URL(productIdentity.linkPreview.url, productIdentity.canonicalOrigin).href,
@@ -498,57 +488,11 @@ test("apps route is a store-style list with one Open action per app, then instal
   await expect(page.getByRole("navigation", { name: "Footer" })).toBeVisible();
 });
 
-test("apps route lists the older games on itch.io and the Playbook developer card", async ({ page }) => {
-  await page.goto("/apps");
-
-  // The data is the single source of truth; pin the three itch.io pages so a link change is deliberate.
-  expect(games.map((game) => [game.slug, game.href])).toEqual([
-    ["mazer-ue5", "https://clovercode.itch.io/mazer"],
-    ["realm-blade", "https://bigpapaergodzillas.itch.io/realm-blade"],
-    ["hard-pill-to-swallow", "https://clovercode.itch.io/hard-pill-to-swallow"],
-  ]);
-
-  const gamesSection = page.locator("section#games");
-  await expect(gamesSection.getByRole("heading", { level: 2, name: "Games", exact: true })).toBeVisible();
-  await expect(gamesSection).toContainText("Older games on itch.io");
-  await expect(gamesSection.locator("[data-catalog-game]")).toHaveCount(3);
-  await expect(gamesSection.getByRole("link")).toHaveCount(3);
-
-  for (const game of games) {
-    const card = gamesSection.locator(`[data-catalog-game="${game.slug}"]`);
-    await expect(card).toHaveCount(1);
-    await expect(card.getByRole("heading", { level: 3, name: game.name, exact: true })).toBeVisible();
-    await expect(card.locator(".catalog-game__meta")).toHaveText(game.summary);
-    await expect(card).toContainText(game.description);
-    // The cover is a decorative name tile; the heading above carries the name for assistive tech.
-    await expect(card.locator(".catalog-game__cover")).toHaveAttribute("aria-hidden", "true");
-    await expect(card.getByRole("link")).toHaveCount(1);
-    const play = card.getByRole("link", { name: /^Play on itch\.io/ });
-    await expect(play).toHaveAttribute("href", game.href);
-    await expect(play).toContainText(game.name);
-  }
-
-  // The games are not apps: they add no launcher cards and no install claims.
-  await expect(page.locator("[data-app-launcher]")).toHaveCount(apps.length);
-  await expect(gamesSection).not.toContainText(/add to home screen|install/iu);
-  await expect(page.locator("body")).not.toContainText("Game covers are placeholders");
-
-  const developer = page.locator('section[data-catalog-developer-tool="playbook"]');
-  await expect(developer).toHaveCount(1);
-  await expect(developer).toContainText("For developers");
-  await expect(developer.getByRole("heading", { level: 2, name: "Playbook", exact: true })).toBeVisible();
-  await expect(developer).toContainText(developerTool.description);
-  await expect(developer.getByRole("link")).toHaveCount(1);
-  const viewOnGitHub = developer.getByRole("link", { name: /^View on GitHub/ });
-  await expect(viewOnGitHub).toHaveAttribute("href", "https://github.com/fawxzzy/playbook");
-  expect(developerTool.href).toBe("https://github.com/fawxzzy/playbook");
-});
-
 test("deep links on Apps and About land below the sticky site header", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   // Every section or card with an id is a deep-link target. The pinned ids keep an empty scan from passing.
   const pinned: Record<string, string[]> = {
-    "/apps": ["catalog", ...apps.map((app) => app.slug), "games"],
+    "/apps": ["catalog", ...apps.map((app) => app.slug)],
     "/about": ["experience", "education", "skills"],
   };
 
@@ -629,9 +573,9 @@ test("Wave 1 interactions retain 44px targets and reduced-motion restraint", asy
   await page.goto("/apps");
 
   const targetHeights = await page
-    .locator(".app-launcher__action, .catalog-game__link, .catalog-dev .catalog-button, .site-footer a")
+    .locator(".app-launcher__action, .site-footer a")
     .evaluateAll((elements) => elements.map((element) => element.getBoundingClientRect().height));
-  expect(targetHeights.length).toBeGreaterThan(apps.length + games.length);
+  expect(targetHeights.length).toBeGreaterThan(apps.length);
   expect(Math.min(...targetHeights)).toBeGreaterThanOrEqual(44);
 
   const motion = await page.locator(".app-launcher__action").first().evaluate((element) => {

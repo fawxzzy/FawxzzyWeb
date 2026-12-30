@@ -7,7 +7,7 @@ import { productIdentity } from "@/config/product";
 import { portfolioBio, portfolioContact } from "@/data/portfolio";
 
 // The site home (`/`): the owner's "Bio home" pick (2026-12-29). A short hello, the way to the
-// apps, and two profile links. The resume lives on `/about`, the apps and games on `/apps`.
+// apps, and two profile links. The resume lives on `/about`, the apps on `/apps`.
 export function BioHome() {
   return (
     <main className="portfolio-page app-theme-fawxzzy" id="main-content">
