@@ -18,7 +18,15 @@ const maximumHeightDrift = 0.03;
 // Per-capture exceptions where the same page is a different height on different platforms only
 // because their text hinting wraps phone-width paragraphs differently (measured: the Apps page at
 // 412px is about 6% taller on Windows than on Linux). The colour/layout signature check still applies.
-const heightDriftOverrides = Object.freeze({ "android-chromium:apps": 0.08 });
+// The Carbon About page (long resume paragraphs) measured 6 to 8.3% taller on Windows than on the
+// Linux CI runner at the four narrow targets, from the same wrapping difference; the signature check still applies.
+const heightDriftOverrides = Object.freeze({
+  "android-chromium:apps": 0.08,
+  "android-chromium:about": 0.1,
+  "iphone-webkit:about": 0.1,
+  "macos-webkit:about": 0.1,
+  "windows-chromium:about": 0.1,
+});
 const maximumMeanChannelDelta = 0.04;
 const maximumChangedCellRatio = 0.15;
 
