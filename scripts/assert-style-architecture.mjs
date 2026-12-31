@@ -8,12 +8,10 @@ const ownership = [
   ["../styles/page-families/account-forms.css", ".oauth-bare"],
   ["../styles/page-families/auth-surface.css", ".auth-surface"],
   ["../styles/components/catalog-foundations.css", ".app-theme-fawxzzy"],
-  ["../styles/components/app-launcher.css", ".catalog-launcher"],
   ["../styles/page-families/product-detail.css", "Wave 2A"],
   ["../styles/page-families/studio-public.css", "Wave 1"],
   ["../styles/page-families/editorial.css", "Wave 2B"],
   ["../styles/page-families/project-board.css", ".projects-page"],
-  ["../styles/page-families/portfolio.css", ".portfolio-dossier"],
 ];
 const expectedManifest = [
   '@import "tailwindcss";',

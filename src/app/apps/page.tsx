@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { CatalogExperience } from "@/components/catalog/catalog-experience";
+import { Apps } from "@/components/carbon/apps";
+import { carbonViewport } from "@/components/carbon/viewport";
 import { StructuredData } from "@/components/seo/structured-data";
 import { RenderFaultProbe } from "@/components/system/render-fault-probe";
 import { productIdentity } from "@/config/product";
@@ -13,6 +14,8 @@ export const metadata: Metadata = publicPageMetadata({
   path: productIdentity.appsPath,
 });
 
+export const viewport = carbonViewport;
+
 export default function AppsPage() {
   return (
     <>
@@ -21,7 +24,7 @@ export default function AppsPage() {
         data={catalogAppsStructuredData(apps)}
         id="fawxzzy-app-catalog-structured-data"
       />
-      <CatalogExperience />
+      <Apps />
       <RenderFaultProbe kind="route" />
     </>
   );
