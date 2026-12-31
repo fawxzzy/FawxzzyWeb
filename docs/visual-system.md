@@ -50,18 +50,18 @@ styles belong to the narrowest established owner:
 
 - `src/styles/foundations/` owns tokens, reset rules, and document primitives.
 - `src/styles/components/` owns cross-family site-shell and catalog primitives.
-- `src/styles/components/app-launcher.css` owns the Apps storefront: the page header,
-  the app cards (icon, name, category, tagline, facts, one Open action) and nothing
-  interactive beyond that link. Previews and the feedback dialog were retired.
+- `src/components/carbon/carbon.css` owns the "Carbon" design of Home, `/apps` and `/about`
+  (matte carbon twill field, machined slabs, lozenge LEDs, the fox badge, the etched top rail and
+  footer). It is the one stylesheet imported by a component (`chrome.tsx`), and every selector is
+  scoped with `html:has(.cb-page)`, so the other pages (account, login, legal, discover) keep the
+  base styles. The Apps cards, their one Open action and the resume sections are `cb-*` markup in
+  `src/components/carbon/{apps,about,home}.tsx`. Previews and the feedback dialog stay retired.
 - `src/styles/page-families/utility.css` owns the account page shell (layout, nav,
   footer) and the legal pages. The Auth Surface v1 card rules (`.account-auth-*`) were
   removed; every account screen now uses `auth-surface.css`.
 - `src/styles/page-families/account-forms.css` owns the account page one-viewport lock and
   the Mazer authorization loader (`.oauth-bare`). It was split out because `utility.css` is
   at its line-count cap; it loads right after it.
-- `src/styles/page-families/portfolio.css` owns the bio home (`.bio-home*`: fox tile, hello, bio,
-  action and profile links) and the About page dossier: hero, section jump links, timeline entries
-  and skills.
 - `src/styles/page-families/auth-surface.css` owns Auth Surface v2: every sign-in, account,
   recovery, status, 404 and crash screen.
 - `src/styles/page-families/product-detail.css` retains historical Fitness and Mazer
