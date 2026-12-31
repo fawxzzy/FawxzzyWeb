@@ -1,5 +1,5 @@
 // Personal copy for the home page (`/`, the short bio in `portfolioBio`) and the About page
-// (`/about`, every resume claim). The apps and games live on `/apps` (src/data/apps.ts). Owner
+// (`/about`, every resume claim). The apps live on `/apps` (src/data/apps.ts). Owner
 // decision 2026-12-29: no email and no personal location line on any public page.
 //
 // Truth rules (owner decision 2026-11-30):

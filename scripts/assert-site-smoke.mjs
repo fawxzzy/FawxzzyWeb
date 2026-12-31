@@ -1,4 +1,4 @@
-import { apps, developerTool, games } from "../src/data/apps.ts";
+import { apps } from "../src/data/apps.ts";
 import { portfolioBio, portfolioContact, portfolioExperience } from "../src/data/portfolio.ts";
 
 const catalogApps = apps.map((app) => ({
@@ -92,7 +92,7 @@ export async function assertSiteSmoke(baseUrl) {
   const appsHtml = await assertRoute(
     baseUrl,
     "/apps",
-    "Add them to your home screen",
+    "Open an app in your browser, then add it to your home screen.",
   );
   for (const app of catalogApps) {
     if (!appsHtml.includes(`href="${app.origin}"`)) {
@@ -140,30 +140,12 @@ export async function assertSiteSmoke(baseUrl) {
   if ((appsHtml.match(/data-review-placeholder=/g) ?? []).length !== 0) {
     throw new Error("The app catalog still advertises reviews that do not exist.");
   }
-  if (!appsHtml.includes("Add them to your home screen")) {
-    throw new Error("The app catalog did not render the brief installation guide.");
-  }
-  // Owner pick 2026-12-29: a Games row (older itch.io games) and a "For developers" Playbook card
-  // sit under the install steps.
-  if (!appsHtml.includes('id="games"')) {
-    throw new Error("/apps did not render the Games row.");
-  }
-  for (const game of games) {
-    if (!appsHtml.includes(`data-catalog-game="${game.slug}"`) || !appsHtml.includes(`href="${game.href}"`)) {
-      throw new Error(`/apps did not render ${game.name} with its itch.io link ${game.href}.`);
+  // Owner 2026-12-30: /apps is the three app cards only. The install-steps panel, the itch.io Games row
+  // and the Playbook developer card are gone and must not come back.
+  for (const gone of ["Add them to your home screen", "itch.io", "data-catalog-game=", "data-catalog-developer-tool=", "id=\"games\"", "catalog-install", "github.com/fawxzzy/playbook"]) {
+    if (appsHtml.includes(gone)) {
+      throw new Error(`/apps still renders removed content: ${gone}`);
     }
-  }
-  if ((appsHtml.match(/data-catalog-game=/g) ?? []).length !== games.length) {
-    throw new Error("/apps did not render exactly one card per game.");
-  }
-  if (appsHtml.includes("Game covers are placeholders")) {
-    throw new Error("/apps shipped the placeholder-cover note the owner pick left out.");
-  }
-  if (
-    !appsHtml.includes(`data-catalog-developer-tool="${developerTool.name.toLowerCase()}"`) ||
-    !appsHtml.includes(`href="${developerTool.href}"`)
-  ) {
-    throw new Error(`/apps did not render the ${developerTool.name} developer card linking ${developerTool.href}.`);
   }
   // Previews are retired as outdated: no preview or feedback controls and no preview posters.
   if (/storefront-poster|data-app-preview|data-app-feedback|<dialog\b/u.test(appsHtml)) {

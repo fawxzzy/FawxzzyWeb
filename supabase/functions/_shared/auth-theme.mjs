@@ -49,9 +49,9 @@ export const authThemes = Object.freeze({
   }),
   fitness: Object.freeze({
     id: "fitness",
-    kicker: "Fitness",
+    kicker: "Fawxzzy Fitness",
     accentRgb: "160 223 56",
-    accountLabel: "Fitness account",
+    accountLabel: "Fawxzzy Fitness account",
     iconPath: "/apps/fitness/storefront-icon.webp",
     emailIconPath: "/email/icons/fitness-192.png",
   }),

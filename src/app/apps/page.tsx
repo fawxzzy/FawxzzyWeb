@@ -9,7 +9,7 @@ import { catalogAppsStructuredData, publicPageMetadata, siteStructuredData } fro
 export const metadata: Metadata = publicPageMetadata({
   title: "Apps",
   description:
-    "Install or open Fitness, Mazer, and Fawxzzy Finance from one simple Fawxzzy apps page.",
+    "Install or open Fawxzzy Fitness, Mazer, and Fawxzzy Finance from one simple Fawxzzy apps page.",
   path: productIdentity.appsPath,
 });
 
