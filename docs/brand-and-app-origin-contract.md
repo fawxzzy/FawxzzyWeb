@@ -18,8 +18,13 @@ The July 18, 2026 Fawxzzy visual standard has two roles:
 - `public/brand/fawxzzy-banner-v2.png` is the versioned horizontal public banner synchronized
   from the approved Socials OS `fawxzzy-x-header-1500x500-v2.png` derivative. The versioned URL
   prevents an older cached banner from surviving a visual-standard update.
-- `public/brand/fawxzzy-wolf.png` is the square fox icon, suitable for avatars, app icon derivatives,
-  and compact brand placements.
+- `public/brand/fawxzzy-fox.png` is the Fawxzzy fox master (1254x1254 RGBA, transparent background,
+  sha256 pinned in `scripts/render-fox-assets.mjs`), the website family icon from 2026-12-30 at
+  Zac's direction. Every favicon, apple-touch, PWA, email-header and link-preview image is rendered
+  from it by `node scripts/render-fox-assets.mjs` (`--check` re-renders and compares decoded pixels;
+  `tests/fox-assets.test.mjs` runs that check). The older `fawxzzy-wolf.png` stays on disk,
+  unreferenced, until it is removed in a separate change. Individual app icons (Mazer, Fitness,
+  Finance) are not part of this and keep coming from their own repos.
 
 These are synchronized public outputs, not an excuse to create a second canonical icon inside an
 application owner lane. The source record, output hashes, profile-rollout boundary, and trailer

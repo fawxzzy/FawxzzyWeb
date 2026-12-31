@@ -3,7 +3,7 @@
 ## Product direction
 
 Fawxzzy is presented as an independent product studio and creator ecosystem.
-The public experience keeps the black-green canvas, sage accent, wolf identity,
+The public experience keeps the black-green canvas, sage accent, fox identity,
 and ambient background while using composition and product proof—not extra
 decoration—to establish hierarchy.
 
@@ -21,7 +21,7 @@ page families:
 Wave 1 established the catalog family; its brand-and-marketing family (the Home route) was
 retired when the Home page was removed on 2026-11-13. The portfolio family (the 2026-11-30
 portfolio home, split on 2026-12-29 into the bio home at `/` and the About page at `/about`) is a new
-family, not a return of that storefront. The bio home is one short hello beside the wolf (above it
+family, not a return of that storefront. The bio home is one short hello beside the fox (above it
 on a phone); About keeps the narrow (45rem) Dossier reading column. Both sit on the shared ambient
 background and use only the shared site nav, `catalog-button` and (on About) `surface-panel`
 primitives, with content owned by `src/data/portfolio.ts`. The retired Wave 2A product-detail and
@@ -59,7 +59,7 @@ styles belong to the narrowest established owner:
 - `src/styles/page-families/account-forms.css` owns the account page one-viewport lock and
   the Mazer authorization loader (`.oauth-bare`). It was split out because `utility.css` is
   at its line-count cap; it loads right after it.
-- `src/styles/page-families/portfolio.css` owns the bio home (`.bio-home*`: wolf tile, hello, bio,
+- `src/styles/page-families/portfolio.css` owns the bio home (`.bio-home*`: fox tile, hello, bio,
   action and profile links) and the About page dossier: hero, section jump links, timeline entries
   and skills.
 - `src/styles/page-families/auth-surface.css` owns Auth Surface v2: every sign-in, account,
@@ -182,7 +182,7 @@ new current owner decision. Do not invent legal, support, or social destinations
 - Every interactive surface needs a visible keyboard focus state.
 - Normal text must meet WCAG AA contrast.
 - Trailer players have an accessible name, captions, native controls, and a
-  keyboard-operable explicit play action; decorative wolf marks remain hidden.
+  keyboard-operable explicit play action; decorative fox marks remain hidden.
 - `prefers-reduced-motion` removes ambient animation, product lift, navigation
   transitions, and nonessential button movement.
 - No essential information or action may depend on hover.

@@ -24,7 +24,7 @@ export function SiteNav({ current }: SiteNavProps) {
             aria-hidden="true"
             className="site-nav__mark"
             height={800}
-            src="/brand/fawxzzy-wolf.png"
+            src="/brand/fawxzzy-fox.png"
             unoptimized
             width={800}
           />

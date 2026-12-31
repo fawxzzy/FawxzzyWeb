@@ -22,7 +22,7 @@ The icon is the only image. It is an absolute https URL on the account host, `ht
 
 | App | File | Source | sha256 |
 | --- | --- | --- | --- |
-| Fawxzzy (website) | `public/email/icons/website-192.png` | FawxzzyWeb `public/app/icon-192.png` | `706fbaae6ed1f82d736b03f8d334246257c7c2ad12d8d2edb4b2ca4a37525018` |
+| Fawxzzy (website) | `public/email/icons/website-192.png` | FawxzzyWeb `public/app/icon-192.png` | `f768c796a32cb50f1b83e6c898fefaa92a795fe718b5ed92f3cadfc1e946da44` |
 | Fitness | `public/email/icons/fitness-192.png` | fawxzzy-fitness main `public/app/icon-192.png` (same bytes as `https://fitness.fawxzzy.com/app/icon-192.png`) | `558f4236982b7d81b37e9beebebbab6de990ba5c4f8e1326686d56ac1f387b84` |
 | Mazer | `public/email/icons/mazer-192.png` | mazer main `public/icons/icon-192.png` (same bytes as `https://mazer.fawxzzy.com/icons/icon-192.png`) | `e59d7b6cc68fd3912859c65b336d41f05497e9c1b3567ae80c42ba376a8c4b5a` |
 | Fawxzzy Finance | `public/email/icons/finance-192.png` | rendered in this repo by `scripts/render-finance-icon.mjs` from the pinned icon v2 (`brand/source/fawxzzy-finance-icon-v2.png`, sha256 `f8f48ea6...8d92`): rounded-tile alpha, defringed, lanczos3 downscale only; pins in `scripts/finance-icon-v2.pins.json`; the portal sign-in screen shows the same render from `public/apps/finance/storefront-icon.webp` (384 px) | `542add03343a19cb144bbfa363036f569d2b5793988323589b2fe3af61a1a55a` |

@@ -53,7 +53,7 @@ export async function assertSiteSmoke(baseUrl) {
     "Software Engineer",
     portfolioBio.headline,
     portfolioBio.byline,
-    "/brand/fawxzzy-wolf.png",
+    "/brand/fawxzzy-fox.png",
     `href="${portfolioContact.linkedin.href}"`,
     `href="${portfolioContact.github.href}"`,
     'id="fawxzzy-person-structured-data"',

@@ -425,7 +425,7 @@ test("emails carry exactly one image (the app icon) and no webfonts, trackers or
 // Byte-exact copies of each app's own branding output (AGENTS.md: no repo-owned canonical icons).
 // A rebrand updates the source app first, then re-copies here and updates the hash.
 const EMAIL_ICON_SOURCES = {
-  website: { source: "FawxzzyWeb public/app/icon-192.png", sha256: "706fbaae6ed1f82d736b03f8d334246257c7c2ad12d8d2edb4b2ca4a37525018" },
+  website: { source: "FawxzzyWeb public/app/icon-192.png", sha256: "f768c796a32cb50f1b83e6c898fefaa92a795fe718b5ed92f3cadfc1e946da44" },
   fitness: { source: "fawxzzy-fitness public/app/icon-192.png", sha256: "558f4236982b7d81b37e9beebebbab6de990ba5c4f8e1326686d56ac1f387b84" },
   mazer: { source: "mazer public/icons/icon-192.png", sha256: "e59d7b6cc68fd3912859c65b336d41f05497e9c1b3567ae80c42ba376a8c4b5a" },
   finance: { source: "FawxzzyWeb scripts/render-finance-icon.mjs (192 px rounded-tile PNG from the pinned Finance icon v2)", sha256: "542add03343a19cb144bbfa363036f569d2b5793988323589b2fe3af61a1a55a" },
@@ -487,7 +487,7 @@ test("icons: separate portal icons per skin, pinned (Mazer fox, Fitness fox, Faw
   const { createHash } = await import("node:crypto");
   const { existsSync } = await import("node:fs");
   const PORTAL_ICON_SHA256 = {
-    website: "706fbaae6ed1f82d736b03f8d334246257c7c2ad12d8d2edb4b2ca4a37525018",
+    website: "f768c796a32cb50f1b83e6c898fefaa92a795fe718b5ed92f3cadfc1e946da44",
     fitness: "68ea981e132b52b38a8cf56a9c931361881a52b19cb302eedc7502448f82a23e",
     mazer: "81b95441459a5b02a7b471e9d659cfc369e39bdb8ff1e0a16ea5d71b9064b77d",
     // The Fawxzzy Finance icon v2 (public/apps/finance/storefront-icon.webp, the 384 px storefront render from

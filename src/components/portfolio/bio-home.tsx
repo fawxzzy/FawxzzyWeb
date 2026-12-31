@@ -35,7 +35,7 @@ export function BioHome() {
               fetchPriority="high"
               height={800}
               loading="eager"
-              src="/brand/fawxzzy-wolf.png"
+              src="/brand/fawxzzy-fox.png"
               unoptimized
               width={800}
             />

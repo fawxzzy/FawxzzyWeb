@@ -244,7 +244,7 @@ test("the home page is the bio: wolf, hello, name line, two-line bio, apps butto
 
   // The wolf is decorative (the heading and the name line carry the meaning) and it loads.
   const wolf = bio.locator(".bio-home__wolf img");
-  await expect(wolf).toHaveAttribute("src", /\/brand\/fawxzzy-wolf\.png$/);
+  await expect(wolf).toHaveAttribute("src", /\/brand\/fawxzzy-fox\.png$/);
   await expect(wolf).toHaveAttribute("alt", "");
   await expect
     .poll(() => wolf.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0))
