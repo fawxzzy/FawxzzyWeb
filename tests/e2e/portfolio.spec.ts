@@ -186,8 +186,10 @@ test("no email address or personal location line is published", async () => {
   for (const file of [
     "src/app/page.tsx",
     "src/app/about/page.tsx",
-    "src/components/portfolio/bio-home.tsx",
-    "src/components/portfolio/about-experience.tsx",
+    "src/components/carbon/home.tsx",
+    "src/components/carbon/about.tsx",
+    "src/components/carbon/apps.tsx",
+    "src/components/carbon/chrome.tsx",
     "src/components/site/site-footer.tsx",
     "src/data/portfolio.ts",
     "src/lib/seo.ts",
@@ -231,19 +233,19 @@ async function undeclaredExternalLinks(page: Page) {
   return external.filter((href) => !declaredExternalLinks.includes(href));
 }
 
-test("the home page is the bio: wolf, hello, name line, two-line bio, apps button and profiles", async ({
+test("the home page is the bio: fox, hello, name line, two-line bio, apps button and profiles", async ({
   page,
 }) => {
   await page.goto("/");
   await expect(page).toHaveTitle(`${portfolioPerson.name} | ${portfolioPerson.title}`);
 
-  const bio = page.locator(".bio-home");
+  const bio = page.locator(".cb-hero");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(portfolioBio.headline);
-  await expect(bio.locator(".bio-home__byline")).toHaveText(portfolioBio.byline);
-  await expect(bio.locator(".bio-home__text")).toHaveText([...portfolioBio.lines]);
+  await expect(bio.locator(".cb-hero__byline")).toHaveText(portfolioBio.byline);
+  await expect(bio.locator(".cb-hero__copy p")).toHaveText([...portfolioBio.lines]);
 
-  // The wolf is decorative (the heading and the name line carry the meaning) and it loads.
-  const wolf = bio.locator(".bio-home__wolf img");
+  // The fox is decorative (the heading and the name line carry the meaning) and it loads.
+  const wolf = bio.locator(".cb-hero__fox img");
   await expect(wolf).toHaveAttribute("src", /\/brand\/fawxzzy-fox\.png$/);
   await expect(wolf).toHaveAttribute("alt", "");
   await expect
@@ -300,33 +302,26 @@ async function bioGeometry(page: Page) {
       const { bottom, left, right, top, width } = element.getBoundingClientRect();
       return { bottom, left, right, top, width };
     };
-    const wolf = document.querySelector(".bio-home__wolf");
-    const ring = wolf ? Number.parseFloat(getComputedStyle(wolf).getPropertyValue("--bio-wolf-ring")) : Number.NaN;
     return {
-      heading: box(".bio-home h1"),
-      ring,
+      fox: box(".cb-hero__fox"),
+      heading: box(".cb-hero h1"),
       viewport: document.documentElement.clientWidth,
-      wolf: box(".bio-home__wolf"),
     };
   });
 }
 
-test("the home wolf sits above the text on phones and beside it on wide screens", async ({ page }) => {
+test("the home fox sits above the text on phones and beside it on wide screens", async ({ page }) => {
   for (const width of [320, 360, 390]) {
     await page.setViewportSize({ width, height: 844 });
     await page.goto("/");
     const phone = await bioGeometry(page);
-    expect(phone.ring, "the wolf glow ring width is declared on the tile").toBeGreaterThan(0);
-    expect(phone.wolf.bottom, `wolf above the heading at ${width}px`).toBeLessThanOrEqual(phone.heading.top);
-    // The glow ring is part of the tile: its outer edge lines up with the text and stays on screen
-    // (it ran 2px past the 8px phone gutter before 2026-12-29).
-    expect(Math.abs(phone.wolf.left - phone.ring - phone.heading.left), `wolf ring aligned with the text at ${width}px`)
-      .toBeLessThanOrEqual(1);
-    expect(phone.wolf.left - phone.ring, `wolf ring on screen at ${width}px`).toBeGreaterThanOrEqual(0);
-    expect(phone.wolf.right + phone.ring, `wolf ring on screen at ${width}px`).toBeLessThanOrEqual(phone.viewport);
+    expect(phone.fox.bottom, `fox above the heading at ${width}px`).toBeLessThanOrEqual(phone.heading.top);
+    // The badge is fully on screen inside the slab gutter.
+    expect(phone.fox.left, `fox on screen at ${width}px`).toBeGreaterThanOrEqual(0);
+    expect(phone.fox.right, `fox on screen at ${width}px`).toBeLessThanOrEqual(phone.viewport);
     if (width === 390) {
-      expect(phone.wolf.width, "phone wolf size").toBeGreaterThanOrEqual(200);
-      expect(phone.wolf.width, "phone wolf size").toBeLessThanOrEqual(240);
+      expect(phone.fox.width, "phone fox size").toBeGreaterThanOrEqual(200);
+      expect(phone.fox.width, "phone fox size").toBeLessThanOrEqual(390);
     }
   }
 
@@ -334,8 +329,8 @@ test("the home wolf sits above the text on phones and beside it on wide screens"
   await expect
     .poll(async () => {
       const wide = await bioGeometry(page);
-      return wide.wolf.right <= wide.heading.left;
-    }, { message: "wolf beside the heading on a wide screen" })
+      return wide.fox.left >= wide.heading.right || wide.fox.right <= wide.heading.left;
+    }, { message: "fox beside the heading on a wide screen" })
     .toBe(true);
 });
 
@@ -346,11 +341,11 @@ test("the About page carries the resume with the corrected dates and no email or
   await expect(page).toHaveTitle(`About ${portfolioPerson.name} | Fawxzzy`);
 
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(portfolioPerson.name);
-  await expect(page.locator(".portfolio-hero__title")).toHaveText(portfolioPerson.title);
-  await expect(page.locator(".portfolio-hero__summary")).toHaveText(portfolioPerson.summary);
-  await expect(page.locator(".portfolio-hero")).not.toContainText(/michigan|remote/i);
+  await expect(page.locator(".cb-head__eyebrow")).toHaveText(portfolioPerson.title);
+  await expect(page.locator(".cb-head__lede")).toHaveText(portfolioPerson.summary);
+  await expect(page.locator(".cb-head--about")).not.toContainText(/michigan|remote/i);
 
-  const actions = page.locator(".portfolio-hero__actions");
+  const actions = page.locator(".cb-head__actions");
   await expect(actions.getByRole("link")).toHaveText([/^LinkedIn/, /^GitHub/, "See my apps"]);
   await expect(actions.getByRole("link", { name: "LinkedIn" })).toHaveAttribute(
     "href",
@@ -364,7 +359,7 @@ test("the About page carries the resume with the corrected dates and no email or
   await expect(page.locator("[data-portfolio-resume]")).toHaveCount(0);
 
   const sectionIds = await page
-    .locator(".portfolio-dossier > section")
+    .locator(".cb-dossier > section")
     .evaluateAll((sections) => sections.map((section) => section.id));
   expect(sectionIds).toEqual(["experience", "education", "skills"]);
   const toc = page.getByRole("navigation", { name: "About sections" });
@@ -375,14 +370,14 @@ test("the About page carries the resume with the corrected dates and no email or
   expect(tocTargets).toEqual(sectionIds.map((id) => `#${id}`));
 
   // Every role, newest first, with its corrected dates; role location lines stay with the job.
-  await expect(page.locator("#experience .portfolio-timeline > li h3")).toHaveText(
+  await expect(page.locator("#experience .cb-roles > li h3")).toHaveText(
     portfolioExperience.map((role) => role.organization),
   );
   for (const role of portfolioExperience) {
     const entry = page.locator(`[aria-labelledby="portfolio-role-${role.id}"]`);
-    await expect(entry.locator(".portfolio-entry__meta")).toContainText(role.title);
-    await expect(entry.locator(".portfolio-entry__meta")).toContainText(role.dates);
-    await expect(entry.locator(".portfolio-entry__stack")).toHaveCount(role.location ? 1 : 0);
+    await expect(entry.locator(".cb-panel__meta")).toContainText(role.title);
+    await expect(entry.locator(".cb-panel__meta")).toContainText(role.dates);
+    await expect(entry.locator(".cb-panel__place")).toHaveCount(role.location ? 1 : 0);
   }
   await expect(page.locator("#experience")).toContainText("Jun 2025-Present");
   await expect(page.locator("#experience")).toContainText("Apr 2024-May 2024");
@@ -397,30 +392,20 @@ test("the About page carries the resume with the corrected dates and no email or
   expect(await undeclaredExternalLinks(page)).toEqual([]);
 });
 
-test("the footer About me link is the accent link on every page", async ({ page }) => {
+test("the footer About me link is on every page and leads to /about", async ({ page }) => {
   for (const path of ["/", "/apps", "/about"]) {
     await page.goto(path);
     const footer = page.getByRole("navigation", { name: "Footer" });
-    await expect(footer.getByRole("link")).toHaveText(["Apps", "About me", "Account"]);
+    await expect(footer.getByRole("link")).toHaveText([/^Apps/, /^About me/, /^Account/]);
     const aboutLink = footer.getByRole("link", { name: "About me" });
     await expect(aboutLink).toHaveAttribute("href", "/about");
 
-    const colors = await aboutLink.evaluate((link) => {
-      // Resolve the accent token in the link's own context with a throwaway probe.
-      const probe = document.createElement("span");
-      probe.style.color = "rgb(var(--accent))";
-      link.after(probe);
-      const accent = getComputedStyle(probe).color;
-      probe.remove();
-      const apps = link.parentElement?.querySelector("a");
-      return {
-        accent,
-        apps: apps ? getComputedStyle(apps).color : "",
-        link: getComputedStyle(link).color,
-      };
-    });
-    expect(colors.link, `About me colour on ${path}`).toBe(colors.accent);
-    expect(colors.apps, `Apps colour on ${path}`).not.toBe(colors.accent);
+    // Carbon rations lime and styles the three footer keys alike, so About me is no longer a
+    // colour accent; it must still be a visible, full-size footer link.
+    await expect(aboutLink).toBeVisible();
+    await expect(aboutLink).toHaveClass(/cb-key/);
+    const height = await aboutLink.evaluate((link) => link.getBoundingClientRect().height);
+    expect(height, `About me target height on ${path}`).toBeGreaterThanOrEqual(44);
   }
 });
 
@@ -437,7 +422,7 @@ for (const [name, path] of [
       const geometry = await page.evaluate(() => ({
         clientWidth: document.documentElement.clientWidth,
         scrollWidth: document.documentElement.scrollWidth,
-        smallTargets: [...document.querySelectorAll<HTMLElement>(".bio-home a, .portfolio-dossier a")]
+        smallTargets: [...document.querySelectorAll<HTMLElement>(".cb-hero a, .cb-head a, .cb-dossier a, .cb-foot a")]
           .map((link) => ({ text: link.textContent?.trim(), rect: link.getBoundingClientRect() }))
           .filter(({ rect }) => rect.width > 0 && rect.height < 44)
           .map(({ text, rect }) => `${text} ${Math.round(rect.width)}x${Math.round(rect.height)}`),

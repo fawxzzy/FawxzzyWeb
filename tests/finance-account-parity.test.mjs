@@ -146,7 +146,7 @@ test("auth status screens: every experience context has an icon", () => {
 test("catalog: the apps page copy and Finance card name Finance and its account", () => {
   assert.match(read("src/app/apps/page.tsx"), /Fitness, Mazer, and Fawxzzy Finance/u);
   // The install-steps panel was removed from /apps (owner 2026-12-30): the catalog is the three apps only.
-  assert.doesNotMatch(read("src/components/catalog/catalog-experience.tsx"), /Open Fitness, Mazer, or Finance first/u);
+  assert.doesNotMatch(read("src/components/carbon/apps.tsx"), /Open Fitness, Mazer, or Finance first/u);
   const finance = apps.find((app) => app.slug === "finance");
   assert.ok(finance, "Finance is in the catalog");
   assert.equal(finance.origin.current, oauth.oauthApps.finance.origin);

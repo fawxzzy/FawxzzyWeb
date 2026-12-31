@@ -25,7 +25,10 @@ async function assertRoute(baseUrl, path, expectedText) {
 function assertFooterLinks(html, path) {
   const footerHtml = html.slice(html.indexOf('aria-label="Footer"'));
   const footerNavHtml = footerHtml.slice(0, footerHtml.indexOf("</nav>"));
-  const footerLinks = [...footerNavHtml.matchAll(/<a [^>]*>([^<]*)<\/a>/g)].map((match) => match[1]);
+  // Link text is read without the aria-hidden arrow glyph the Carbon keys carry.
+  const footerLinks = [...footerNavHtml.matchAll(/<a [^>]*>([\s\S]*?)<\/a>/g)].map((match) =>
+    match[1].replace(/<span[^>]*aria-hidden="true"[^>]*>[^<]*<\/span>/g, "").replace(/<[^>]+>/g, "").trim(),
+  );
   if (JSON.stringify(footerLinks) !== JSON.stringify(["Apps", "About me", "Account"])) {
     throw new Error(`The shared footer on ${path} exposed unexpected links: ${footerLinks.join(", ")}.`);
   }
@@ -51,7 +54,6 @@ export async function assertSiteSmoke(baseUrl) {
   }
   for (const required of [
     "Software Engineer",
-    portfolioBio.headline,
     portfolioBio.byline,
     "/brand/fawxzzy-fox.png",
     `href="${portfolioContact.linkedin.href}"`,
@@ -62,8 +64,15 @@ export async function assertSiteSmoke(baseUrl) {
       throw new Error(`The bio home is missing ${required}.`);
     }
   }
-  const seeMyApps = rootHtml.match(/<a\b[^>]*>See my apps<\/a>/);
-  if (!seeMyApps || !seeMyApps[0].includes('href="/apps"')) {
+  // The headline is split across spans (the lime underline sits on "apps and games"), so read its text, not its markup.
+  const visibleText = rootHtml.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+  if (!visibleText.includes(portfolioBio.headline.replace(/\s+/g, " "))) {
+    throw new Error(`The bio home is missing ${portfolioBio.headline}.`);
+  }
+  const seeMyApps = [...rootHtml.matchAll(/<a\b[^>]*>[\s\S]*?<\/a>/g)]
+    .map((match) => match[0])
+    .find((anchor) => anchor.replace(/<[^>]+>/g, "").trim().startsWith("See my apps"));
+  if (!seeMyApps || !seeMyApps.includes('href="/apps"')) {
     throw new Error("The bio home did not link See my apps to /apps.");
   }
   for (const retired of [
