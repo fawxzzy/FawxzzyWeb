@@ -72,7 +72,6 @@ export function CbNav({ current }: { current: Current }) {
             Apps
           </StaticLink>
           <OwnerProjectsLink current={false} />
-          <StaticLink href={accountUrls.account}>Account</StaticLink>
         </div>
       </nav>
     </div>
@@ -99,8 +98,8 @@ export function CbFooter() {
                   →
                 </span>
               </StaticLink>
-              <StaticLink className="cb-key" href={accountUrls.account}>
-                <span>Account</span>
+              <StaticLink className="cb-key cb-key--quiet" href={accountUrls.account}>
+                <span>Manage account</span>
                 <span aria-hidden="true" className="cb-arrow">
                   →
                 </span>

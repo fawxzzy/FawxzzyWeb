@@ -170,10 +170,10 @@ below the fold; planned Mazer imagery must say `Preview`, `In development`, and
 
 The shared primary navigation is sticky, preserves one active destination, and
 keeps 44px targets at 320px and wider. It links Home (the bio home), Apps, the
-owner-only Projects board when signed in as the owner, and Account. Account entry points live in the footer
-during this wave so the narrow primary navigation remains uncluttered.
+owner-only Projects board when signed in as the owner. Account is not in the primary
+navigation (owner 2026-12-31); the only entry point is the footer link "Manage account".
 
-The current footer uses only Apps, About me and Account. Home, Newsletter, build-log,
+The current footer uses only Apps, About me and Manage account. Home, Newsletter, build-log,
 Discover, and retired social destinations must not return to the footer without a
 new current owner decision. Do not invent legal, support, or social destinations.
 

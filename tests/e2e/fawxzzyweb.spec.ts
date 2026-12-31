@@ -28,7 +28,7 @@ test("visual-system documentation keeps Newsletter historical only", async () =>
   expect(visualSystem).toContain("## Historical editorial template");
   expect(visualSystem).toContain("`/newsletter` is intentionally\nabsent and returns 404");
   expect(visualSystem).toContain("immutable comparison evidence");
-  expect(visualSystem).toContain("The current footer uses only Apps, About me and Account");
+  expect(visualSystem).toContain("The current footer uses only Apps, About me and Manage account");
   expect(visualSystem).toContain(
     "Wave 2B editorial families remain historical provenance only",
   );
@@ -180,17 +180,14 @@ test("the shared shell links Home and Apps and has no social-profile surface", a
     "href",
     "/apps",
   );
-  await expect(primaryNav.getByRole("link", { name: "Account", exact: true })).toHaveAttribute(
-    "href",
-    "https://account.fawxzzy.com/account",
-  );
+  await expect(primaryNav.getByRole("link", { name: "Account" })).toHaveCount(0);
   await expect(primaryNav.locator('a[aria-current="page"]')).toHaveCount(1);
 
   const footer = page.getByRole("navigation", { name: "Footer" });
-  await expect(footer.getByRole("link")).toHaveText([/^Apps/, /^About me/, /^Account/]);
+  await expect(footer.getByRole("link")).toHaveText([/^Apps/, /^About me/, /^Manage account/]);
   await expect(footer.getByRole("link", { name: "About me" })).toHaveAttribute("href", "/about");
   await expect(footer.getByRole("link", { name: "About me" })).toHaveClass(/cb-key/);
-  await expect(footer.getByRole("link", { name: "Account" })).toHaveAttribute(
+  await expect(footer.getByRole("link", { name: "Manage account" })).toHaveAttribute(
     "href",
     "https://account.fawxzzy.com/account",
   );
@@ -1027,7 +1024,7 @@ test("primary navigation adapts without clipping from 320px through desktop", as
 // 2026-12-08: the owner's fourth tab (Projects) wrapped under the brand at 320 and 360px once the live
 // "N online" count was showing. The count only renders on production origins, so this test stands the
 // live markup in (the same markup `presence-counter.tsx` renders) and requires one row of four tabs.
-test("owner navigation keeps Home, Apps, Projects and Account on one row at phone widths", async ({
+test("owner navigation keeps Home, Apps and Projects on one row at phone widths", async ({
   context,
   baseURL,
   page,
@@ -1061,7 +1058,6 @@ test("owner navigation keeps Home, Apps, Projects and Account on one row at phon
       "Home",
       "Apps",
       "Projects",
-      "Account",
     ]);
     expect(new Set(rows.links.map((link) => link.top)).size, `one row at ${width}px`).toBe(1);
     // The Carbon rail puts the four tabs on a row of their own under the brand on phones: clear of the brand
@@ -1070,7 +1066,7 @@ test("owner navigation keeps Home, Apps, Projects and Account on one row at phon
       rows.links[0].left >= rows.lead || rows.links[0].top >= Math.floor(rows.leadBottom),
       `tabs clear the brand at ${width}px`,
     ).toBe(true);
-    expect(rows.links[3].right, `tabs inside the nav at ${width}px`).toBeLessThanOrEqual(rows.navRight);
+    expect(rows.links[2].right, `tabs inside the nav at ${width}px`).toBeLessThanOrEqual(rows.navRight);
     const scroll = await page.evaluate(() => ({
       client: document.documentElement.clientWidth,
       scroll: document.documentElement.scrollWidth,

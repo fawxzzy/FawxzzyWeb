@@ -21,7 +21,7 @@ async function assertRoute(baseUrl, path, expectedText) {
   return html;
 }
 
-// Owner pick 2026-12-29: the footer is Apps, About me, Account on every page.
+// Owner pick 2026-12-29: the footer is Apps, About me, Manage account on every page.
 function assertFooterLinks(html, path) {
   const footerHtml = html.slice(html.indexOf('aria-label="Footer"'));
   const footerNavHtml = footerHtml.slice(0, footerHtml.indexOf("</nav>"));
@@ -29,7 +29,7 @@ function assertFooterLinks(html, path) {
   const footerLinks = [...footerNavHtml.matchAll(/<a [^>]*>([\s\S]*?)<\/a>/g)].map((match) =>
     match[1].replace(/<span[^>]*aria-hidden="true"[^>]*>[^<]*<\/span>/g, "").replace(/<[^>]+>/g, "").trim(),
   );
-  if (JSON.stringify(footerLinks) !== JSON.stringify(["Apps", "About me", "Account"])) {
+  if (JSON.stringify(footerLinks) !== JSON.stringify(["Apps", "About me", "Manage account"])) {
     throw new Error(`The shared footer on ${path} exposed unexpected links: ${footerLinks.join(", ")}.`);
   }
   if (!footerNavHtml.includes('href="/about"')) {

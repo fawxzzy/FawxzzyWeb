@@ -1187,11 +1187,9 @@ test("public navigation exposes the shared account host without duplicating auth
   );
   // Projects is the owner's private tab: a signed-out visitor never sees it.
   await expect(navigation.getByRole("link", { name: "Projects", exact: true })).toHaveCount(0);
-  await expect(navigation.getByRole("link", { name: "Account", exact: true })).toHaveAttribute(
-    "href",
-    accountUrls.account,
-  );
-  await expect(navigation.locator("a")).toHaveCount(4);
+  // The top nav is Home + Apps only (owner 2026-12-31); account deletion stays reachable from the footer.
+  await expect(navigation.getByRole("link", { name: "Account" })).toHaveCount(0);
+  await expect(navigation.locator("a")).toHaveCount(3);
 });
 
 test("login accepts a legacy short password and maps adapter errors safely", async ({ browserName, page }) => {

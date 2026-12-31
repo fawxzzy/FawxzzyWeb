@@ -396,7 +396,7 @@ test("the footer About me link is on every page and leads to /about", async ({ p
   for (const path of ["/", "/apps", "/about"]) {
     await page.goto(path);
     const footer = page.getByRole("navigation", { name: "Footer" });
-    await expect(footer.getByRole("link")).toHaveText([/^Apps/, /^About me/, /^Account/]);
+    await expect(footer.getByRole("link")).toHaveText([/^Apps/, /^About me/, /^Manage account/]);
     const aboutLink = footer.getByRole("link", { name: "About me" });
     await expect(aboutLink).toHaveAttribute("href", "/about");
 

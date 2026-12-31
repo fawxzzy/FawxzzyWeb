@@ -11,7 +11,7 @@ export function SiteFooter() {
         <StaticLink className="site-footer__accent" href="/about">
           About me
         </StaticLink>
-        <StaticLink href={accountUrls.account}>Account</StaticLink>
+        <StaticLink href={accountUrls.account}>Manage account</StaticLink>
       </nav>
 
       <div className="site-footer__closing">
