@@ -240,6 +240,35 @@ test("carbon: the email frame colors equal the Carbon site tokens in carbon.css 
   }
 });
 
+test("carbon: portal default accent is Carbon lime on every account surface; per-app accents unchanged (2026-12-31)", async () => {
+  const carbon = await readFile(new URL("../src/components/carbon/carbon.css", import.meta.url), "utf8");
+  const lime = carbon.match(/--cb-lime:\s*(#[0-9a-fA-F]{6});/)[1].toLowerCase();
+  const triplet = [1, 3, 5].map((i) => parseInt(lime.slice(i, i + 2), 16)).join(" ");
+  // The default theme the portal passes as --auth-accent (src/config/account.ts reads it from here).
+  assert.equal(rgbTripletToHex(authThemes.website.accentRgb), lime, "authThemes.website.accentRgb is --cb-lime");
+  const surface = await readFile(new URL("../src/styles/page-families/auth-surface.css", import.meta.url), "utf8");
+  // The CSS fallback when no --auth-accent is set (error and not-found pages) and the default page glow.
+  assert.match(surface, new RegExp(String.raw`--ac: var\(--auth-accent, ${triplet}\);`), "auth-surface fallback is lime");
+  assert.match(surface, new RegExp(String.raw`:has\(\.auth-surface\),\s*\.system-page:has\(\.auth-surface\) \{\s*background: radial-gradient\([^;]*rgb\(${triplet} / 0\.16\)`), "default page glow is lime");
+  // Regression for the pattern: no sage default left on the account surfaces or in the shared theme.
+  for (const file of [
+    "src/styles/page-families/auth-surface.css",
+    "src/styles/page-families/account-forms.css",
+    "src/config/account.ts",
+    "supabase/functions/_shared/auth-theme.mjs",
+  ]) {
+    const text = await readFile(new URL(`../${file}`, import.meta.url), "utf8");
+    assert.doesNotMatch(text.replace(/\/\*[\s\S]*?\*\/|^\s*\*.*$/gm, ""), /147[ ,]+184[ ,]+148|#93b894/i, `${file} still carries the sage default`);
+  }
+  // Only the default moved: the app skins keep their own accents.
+  assert.equal(authThemes.fitness.accentRgb, "160 223 56");
+  assert.equal(authThemes.mazer.accentRgb, "53 238 224");
+  assert.equal(authThemes.finance.accentRgb, "179 237 55");
+  // Contrast on the portal: dark button label on the lime fill, lime text and focus ring on the default base.
+  assert.ok(contrast("#04100a", lime) >= 4.5, "portal button label on lime");
+  assert.ok(contrast(lime, "#07100d") >= 4.5, "lime link/kicker text on the default base");
+});
+
 test("carbon: every email is the flat Carbon slab (no pill, no accent-washed card, LED beside the kicker)", () => {
   for (const [id, theme] of Object.entries(authThemes)) {
     const [message] = planMessages(hookPayload({ email_data: { redirect_to: accountRecoveryUrl(id) } }), { supabaseUrl: SUPABASE_URL });

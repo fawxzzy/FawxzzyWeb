@@ -61,16 +61,15 @@ export const authEmailCarbon = Object.freeze({
  * `emailIconPath` forever, so never rename or delete those files. Finance
  * accent (179 237 55) is the lime ring of its icon v2 (#b3ed37, the Finance app's own measured lime).
  *
- * `emailAccentRgb` (optional) overrides the accent in emails only. The default Fawxzzy email uses
- * the Carbon site lime (`--cb-lime` #c8f818, the fox's eyes) since 2026-12-31; the portal
- * sign-in screens keep `accentRgb` until the owner picks to recolor them too.
+ * `emailAccentRgb` (optional) overrides the accent in emails only; no theme sets it today. The
+ * default Fawxzzy theme uses the Carbon site lime (`--cb-lime` #c8f818, the fox's eyes) in emails
+ * (since 2026-12-31) and on the portal sign-in screens (since 2026-12-31, was sage 147 184 148).
  */
 export const authThemes = Object.freeze({
   website: Object.freeze({
     id: "website",
     kicker: "Fawxzzy",
-    accentRgb: "147 184 148",
-    emailAccentRgb: "200 248 24",
+    accentRgb: "200 248 24",
     accountLabel: "Fawxzzy account",
     iconPath: "/app/icon-192.png",
     emailIconPath: "/email/icons/website-192.png",

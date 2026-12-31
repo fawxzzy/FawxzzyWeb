@@ -241,5 +241,5 @@ test("same class: the three other app email/portal icons are not touched by this
   for (const id of ["website", "fitness", "mazer"]) assert.notEqual(authThemes[id].accentRgb, authThemes.finance.accentRgb, id);
   assert.equal(authThemes.fitness.accentRgb, "160 223 56");
   assert.equal(authThemes.mazer.accentRgb, "53 238 224");
-  assert.equal(authThemes.website.accentRgb, "147 184 148");
+  assert.equal(authThemes.website.accentRgb, "200 248 24", "default is Carbon lime since 2026-12-31");
 });

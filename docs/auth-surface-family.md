@@ -45,7 +45,7 @@ The family requires 44px minimum interactive targets, visible keyboard focus, no
 ### FawxzzyWeb
 
 - Product marker: `Fawxzzy`.
-- Background: Fawxzzy fox-brand charcoal, sage, and soft neutral light fields.
+- Background: Fawxzzy fox-brand charcoal with the Carbon lime accent (`--cb-lime` #c8f818, `authThemes.website.accentRgb` 200 248 24; sage 147 184 148 until 2026-12-31), and soft neutral light fields.
 - Desktop and mobile: the same bounded one-column Fitness-shaped frame.
 - The remembered username is stored as optional local presentation state after a successful session and never becomes authentication authority.
 - Current service boundary: account actions remain visibly unavailable unless the approved adapter resolves at runtime.

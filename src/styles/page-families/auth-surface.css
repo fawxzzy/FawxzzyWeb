@@ -4,7 +4,10 @@
    src/components/account/auth-surface.tsx. Loaded after account-forms.css so it wins the cascade
    over the older account rules in utility.css. */
 .auth-surface {
-  --ac: var(--auth-accent, 147 184 148);
+  /* Default (Fawxzzy) accent = Carbon lime `--cb-lime` #c8f818 (src/components/carbon/carbon.css), since
+     2026-12-31; was sage 147 184 148. Per-app accents come in through --auth-accent and win.
+     Parity test: tests/auth-email-contract.test.mjs "portal default accent is Carbon lime". */
+  --ac: var(--auth-accent, 200 248 24);
   --base: #07100d;
 
   position: relative;
@@ -34,7 +37,7 @@
 /* The page behind the surface: product base colour plus the soft accent glow over the top 380px. */
 .app-theme-fawxzzy.account-page--utility:has(.auth-surface),
 .system-page:has(.auth-surface) {
-  background: radial-gradient(70% 70% at 50% 0%, rgb(147 184 148 / 0.16), transparent 72%) top / 100% 380px no-repeat, #07100d;
+  background: radial-gradient(70% 70% at 50% 0%, rgb(200 248 24 / 0.16), transparent 72%) top / 100% 380px no-repeat, #07100d;
   color: #f1f5f2;
 }
 
