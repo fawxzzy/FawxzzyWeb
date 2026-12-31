@@ -12,9 +12,9 @@ redirect. It carries no projects, experience, contact or email sections.
 `src/data/portfolio.ts` and linked from the footer as "About me". It shows no email
 address and no personal location.
 
-`/apps` is the canonical app catalog. It holds the app catalog, a Games section
-(itch.io), a For developers section (Playbook), installation guidance, and direct
-app launches, and links to the Account surface. There is no second discovery page.
+`/apps` is the canonical app catalog. It holds the three app cards (Fawxzzy Fitness,
+Mazer, Fawxzzy Finance) with direct app launches (owner 2026-12-30: the Games row, the
+For developers card and the install-steps panel are gone). There is no second discovery page.
 
 `/discover` exists only for compatibility. Vercel redirects it to
 `/apps?compatibility=discover` (permanent); the deterministic static export keeps a
@@ -26,7 +26,7 @@ recovery action.
 - Apps are sourced only from `src/data/apps.ts`.
 - Product cards, installation guidance, previews, and app launches live only on `/apps`.
 - Account access leaves the public hub for `https://account.fawxzzy.com/account`.
-- Fitness and Mazer remain independently owned and deployed.
+- Fawxzzy Fitness, Mazer and Fawxzzy Finance remain independently owned and deployed.
 - Apps uses responsive display derivatives instead of loading full trailer
   assets; historical detail pages and trailers are provenance only.
 

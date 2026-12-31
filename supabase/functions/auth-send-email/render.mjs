@@ -1,17 +1,20 @@
-import { authThemeBase } from "../_shared/auth-theme.mjs";
+import { authEmailCarbon, authThemeBase, emailAccentRgb } from "../_shared/auth-theme.mjs";
 
 /**
  * Email-safe renderer: table layout, inline styles, no webfonts, no tracking.
- * One branded template for every auth email: dark canvas, the app's own icon
- * (the only image, an absolute https URL on the account host), the product
- * kicker, a big light title, short copy and at most one pill button, with a
- * soft glow in the app accent. Every dynamic string is HTML-escaped; the only
- * URLs placed in markup are the icon URL from auth-theme.mjs and the action
- * link built by plan.mjs.
+ * One branded template for every auth email, in the Carbon look of the public
+ * site (2026-12-31): dark canvas, one matte slab card with a hairline edge and a
+ * heavier bottom edge, the app's own icon in a recessed square pocket (the only
+ * image, an absolute https URL on the account host), the product kicker as an
+ * etched uppercase label beside an accent LED, a bold title, short copy and at
+ * most one flat accent bar button. The app accent is the one bright color.
+ * Every dynamic string is HTML-escaped; the only URLs placed in markup are the
+ * icon URL from auth-theme.mjs and the action link built by plan.mjs.
  *
- * Limits: the glow (box-shadow) shows only in clients that support it (Apple
- * Mail, iOS Mail); elsewhere the accent ring and border remain. Outlook desktop
- * squares the corners. Clients that force their own dark mode may recolor.
+ * Limits: the site's chamfered corners and carbon weave are CSS that mail
+ * clients drop, so the card is square-cornered and flat. The button's soft edge
+ * light (box-shadow) shows only where supported (Apple Mail, iOS Mail). Clients
+ * that force their own dark mode may recolor.
  */
 
 const ESCAPES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
@@ -55,21 +58,24 @@ export function blendHex(topHex, bottomHex, alpha) {
 /** Resolve the concrete colors an email for `theme` uses. */
 export function themeColors(theme) {
   const canvas = authThemeBase.canvasHex;
-  const accent = rgbTripletToHex(theme.accentRgb);
+  const accent = rgbTripletToHex(emailAccentRgb(theme));
   const glow = (alpha) => `rgba(${hexToRgb(accent).join(",")},${alpha})`;
   return {
     canvas,
-    /** Card surface: a faint accent wash over the canvas. */
-    surface: blendHex(accent, canvas, 0.05),
+    /** Card surface: the Carbon slab face (neutral; the accent is not washed in). */
+    surface: authEmailCarbon.slabHex,
+    /** Recessed wells: icon pocket and code box. */
+    well: authEmailCarbon.wellHex,
+    /** Etched kicker text. */
+    soft: authEmailCarbon.softHex,
     text: authThemeBase.textHex,
     muted: rgbTripletToHex(authThemeBase.mutedRgb),
     accent,
     /** Text color on the accent button: the canvas color, as on the sign-in dock. */
     onAccent: canvas,
-    border: blendHex(accent, canvas, 0.36),
-    rule: blendHex(accent, canvas, 0.18),
-    glowStrong: glow(0.55),
-    glowSoft: glow(0.2),
+    border: authEmailCarbon.edgeHex,
+    rule: authEmailCarbon.ruleHex,
+    glowSoft: glow(0.3),
   };
 }
 
@@ -82,6 +88,7 @@ export function emailIconUrl(theme) {
 export const EMAIL_ICON_SIZE = 72;
 
 const FONT = authThemeBase.fontFamily.replace(/"/g, "'");
+const MONO = authEmailCarbon.monoFamily.replace(/"/g, "'");
 
 /**
  * @param {object} view
@@ -110,11 +117,11 @@ export function renderEmail(view) {
     .join("");
 
   const code = view.code
-    ? `<tr><td align="center" style="padding:10px 0 26px 0;"><table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center"><tr><td bgcolor="${colors.canvas}" style="border:1px solid ${colors.border};border-radius:16px;padding:14px 28px;font-family:'Courier New',Courier,monospace;font-size:32px;line-height:36px;letter-spacing:0.3em;font-weight:700;color:${colors.accent};box-shadow:0 0 24px ${colors.glowSoft};">${escapeHtml(view.code)}</td></tr></table></td></tr>`
+    ? `<tr><td align="center" style="padding:10px 0 26px 0;"><table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center"><tr><td bgcolor="${colors.well}" style="background-color:${colors.well};border:1px solid ${colors.border};border-radius:4px;padding:14px 28px;font-family:${MONO};font-size:32px;line-height:36px;letter-spacing:0.3em;font-weight:700;color:${colors.accent};">${escapeHtml(view.code)}</td></tr></table></td></tr>`
     : "";
 
   const button = view.button
-    ? `<tr><td align="center" style="padding:14px 0 26px 0;"><table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center"><tr><td align="center" bgcolor="${colors.accent}" style="border-radius:999px;box-shadow:0 0 26px ${colors.glowStrong};"><a href="${escapeHtml(view.button.url)}" target="_blank" style="display:inline-block;padding:16px 40px;font-family:${FONT};font-size:17px;line-height:20px;font-weight:600;color:${colors.onAccent};text-decoration:none;border-radius:999px;">${escapeHtml(view.button.label)}</a></td></tr></table></td></tr>
+    ? `<tr><td align="center" style="padding:14px 0 26px 0;"><table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center"><tr><td align="center" bgcolor="${colors.accent}" style="border-radius:3px;box-shadow:0 0 14px ${colors.glowSoft};"><a href="${escapeHtml(view.button.url)}" target="_blank" style="display:inline-block;padding:17px 36px;font-family:${FONT};font-size:14px;line-height:20px;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;color:${colors.onAccent};text-decoration:none;border-radius:3px;">${escapeHtml(view.button.label)}</a></td></tr></table></td></tr>
 <tr><td align="center" style="padding:0 0 18px 0;font-family:${FONT};font-size:12px;line-height:18px;color:${colors.muted};">Button not working? Paste this link into your browser:<br><a href="${escapeHtml(view.button.url)}" target="_blank" style="color:${colors.accent};word-break:break-all;text-decoration:underline;">${escapeHtml(view.button.url)}</a></td></tr>`
     : "";
 
@@ -140,11 +147,11 @@ a { color: ${colors.accent}; }
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${colors.canvas}" style="background-color:${colors.canvas};">
 <tr><td align="center" style="padding:28px 14px;">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;">
-<tr><td class="card" bgcolor="${colors.surface}" style="background-color:${colors.surface};border:1px solid ${colors.border};border-radius:28px;padding:40px 36px 28px 36px;box-shadow:0 0 60px ${colors.glowSoft};">
+<tr><td class="card" bgcolor="${colors.surface}" style="background-color:${colors.surface};border:1px solid ${colors.border};border-bottom-width:4px;padding:40px 36px 28px 36px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-<tr><td align="center" style="padding:0 0 18px 0;"><table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center"><tr><td style="border:1px solid ${colors.border};border-radius:22px;padding:3px;box-shadow:0 0 32px ${colors.glowStrong};"><img src="${escapeHtml(icon)}" width="${size}" height="${size}" alt="" style="display:block;width:${size}px;height:${size}px;border:0;outline:none;text-decoration:none;border-radius:19px;"></td></tr></table></td></tr>
-<tr><td align="center" style="padding:0 0 10px 0;font-family:${FONT};font-size:13px;line-height:18px;font-weight:600;letter-spacing:0.32em;text-transform:uppercase;color:${colors.accent};">${escapeHtml(kicker)}</td></tr>
-<tr><td class="title" align="center" style="padding:0 0 20px 0;font-family:${FONT};font-size:34px;line-height:40px;font-weight:300;letter-spacing:-0.02em;color:${colors.text};">${escapeHtml(view.title)}</td></tr>
+<tr><td align="center" style="padding:0 0 18px 0;"><table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center"><tr><td bgcolor="${colors.well}" style="background-color:${colors.well};border:1px solid ${colors.border};border-radius:8px;padding:7px;"><img src="${escapeHtml(icon)}" width="${size}" height="${size}" alt="" style="display:block;width:${size}px;height:${size}px;border:0;outline:none;text-decoration:none;border-radius:16px;"></td></tr></table></td></tr>
+<tr><td align="center" style="padding:0 0 12px 0;"><table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center"><tr><td valign="middle" style="padding:0;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td width="7" height="7" bgcolor="${colors.accent}" style="width:7px;height:7px;line-height:0;font-size:0;background-color:${colors.accent};box-shadow:0 0 6px ${colors.glowSoft};"></td></tr></table></td><td style="padding:0 0 0 10px;font-family:${MONO};font-size:13px;line-height:18px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:${colors.soft};">${escapeHtml(kicker)}</td></tr></table></td></tr>
+<tr><td class="title" align="center" style="padding:0 0 20px 0;font-family:${FONT};font-size:30px;line-height:38px;font-weight:700;letter-spacing:0.02em;color:${colors.text};">${escapeHtml(view.title)}</td></tr>
 ${paragraphs}
 ${button}${code}
 <tr><td style="padding:6px 0 16px 0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td height="1" bgcolor="${colors.rule}" style="height:1px;line-height:1px;font-size:1px;background-color:${colors.rule};">&nbsp;</td></tr></table></td></tr>

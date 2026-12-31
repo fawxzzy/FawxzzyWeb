@@ -278,6 +278,14 @@ test("the home page is the bio: fox, hello, name line, two-line bio, apps button
   const text = await page.locator("main").innerText();
   expect(text).not.toMatch(/newest first/i);
   expect(text).not.toMatch(/michigan|\bremote\b/i);
+  // Owner polish pass 2026-12-31: Finance is live (no "on the way"), three apps (not four) and no
+  // serial-number decoration above the name.
+  expect(text).not.toMatch(/on the way|\bfour\b|FX-CB|SN 0421/i);
+  await expect(bio.locator(".cb-serial")).toHaveCount(0);
+  const description = await page.locator('meta[name="description"]').getAttribute("content");
+  expect(description).toBe(portfolioDescription);
+  expect(description).toMatch(/\bthree personal apps\b/);
+  expect(description).not.toMatch(/\bfour\b/i);
   expect(text).not.toMatch(/\b\d[\d,]*\+?\s+(?:merged\s+)?(?:PRs?|pull requests?|tests?|checks?|commits?)\b/i);
   expect(text).not.toMatch(emailAddress);
   await expect(page.locator('a[href^="mailto:"]')).toHaveCount(0);
@@ -344,6 +352,9 @@ test("the About page carries the resume with the corrected dates and no email or
   await expect(page.locator(".cb-head__eyebrow")).toHaveText(portfolioPerson.title);
   await expect(page.locator(".cb-head__lede")).toHaveText(portfolioPerson.summary);
   await expect(page.locator(".cb-head--about")).not.toContainText(/michigan|remote/i);
+  // Owner polish pass 2026-12-31: no Michigan line anywhere on About (the Vertafore role has none).
+  await expect(page.locator("main")).not.toContainText(/michigan|lansing|hybrid/i);
+  await expect(page.locator("main")).not.toContainText(/\bfour personal\b/i);
 
   const actions = page.locator(".cb-head__actions");
   await expect(actions.getByRole("link")).toHaveText([/^LinkedIn/, /^GitHub/, "See my apps"]);

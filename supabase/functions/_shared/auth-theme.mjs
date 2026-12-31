@@ -26,6 +26,29 @@ export const authThemeBase = Object.freeze({
 });
 
 /**
+ * Carbon frame of the auth emails (2026-12-31): the neutral slab, edge, well and etched-text
+ * colors of the public Carbon site, copied from the tokens in src/components/carbon/carbon.css
+ * (`--cb-k0`, `--cb-k3`, `--cb-edge`, `--cb-soft`). Email only: the portal auth screens keep
+ * their own styles. The per-app accent stays the one bright color (button, code, links, the
+ * LED by the kicker), as lime is on the site. tests/auth-email-contract.test.mjs fails if a
+ * value drifts from carbon.css.
+ */
+export const authEmailCarbon = Object.freeze({
+  /** `--cb-k3`: the card (slab face). */
+  slabHex: "#161718",
+  /** `--cb-k0`: recessed wells (icon pocket, code box). */
+  wellHex: "#070808",
+  /** `--cb-edge`: slab and well edges. */
+  edgeHex: "#3c3f42",
+  /** `--cb-soft`: the etched kicker text. */
+  softHex: "#c3c5c7",
+  /** `--cb-rule` (white at 10%) flattened over the slab: the hairline above the footer. */
+  ruleHex: "#2d2e2f",
+  /** Monospace stack of the site's etched labels, without the webfont. */
+  monoFamily: '"Consolas", "Courier New", ui-monospace, monospace',
+});
+
+/**
  * Per-app tokens. `kicker` is the product marker printed above the screen
  * title; `accentRgb` is the `--auth-accent` value; `accountLabel` is the
  * neutral wording used in the "why you are receiving this" line.
@@ -37,12 +60,17 @@ export const authThemeBase = Object.freeze({
  * source by scripts/render-finance-icon.mjs). Sent emails keep pointing at
  * `emailIconPath` forever, so never rename or delete those files. Finance
  * accent (179 237 55) is the lime ring of its icon v2 (#b3ed37, the Finance app's own measured lime).
+ *
+ * `emailAccentRgb` (optional) overrides the accent in emails only. The default Fawxzzy email uses
+ * the Carbon site lime (`--cb-lime` #c8f818, the fox's eyes) since 2026-12-31; the portal
+ * sign-in screens keep `accentRgb` until the owner picks to recolor them too.
  */
 export const authThemes = Object.freeze({
   website: Object.freeze({
     id: "website",
     kicker: "Fawxzzy",
     accentRgb: "147 184 148",
+    emailAccentRgb: "200 248 24",
     accountLabel: "Fawxzzy account",
     iconPath: "/app/icon-192.png",
     emailIconPath: "/email/icons/website-192.png",
@@ -72,6 +100,11 @@ export const authThemes = Object.freeze({
     emailIconPath: "/email/icons/finance-192.png",
   }),
 });
+
+/** The accent an email uses for `theme`: `emailAccentRgb` when set, else `accentRgb`. */
+export function emailAccentRgb(theme) {
+  return theme.emailAccentRgb ?? theme.accentRgb;
+}
 
 /** Same fallback rule as resolveAccountExperienceContext in the portal. */
 export function resolveAuthTheme(rawApp) {

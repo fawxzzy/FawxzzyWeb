@@ -622,15 +622,6 @@ html:has(.cb-page) .cb-hero__fox {
   width: min(100%, 560px);
 }
 
-html:has(.cb-page) .cb-hero__serial {
-  display: flex;
-  width: min(100%, 560px);
-  justify-content: space-between;
-  gap: 12px;
-  padding-top: 10px;
-  border-top: 1px solid var(--cb-rule);
-}
-
 html:has(.cb-page) .cb-hero__face {
   display: grid;
   align-content: center;
@@ -1356,8 +1347,7 @@ html:has(.cb-page) .cb-key--quiet {
     padding: 34px 40px 40px;
   }
 
-  html:has(.cb-page) .cb-hero__fox,
-  html:has(.cb-page) .cb-hero__serial {
+  html:has(.cb-page) .cb-hero__fox {
     width: min(100%, 440px);
   }
 
@@ -1439,8 +1429,7 @@ html:has(.cb-page) .cb-key--quiet {
     order: 2;
   }
 
-  html:has(.cb-page) .cb-hero__fox,
-  html:has(.cb-page) .cb-hero__serial {
+  html:has(.cb-page) .cb-hero__fox {
     width: min(100%, 540px);
   }
 
@@ -1532,7 +1521,6 @@ html:has(.cb-page) .cb-key--quiet {
       both;
   }
 
-  html:has(.cb-page) .cb-hero__serial,
   html:has(.cb-page) .cb-hero__actions,
   html:has(.cb-page) .cb-head__lede,
   html:has(.cb-page) .cb-facts {
