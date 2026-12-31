@@ -116,7 +116,7 @@ export const apps: CatalogApp[] = [
               src: "/apps/fitness/detail/today.webp",
               width: 430,
               height: 932,
-              alt: "Fitness Today screen showing a lower-body workout and Start action",
+              alt: "Fawxzzy Fitness Today screen showing a lower-body workout and Start action",
               caption: "Current app · Today",
               sha256: "996781D14AD85EDA0B94C0A38D931044B33CAAF4957C854183DF20A6F70F7422",
               source:
@@ -135,7 +135,7 @@ export const apps: CatalogApp[] = [
               src: "/apps/fitness/detail/session.webp",
               width: 430,
               height: 932,
-              alt: "Fitness active session screen with exercises, set logging, timer, and Finish action",
+              alt: "Fawxzzy Fitness active session screen with exercises, set logging, timer, and Finish action",
               caption: "Current app · Active session",
               sha256: "96DCD09FAB065E9342C7EBB134DCA504F40AB11A50D48AAE033F60121604A332",
               source:
@@ -154,7 +154,7 @@ export const apps: CatalogApp[] = [
               src: "/apps/fitness/detail/routines.webp",
               width: 430,
               height: 932,
-              alt: "Fitness routine screen showing training and recovery days",
+              alt: "Fawxzzy Fitness routine screen showing training and recovery days",
               caption: "Current app · Routine",
               sha256: "A348559817BD0808103DF12F95CEA1E4A62010F25E6BBA8DD6BAAC50E9B0DEBC",
               source:
@@ -164,7 +164,7 @@ export const apps: CatalogApp[] = [
               src: "/apps/fitness/detail/history.webp",
               width: 430,
               height: 932,
-              alt: "Fitness history screen summarizing three completed sessions",
+              alt: "Fawxzzy Fitness history screen summarizing three completed sessions",
               caption: "Current app · History",
               sha256: "174DE3AEE192F56B85F0028952E7708ED417ADEF4EA669AA94B5110483AF728F",
               source:
@@ -174,7 +174,7 @@ export const apps: CatalogApp[] = [
         },
       ],
       statusSummary:
-        "Available now at its current product home. Fawxzzy opens Fitness there without copying training data into this site.",
+        "Available now at its current product home. Fawxzzy opens Fawxzzy Fitness there without copying training data into this site.",
     },
     origin: {
       current: "https://fitness.fawxzzy.com",

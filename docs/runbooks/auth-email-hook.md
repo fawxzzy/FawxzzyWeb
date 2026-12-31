@@ -10,11 +10,11 @@ Supabase Auth normally sends its own plain emails (recovery, sign-up confirmatio
 2. Picks the product theme from the `app` value in the redirect address (`app=fitness`, `app=mazer`, otherwise the default Fawxzzy theme).
 3. Renders the email (HTML and plain text) and sends it through Resend.
 
-The email shows the same product marker as the sign-in screen at the top (`FITNESS`, `MAZER`, `FAWXZZY`), the same accent color, and the same dark canvas. Those values come from one shared file, `supabase/functions/_shared/auth-theme.mjs`. The portal (`src/config/account.ts`) reads that file too, and `npm run test:auth-email` fails if the portal screens, the portal CSS base colors, or the email ever disagree.
+The email shows the same product marker as the sign-in screen at the top (`FAWXZZY FITNESS`, `MAZER`, `FAWXZZY FINANCE`, `FAWXZZY`), the same accent color (one exception below), and the same dark canvas. Those values come from one shared file, `supabase/functions/_shared/auth-theme.mjs`. The portal (`src/config/account.ts`) reads that file too, and `npm run test:auth-email` fails if the portal screens, the portal CSS base colors, or the email ever disagree.
 
 ## The one template
 
-Every email (confirm, reset, email change to either address, the "email changed" notice, the code email, every other notice) uses one layout: dark canvas, a card with a soft glow in the app accent, the app's own icon, the product kicker, a big light title, short sentence-case copy, at most one pill button (with a plain "Button not working?" link under it), then a short footer. Addresses are always shown masked (`z•••@icloud.com`, the same rule as `maskEmail` in `src/lib/auth/copy-matrix.ts`, parity-tested). Copy never says "needs verification", "(later)", "token" or "Supabase"; link lifetimes say "1 hour" (copy matrix `reset.sent`).
+Every email (confirm, reset, email change to either address, the "email changed" notice, the code email, every other notice) uses one layout in the Carbon look of the public site (2026-12-31): dark canvas, one flat matte slab card (Carbon `--cb-k3`, hairline `--cb-edge` border with a 4 px bottom edge, square corners because mail clients drop the site's chamfers), the app's own icon in a recessed square pocket (`--cb-k0`), the product kicker as an etched uppercase monospace label (`--cb-soft`) beside a small accent LED, a bold title, short sentence-case copy, at most one flat accent bar button with uppercase tracked label (with a plain "Button not working?" link under it), then a short footer. The app accent is the one bright color (button, code, links, LED), as lime is on the site; the default Fawxzzy email uses the site lime `--cb-lime` (`emailAccentRgb` in `auth-theme.mjs`, email only: the portal default sign-in screen keeps its sage accent until the owner picks otherwise). The frame colors live in `authEmailCarbon` in `auth-theme.mjs`; `npm run test:auth-email` fails if they drift from `src/components/carbon/carbon.css`. The look and the "Fawxzzy Fitness" name (source since 2026-12-29) reach inboxes only after the function is redeployed (step 2 of the deploy order below; no icon file changed, so no portal deploy is needed first). Addresses are always shown masked (`z•••@icloud.com`, the same rule as `maskEmail` in `src/lib/auth/copy-matrix.ts`, parity-tested). Copy never says "needs verification", "(later)", "token" or "Supabase"; link lifetimes say "1 hour" (copy matrix `reset.sent`).
 
 ### App icons in email
 
@@ -23,7 +23,7 @@ The icon is the only image. It is an absolute https URL on the account host, `ht
 | App | File | Source | sha256 |
 | --- | --- | --- | --- |
 | Fawxzzy (website) | `public/email/icons/website-192.png` | FawxzzyWeb `public/app/icon-192.png` | `f768c796a32cb50f1b83e6c898fefaa92a795fe718b5ed92f3cadfc1e946da44` |
-| Fitness | `public/email/icons/fitness-192.png` | fawxzzy-fitness main `public/app/icon-192.png` (same bytes as `https://fitness.fawxzzy.com/app/icon-192.png`) | `558f4236982b7d81b37e9beebebbab6de990ba5c4f8e1326686d56ac1f387b84` |
+| Fawxzzy Fitness | `public/email/icons/fitness-192.png` | fawxzzy-fitness main `public/app/icon-192.png` (same bytes as `https://fitness.fawxzzy.com/app/icon-192.png`) | `558f4236982b7d81b37e9beebebbab6de990ba5c4f8e1326686d56ac1f387b84` |
 | Mazer | `public/email/icons/mazer-192.png` | mazer main `public/icons/icon-192.png` (same bytes as `https://mazer.fawxzzy.com/icons/icon-192.png`) | `e59d7b6cc68fd3912859c65b336d41f05497e9c1b3567ae80c42ba376a8c4b5a` |
 | Fawxzzy Finance | `public/email/icons/finance-192.png` | rendered in this repo by `scripts/render-finance-icon.mjs` from the pinned icon v2 (`brand/source/fawxzzy-finance-icon-v2.png`, sha256 `f8f48ea6...8d92`): rounded-tile alpha, defringed, lanczos3 downscale only; pins in `scripts/finance-icon-v2.pins.json`; the portal sign-in screen shows the same render from `public/apps/finance/storefront-icon.webp` (384 px) | `542add03343a19cb144bbfa363036f569d2b5793988323589b2fe3af61a1a55a` |
 
@@ -85,7 +85,7 @@ While the hook is enabled, **a broken function blocks every auth email** (sign-u
 ## Verification checklist (after step 9)
 
 - [ ] Request a password reset for the QA account (`claude1`) from `https://account.fawxzzy.com/reset-password?app=fitness`.
-- [ ] The email arrives from the `AUTH_EMAIL_FROM` sender, with `FITNESS` at the top and the Fitness green accent, matching the Fitness sign-in screen.
+- [ ] The email arrives from the `AUTH_EMAIL_FROM` sender, with `FAWXZZY FITNESS` at the top and the Fitness green accent on the Carbon slab card, and the subject reads "Reset your Fawxzzy Fitness password".
 - [ ] The plain-text part is present (view source or "show original").
 - [ ] The email reads correctly in a light client and a dark client.
 - [ ] The button opens the **New Password** form on `account.fawxzzy.com` with the Fitness theme.

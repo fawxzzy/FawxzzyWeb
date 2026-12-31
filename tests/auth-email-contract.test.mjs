@@ -5,8 +5,10 @@ import test from "node:test";
 import vm from "node:vm";
 
 import {
+  authEmailCarbon,
   authThemeBase,
   authThemes,
+  emailAccentRgb,
   resolveAuthTheme,
   resolveAuthThemeFromRedirect,
 } from "../supabase/functions/_shared/auth-theme.mjs";
@@ -209,12 +211,44 @@ test("theme: the kicker, accent and wording appear in the rendered email for eac
   for (const [id, theme] of Object.entries(authThemes)) {
     const redirect = id === "website" ? accountRecoveryUrl("website") : accountRecoveryUrl(id);
     const [message] = planMessages(hookPayload({ email_data: { redirect_to: redirect } }), { supabaseUrl: SUPABASE_URL });
-    const accentHex = rgbTripletToHex(theme.accentRgb);
+    const accentHex = rgbTripletToHex(emailAccentRgb(theme));
     assert.ok(message.html.includes(`>${theme.kicker}</td>`), `${id} kicker in html`);
     assert.ok(message.html.includes(accentHex), `${id} accent in html`);
     assert.ok(message.html.includes(`your ${theme.accountLabel}.`), `${id} receiving line`);
     assert.ok(message.text.startsWith(theme.kicker.toUpperCase()), `${id} kicker in text`);
     assert.ok(message.subject.includes(theme.kicker), `${id} subject`);
+  }
+});
+
+test("carbon: the email frame colors equal the Carbon site tokens in carbon.css (2026-12-31)", async () => {
+  const css = await readFile(new URL("../src/components/carbon/carbon.css", import.meta.url), "utf8");
+  const token = (name) => {
+    const match = css.match(new RegExp(String.raw`--cb-${name}:\s*(#[0-9a-fA-F]{6});`));
+    assert.ok(match, `--cb-${name} is declared in carbon.css`);
+    return match[1].toLowerCase();
+  };
+  assert.equal(authEmailCarbon.slabHex, token("k3"));
+  assert.equal(authEmailCarbon.wellHex, token("k0"));
+  assert.equal(authEmailCarbon.edgeHex, token("edge"));
+  assert.equal(authEmailCarbon.softHex, token("soft"));
+  assert.match(css, /--cb-rule:\s*rgb\(255 255 255 \/ 0\.1\);/);
+  assert.equal(authEmailCarbon.ruleHex, blendHex("#ffffff", authEmailCarbon.slabHex, 0.1));
+  // The default Fawxzzy email uses the site lime; the app skins keep their own accents.
+  assert.equal(rgbTripletToHex(emailAccentRgb(authThemes.website)), token("lime"));
+  for (const id of ["fitness", "mazer", "finance"]) {
+    assert.equal(emailAccentRgb(authThemes[id]), authThemes[id].accentRgb, `${id} keeps its accent in email`);
+  }
+});
+
+test("carbon: every email is the flat Carbon slab (no pill, no accent-washed card, LED beside the kicker)", () => {
+  for (const [id, theme] of Object.entries(authThemes)) {
+    const [message] = planMessages(hookPayload({ email_data: { redirect_to: accountRecoveryUrl(id) } }), { supabaseUrl: SUPABASE_URL });
+    const colors = themeColors(theme);
+    assert.equal(colors.surface, authEmailCarbon.slabHex, `${id} card is the neutral slab`);
+    assert.doesNotMatch(message.html, /border-radius:\s*(999|2[0-9])px/, `${id} has no pill or rounded card`);
+    assert.match(message.html, /class="card"[^>]*border-bottom-width:4px/, `${id} card has the heavy bottom edge`);
+    assert.ok(message.html.includes(`bgcolor="${colors.accent}" style="width:7px;height:7px;`), `${id} LED`);
+    assert.ok(message.html.includes(`color:${colors.soft};">${theme.kicker}</td>`), `${id} etched kicker`);
   }
 });
 

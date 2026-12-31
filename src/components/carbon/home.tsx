@@ -35,10 +35,6 @@ export function Home() {
                   width={1000}
                 />
               </CbFox>
-              <p aria-hidden="true" className="cb-serial cb-hero__serial">
-                <span>FX-CB / 01</span>
-                <span>SN 0421-F</span>
-              </p>
             </div>
 
             <div className="cb-hero__face">

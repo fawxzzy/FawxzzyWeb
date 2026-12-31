@@ -31,7 +31,7 @@ export const portfolioPerson = {
   title: "Software Engineer",
   // SUM_SW, verbatim.
   summary:
-    "Software engineer with 18 months on an enterprise insurance-licensing platform (Java and Spring Boot microservices, Oracle PL/SQL, Kafka, Angular). Ships production batch jobs, data fixes and full-stack changes on an Agile team, root-causes cross-system defects and proves changes with unit, integration and end-to-end tests. Builds and runs four personal products with CI, tested database migrations and AI-assisted delivery. Earlier: FEMA Corps data and GIS work and a B.S. in Game Development.",
+    "Software engineer with 18 months on an enterprise insurance-licensing platform (Java and Spring Boot microservices, Oracle PL/SQL, Kafka, Angular). Ships production batch jobs, data fixes and full-stack changes on an Agile team, root-causes cross-system defects and proves changes with unit, integration and end-to-end tests. Builds and runs three personal apps with CI, tested database migrations and AI-assisted delivery. Earlier: FEMA Corps data and GIS work and a B.S. in Game Development.",
 } as const;
 
 // Home page copy, verbatim from the owner's pick (the "Bio home" layout, 2026-12-29). Not a resume
@@ -41,7 +41,7 @@ export const portfolioBio = {
   byline: "Zachariah Redfield · Fawxzzy",
   lines: [
     "I'm a software engineer by day. The rest of the time I build my own apps and games, and I run every one of them myself.",
-    "Right now that's a workout tracker, a maze game you can play or just watch, and a bills app on the way.",
+    "Right now that's a workout tracker, a maze game you can play or just watch, and a bills app.",
   ],
 } as const;
 
@@ -66,7 +66,7 @@ export const portfolioExperience: readonly PortfolioRole[] = [
     organization: "Vertafore",
     title: "Software Engineer I",
     dates: "Jun 2025-Present",
-    location: "Lansing, Michigan | Hybrid",
+    location: null,
     bullets: [
       // batch
       "Shipped a scheduled production batch job to find associations by look-back window, inactivate qualifications and publish Kafka events for history logging and emails.",
@@ -184,4 +184,4 @@ export const portfolioSkills: readonly (readonly [string, string])[] = [
 ];
 
 // Search/social description: name and title, then the third SUM_SW sentence verbatim.
-export const portfolioDescription = `${portfolioPerson.name}, ${portfolioPerson.title}. Builds and runs four personal products with CI, tested database migrations and AI-assisted delivery.`;
+export const portfolioDescription = `${portfolioPerson.name}, ${portfolioPerson.title}. Builds and runs three personal apps with CI, tested database migrations and AI-assisted delivery.`;

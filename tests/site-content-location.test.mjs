@@ -40,7 +40,7 @@ test('the banned patterns catch every form they name (a guard that cannot fire p
     j('open to reloc', 'ation'), j('reloc', 'ated')]) {
     assert.match(probe, BANNED, `the scan catches ${JSON.stringify(probe)}`);
   }
-  for (const safe of ['SDKs and APIs', 'Lansing, Michigan | Hybrid', 'located in the footer', 'allocation']) {
+  for (const safe of ['SDKs and APIs', 'Vicksburg, Mississippi campus', 'located in the footer', 'allocation']) {
     assert.doesNotMatch(safe, BANNED, `the scan leaves ${JSON.stringify(safe)} alone`);
   }
   assert.doesNotMatch(j('UC ', 'San', ' Diego on Coursera').replace(CREDENTIAL, ''), BANNED);

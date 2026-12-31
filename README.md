@@ -6,7 +6,7 @@ FawxzzyWeb is the public app-distribution surface owned by the Socials OS progra
 
 - `/` — the bio home (owner decision 2026-12-29): a static, indexable page sourced from `src/data/portfolio.ts` with the fox, "Hey, I make apps and games.", the name line, a two-line bio, a "See my apps" link to `/apps`, and LinkedIn and GitHub links only
 - `/about` — the résumé page (Experience, Education, Skills) sourced from `src/data/portfolio.ts`; no email address and no personal location; linked from the footer as "About me"
-- `/apps` — canonical full app catalog, installation guide, and direct app-launch surface sourced from `src/data/apps.ts`, with a Games section (itch.io) and a For developers section (Playbook)
+- `/apps` — canonical full app catalog, installation guide, and direct app-launch surface sourced from `src/data/apps.ts`: the three app cards only (Fawxzzy Fitness, Mazer, Fawxzzy Finance; owner 2026-12-30, the Games and For developers sections are gone)
 - `/discover` — permanent provider redirect to `/apps?compatibility=discover` with a lightweight no-index static fallback
 - `/trove` — temporary provider redirect to `/apps` with a reversible no-index static fallback
 - `/apps/fitness`, `/apps/fitness/preview`, `/apps/mazer`, `/apps/finance` — permanent compatibility redirects to the branded app origins
