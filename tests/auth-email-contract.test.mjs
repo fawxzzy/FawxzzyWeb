@@ -266,7 +266,9 @@ test("carbon: portal default accent is Carbon lime on every account surface; per
   assert.equal(authThemes.finance.accentRgb, "179 237 55");
   // Contrast on the portal: dark button label on the lime fill, lime text and focus ring on the default base.
   assert.ok(contrast("#04100a", lime) >= 4.5, "portal button label on lime");
-  assert.ok(contrast(lime, "#07100d") >= 4.5, "lime link/kicker text on the default base");
+  const defaultBase = surface.match(/^\.auth-surface \{[^}]*?--base: (#[0-9a-fA-F]{6});/m)[1];
+  assert.equal(defaultBase.toLowerCase(), "#0b0c0d", "default base is Carbon ink k1 (no green cast)");
+  assert.ok(contrast(lime, defaultBase) >= 4.5, "lime link/kicker text on the default base");
 });
 
 test("carbon: every email is the flat Carbon slab (no pill, no accent-washed card, LED beside the kicker)", () => {

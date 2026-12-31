@@ -99,12 +99,12 @@ export function AppDetailExperience({ app }: AppDetailExperienceProps) {
         intensity="soft"
         particleCount={6}
         palette={{
-          base: "#070b09",
+          base: "#0b0c0d",
           glow: app.accent.from,
           glowStrong: app.accent.to,
-          wisp: "#4f6253",
-          particle: "#dce3dc",
-          warm: "#202a24",
+          wisp: "#3c3f42",
+          particle: "#e8e9ea",
+          warm: "#161718",
         }}
       />
 

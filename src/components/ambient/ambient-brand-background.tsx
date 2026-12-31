@@ -17,11 +17,11 @@ export type AmbientBrandBackgroundProps = {
 };
 
 const DEFAULT_PALETTE: AmbientPalette = {
-  base: "#080E0A",
-  glow: "#8AB888",
-  glowStrong: "#B8D6B5",
-  wisp: "#689166",
-  particle: "#D5E3D3",
+  base: "#0B0C0D",
+  glow: "#8FB800",
+  glowStrong: "#C8F818",
+  wisp: "#8FB800",
+  particle: "#E8E9EA",
   warm: "#2F281E",
 };
 
