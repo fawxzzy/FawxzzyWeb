@@ -61,7 +61,7 @@ test('no personal location line is published (owner pick 2026-12-29)', () => {
   assert.ok(person, 'portfolioPerson is declared in src/data/portfolio.ts');
   assert.doesNotMatch(person[1], /\blocation\s*:/u, 'portfolioPerson has no location field');
   for (const file of ['src/data/portfolio.ts', 'src/app/page.tsx', 'src/app/about/page.tsx',
-    'src/components/portfolio/bio-home.tsx', 'src/components/portfolio/about-experience.tsx']) {
+    'src/components/carbon/home.tsx', 'src/components/carbon/about.tsx', 'src/components/carbon/chrome.tsx']) {
     const source = readFileSync(path.join(root, ...file.split('/')), 'utf8');
     assert.doesNotMatch(source, /open to remote/iu, `${file} carries no "Open to remote" line`);
     assert.doesNotMatch(source, /portfolioPerson\.location/u, `${file} renders no personal location`);

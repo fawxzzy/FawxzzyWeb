@@ -44,7 +44,7 @@ export const COLOR_SCHEMES = ["light", "dark"];
  * names the `/api/projects/*` stub reply, when the page needs one.
  */
 export const SCENARIOS = [
-  { id: "home", path: "/", surface: "public bio home (wolf, hello line, bio, See my apps, LinkedIn and GitHub)", testState: null },
+  { id: "home", path: "/", surface: "public bio home (fox, hello line, bio, See my apps, LinkedIn and GitHub)", testState: null },
   { id: "apps", path: "/apps", surface: "public app catalog (apps, games, For developers)", testState: null },
   { id: "about", path: "/about", surface: "public About page (experience, education, skills)", testState: null },
   { id: "login", path: "/login?auth_test=success", surface: "account portal, signed out", testState: "success" },

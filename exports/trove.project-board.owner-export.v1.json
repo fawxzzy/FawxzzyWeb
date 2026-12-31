@@ -1,11 +1,11 @@
 {
   "contract_version": "atlas.project-board.owner-export.v1",
-  "export_id": "pbe_trove_owner_78714420e638",
+  "export_id": "pbe_trove_owner_2048b29d8d17",
   "project_id": "trove",
   "board_id": "discordos:project-feedback:trove",
   "owner": "trove",
   "adapter_id": "fawxzzyweb-owner-source-v1",
-  "source_revision": "sha256:78714420e6387846b72be2c1d0abd294cb14344846cb384b83c5164c23dcaaea",
+  "source_revision": "sha256:2048b29d8d17bd02868170f76fc18587015e042dbc02d7129c0183c354e4caae",
   "generated_at": "2026-11-14T00:00:00.000Z",
   "sources": [
     {
@@ -29,7 +29,7 @@
       "kind": "manual-registry",
       "repository": "FawxzzyWeb",
       "path": "repos/FawxzzyWeb/src/config/product.ts",
-      "revision": "sha256:191520ba158b6d8a8953bfaa87f8d113c98f775f1deb23f53217183df88b93bb",
+      "revision": "sha256:a0c6ec63f5a05ff79022737afc9399a9958f1caa26aade9b1cf5b515f14a8a78",
       "observed_at": "2026-11-14T00:00:00.000Z"
     }
   ],

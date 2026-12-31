@@ -18,7 +18,15 @@ const maximumHeightDrift = 0.03;
 // Per-capture exceptions where the same page is a different height on different platforms only
 // because their text hinting wraps phone-width paragraphs differently (measured: the Apps page at
 // 412px is about 6% taller on Windows than on Linux). The colour/layout signature check still applies.
-const heightDriftOverrides = Object.freeze({ "android-chromium:apps": 0.08 });
+// The Carbon About page (long resume paragraphs) measured 6 to 8.3% taller on Windows than on the
+// Linux CI runner at the four narrow targets, from the same wrapping difference; the signature check still applies.
+const heightDriftOverrides = Object.freeze({
+  "android-chromium:apps": 0.08,
+  "android-chromium:about": 0.1,
+  "iphone-webkit:about": 0.1,
+  "macos-webkit:about": 0.1,
+  "windows-chromium:about": 0.1,
+});
 const maximumMeanChannelDelta = 0.04;
 const maximumChangedCellRatio = 0.15;
 
@@ -57,13 +65,13 @@ async function createSignature(screenshot) {
   };
 }
 
-function compareSignatures(current, expected, key) {
+function compareSignatures(current, expected, key, problems) {
   if (current.width !== expected.width) {
     throw new Error(`${key} width drifted from ${expected.width} to ${current.width}.`);
   }
   const heightDelta = Math.abs(current.height - expected.height) / expected.height;
   if (heightDelta > (heightDriftOverrides[key] ?? maximumHeightDrift)) {
-    throw new Error(`${key} height drifted by ${(heightDelta * 100).toFixed(2)}%.`);
+    problems.push(`${key} height drifted by ${(heightDelta * 100).toFixed(2)}%.`);
   }
 
   const currentBytes = Buffer.from(current.signature, "base64");
@@ -90,7 +98,7 @@ function compareSignatures(current, expected, key) {
   const meanChannelDelta = absoluteDelta / currentBytes.length / 255;
   const changedCellRatio = changedCells / (currentBytes.length / 3);
   if (meanChannelDelta > maximumMeanChannelDelta || changedCellRatio > maximumChangedCellRatio) {
-    throw new Error(
+    problems.push(
       `${key} visual drift exceeded the baseline: mean channel delta ${meanChannelDelta.toFixed(4)}, ` +
       `changed-cell ratio ${changedCellRatio.toFixed(4)}.`,
     );
@@ -168,9 +176,12 @@ try {
     if (JSON.stringify(currentKeys) !== JSON.stringify(expectedKeys)) {
       throw new Error("The visual-regression route/target matrix changed; update requires explicit baseline review.");
     }
+    // Collect every drifting capture so one run reports them all, not just the first.
+    const problems = [];
     for (const key of currentKeys) {
-      compareSignatures(captures[key], baseline.captures[key], key);
+      compareSignatures(captures[key], baseline.captures[key], key, problems);
     }
+    if (problems.length > 0) throw new Error(problems.join("\n"));
     console.log(`Visual regression passed for ${currentKeys.length} route/target captures.`);
   }
 } catch (error) {

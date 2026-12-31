@@ -40,8 +40,8 @@ authorize navigation, collection, or provider behavior.
 ## Verification
 
 1. `/apps` contains the centralized app catalog; the shared navigation links Home,
-   Apps, the owner-only Projects board and Account, and the footer links only Apps,
-   About me (`/about`) and Account.
+   Apps and the owner-only Projects board (no Account link), and the footer links only
+   Apps, About me (`/about`) and Manage account.
 2. `/`, `/about` and `/discover` contain no duplicated product catalog or trailer
    surface.
 3. `/` and `/about` are indexable with their own canonical URLs (`/` also carries

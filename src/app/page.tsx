@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { BioHome } from "@/components/portfolio/bio-home";
+import { Home } from "@/components/carbon/home";
+import { carbonViewport } from "@/components/carbon/viewport";
 import { StructuredData } from "@/components/seo/structured-data";
 import {
   portfolioContact,
@@ -20,6 +21,8 @@ export const metadata: Metadata = {
   title: { absolute: `${portfolioPerson.name} | ${portfolioPerson.title}` },
 };
 
+export const viewport = carbonViewport;
+
 export default function HomePage() {
   return (
     <>
@@ -33,7 +36,7 @@ export default function HomePage() {
         })}
         id="fawxzzy-person-structured-data"
       />
-      <BioHome />
+      <Home />
     </>
   );
 }

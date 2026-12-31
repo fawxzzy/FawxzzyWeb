@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { AboutExperience } from "@/components/portfolio/about-experience";
+import { About } from "@/components/carbon/about";
+import { carbonViewport } from "@/components/carbon/viewport";
 import { StructuredData } from "@/components/seo/structured-data";
 import { portfolioPerson } from "@/data/portfolio";
 import { publicPageMetadata, siteStructuredData } from "@/lib/seo";
@@ -10,11 +11,13 @@ export const metadata: Metadata = publicPageMetadata({
   path: "/about",
 });
 
+export const viewport = carbonViewport;
+
 export default function AboutPage() {
   return (
     <>
       <StructuredData data={siteStructuredData()} id="fawxzzy-site-structured-data" />
-      <AboutExperience />
+      <About />
     </>
   );
 }

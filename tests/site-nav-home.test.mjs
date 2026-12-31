@@ -52,6 +52,13 @@ test("the nav's wolf mark and Home tab both use the swapping link, never a bare 
   assert.doesNotMatch(nav, /StaticLink[^>]*href=\{?["']\/["']\}?/);
 });
 
+test("the Carbon rail's fox mark and Home tab both use the swapping link, never a bare relative link", () => {
+  const rail = read("src/components/carbon/chrome.tsx");
+  const uses = rail.match(/<SiteHomeLink/g) ?? [];
+  assert.equal(uses.length, 2, "brand mark and Home tab");
+  assert.doesNotMatch(rail, /href="\/"/);
+});
+
 test("no component renders a bare relative root link: every way home goes through SiteHomeLink", () => {
   // Same class as the nav bug: on account.fawxzzy.com a plain href="/" lands on Apps. The app
   // detail page's "Back home" link had the same bare "/" and was found by this sweep (2026-12-09).
@@ -82,8 +89,8 @@ test("the home and About pages and their data carry no email address (owner pick
   for (const path of [
     "src/app/page.tsx",
     "src/app/about/page.tsx",
-    "src/components/portfolio/bio-home.tsx",
-    "src/components/portfolio/about-experience.tsx",
+    "src/components/carbon/home.tsx",
+    "src/components/carbon/about.tsx",
   ]) {
     const source = read(path);
     assert.doesNotMatch(source, /mailto:/, `${path} has no mailto link`);

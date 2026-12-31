@@ -1187,11 +1187,9 @@ test("public navigation exposes the shared account host without duplicating auth
   );
   // Projects is the owner's private tab: a signed-out visitor never sees it.
   await expect(navigation.getByRole("link", { name: "Projects", exact: true })).toHaveCount(0);
-  await expect(navigation.getByRole("link", { name: "Account", exact: true })).toHaveAttribute(
-    "href",
-    accountUrls.account,
-  );
-  await expect(navigation.locator("a")).toHaveCount(4);
+  // The top nav is Home + Apps only (owner 2026-12-31); account deletion stays reachable from the footer.
+  await expect(navigation.getByRole("link", { name: "Account" })).toHaveCount(0);
+  await expect(navigation.locator("a")).toHaveCount(3);
 });
 
 test("login accepts a legacy short password and maps adapter errors safely", async ({ browserName, page }) => {
@@ -1521,9 +1519,9 @@ test("registered contexts swap product presentation without changing auth author
   await page.goto("/login?auth_test=success&app=fitness");
   const card = page.locator('.auth-surface[data-auth-product="fitness"]');
   await expect(card).toBeVisible();
-  await expect(card.locator(".auth-kicker")).toHaveText("Fitness");
+  await expect(card.locator(".auth-kicker")).toHaveText("Fawxzzy Fitness");
   await expect(card.locator('.auth-app-icon[data-auth-icon="fitness"]')).toBeVisible();
-  const legal = page.locator('.auth-legal[aria-label="Fitness legal"]');
+  const legal = page.locator('.auth-legal[aria-label="Fawxzzy Fitness legal"]');
   await expect(legal).toBeVisible();
   await expect(legal.getByRole("link", { name: "Privacy" })).toHaveAttribute(
     "href",

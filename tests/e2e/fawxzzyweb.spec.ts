@@ -4,9 +4,10 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { productIdentity } from "../../src/config/product";
-import { apps, developerTool, games, isLiveApp } from "../../src/data/apps";
+import { apps, isLiveApp } from "../../src/data/apps";
 import { portfolioBio } from "../../src/data/portfolio";
 import { oauthApps } from "../../src/lib/auth/oauth-apps.mjs";
+import { authThemes } from "../../supabase/functions/_shared/auth-theme.mjs";
 import {
   analyticsApps,
   analyticsEvents,
@@ -27,7 +28,7 @@ test("visual-system documentation keeps Newsletter historical only", async () =>
   expect(visualSystem).toContain("## Historical editorial template");
   expect(visualSystem).toContain("`/newsletter` is intentionally\nabsent and returns 404");
   expect(visualSystem).toContain("immutable comparison evidence");
-  expect(visualSystem).toContain("The current footer uses only Apps, About me and Account");
+  expect(visualSystem).toContain("The current footer uses only Apps, About me and Manage account");
   expect(visualSystem).toContain(
     "Wave 2B editorial families remain historical provenance only",
   );
@@ -90,7 +91,7 @@ test("first-party analytics stays closed, anonymous, and provider-gated", async 
 });
 
 test("root is the bio home and stays a static, indexable page", async ({ page }) => {
-  // Owner decision 2026-12-29: `/` is the "Bio home" (wolf, hello line, two-line bio, See my apps,
+  // Owner decision 2026-12-29: `/` is the "Bio home" (fox, hello line, two-line bio, See my apps,
   // LinkedIn and GitHub), not a redirect. The resume moved to `/about`; the project list is gone.
   const response = await page.goto("/");
   expect(response?.ok()).toBe(true);
@@ -98,9 +99,9 @@ test("root is the bio home and stays a static, indexable page", async ({ page })
 
   await expect(page).toHaveTitle("Zachariah Redfield | Software Engineer");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(portfolioBio.headline);
-  await expect(page.locator(".bio-home__byline")).toHaveText(portfolioBio.byline);
-  await expect(page.locator(".bio-home__text")).toHaveText([...portfolioBio.lines]);
-  await expect(page.locator(".bio-home__wolf img")).toBeVisible();
+  await expect(page.locator(".cb-hero__byline")).toHaveText(portfolioBio.byline);
+  await expect(page.locator(".cb-hero__copy p")).toHaveText([...portfolioBio.lines]);
+  await expect(page.locator(".cb-hero__fox img")).toBeVisible();
   await expect(page.getByRole("link", { name: "See my apps" })).toHaveAttribute(
     "href",
     productIdentity.appsPath,
@@ -120,7 +121,7 @@ test("root is the bio home and stays a static, indexable page", async ({ page })
     /Michigan|Open to remote|Experience|Education|Skills|Projects|Contact|Newest first/,
   );
   await expect(page.locator('a[href^="mailto:"]')).toHaveCount(0);
-  await expect(page.locator(".portfolio-dossier, .portfolio-entry, .portfolio-proof")).toHaveCount(0);
+  await expect(page.locator(".portfolio-dossier, .portfolio-entry, .portfolio-proof, .cb-app")).toHaveCount(0);
   await expect(page.locator('meta[name="apple-mobile-web-app-title"]')).toHaveAttribute(
     "content",
     "Fawxzzy",
@@ -141,16 +142,15 @@ test("root is the bio home and stays a static, indexable page", async ({ page })
   expect(html).not.toMatch(/mailto:|"email"/);
 });
 
-test("the header shows the live-count slot instead of the brand text and opens no live connection off production", async ({ page }) => {
+test("the header shows the brand and the live-count slot and opens no live connection off production", async ({ page }) => {
   const sockets: string[] = [];
   page.on("websocket", (socket) => sockets.push(socket.url()));
   await page.goto("/apps");
   const primaryNav = page.getByRole("navigation", { name: "Primary" });
-  // The visible "Fawxzzy" label is gone: the brand link is the logo alone, still named for assistive tech.
-  await expect(primaryNav.locator(".site-nav__brand-label")).toHaveCount(0);
+  // Carbon rail: the fox mark plus the etched name, one link named for assistive tech.
   await expect(primaryNav.getByRole("link", { name: "Fawxzzy home" })).toHaveAttribute("href", "/");
-  const brandWidth = await primaryNav.locator(".site-nav__brand").evaluate((element) => element.getBoundingClientRect().width);
-  expect(brandWidth).toBeLessThan(64);
+  await expect(primaryNav.locator(".cb-nav__name")).toHaveText("Fawxzzy");
+  await expect(primaryNav.locator(".cb-nav__mark")).toHaveAttribute("src", /fawxzzy-fox/);
   // The slot is a dim dot with no number, not a link, and not on the keyboard path.
   const presence = primaryNav.locator(".site-nav__presence");
   await expect(presence).toBeVisible();
@@ -180,26 +180,23 @@ test("the shared shell links Home and Apps and has no social-profile surface", a
     "href",
     "/apps",
   );
-  await expect(primaryNav.getByRole("link", { name: "Account", exact: true })).toHaveAttribute(
-    "href",
-    "https://account.fawxzzy.com/account",
-  );
+  await expect(primaryNav.getByRole("link", { name: "Account" })).toHaveCount(0);
   await expect(primaryNav.locator('a[aria-current="page"]')).toHaveCount(1);
 
   const footer = page.getByRole("navigation", { name: "Footer" });
-  await expect(footer.getByRole("link")).toHaveText(["Apps", "About me", "Account"]);
+  await expect(footer.getByRole("link")).toHaveText([/^Apps/, /^About me/, /^Manage account/]);
   await expect(footer.getByRole("link", { name: "About me" })).toHaveAttribute("href", "/about");
-  await expect(footer.getByRole("link", { name: "About me" })).toHaveClass(/site-footer__accent/);
-  await expect(footer.getByRole("link", { name: "Account" })).toHaveAttribute(
+  await expect(footer.getByRole("link", { name: "About me" })).toHaveClass(/cb-key/);
+  await expect(footer.getByRole("link", { name: "Manage account" })).toHaveAttribute(
     "href",
     "https://account.fawxzzy.com/account",
   );
   // The shell links only to Fawxzzy surfaces: no social-profile destination remains.
   await expect(
-    page.locator('.site-nav a[href^="http"]:not([href^="https://account.fawxzzy.com/"]), .site-footer a[href^="http"]:not([href^="https://account.fawxzzy.com/"])'),
+    page.locator('.cb-nav a[href^="http"]:not([href^="https://account.fawxzzy.com/"]), .cb-foot a[href^="http"]:not([href^="https://account.fawxzzy.com/"])'),
   ).toHaveCount(0);
   await expect(
-    page.locator(".site-nav [data-analytics-event], .site-footer [data-analytics-event]"),
+    page.locator(".cb-nav [data-analytics-event], .cb-foot [data-analytics-event]"),
   ).toHaveCount(0);
 });
 
@@ -400,7 +397,7 @@ test("editorial pages keep clear mobile hierarchy and interaction contracts", as
   expect(motion.transition).toBe("0s");
 });
 
-test("apps route is a store-style list with one Open action per app, then install help", async ({ page, request }) => {
+test("apps route is a list of machined app slabs with one Open action per app and nothing else", async ({ page, request }) => {
   test.setTimeout(120_000);
   await page.goto("/apps");
 
@@ -408,16 +405,12 @@ test("apps route is a store-style list with one Open action per app, then instal
   await expect(page.locator("body")).not.toContainText("App catalog");
   await expect(page.locator("body")).not.toContainText("Pick your app.");
   const sectionOrder = await page
-    .locator(".catalog-storehead, .catalog-launcher, .catalog-install, .catalog-games, .catalog-dev")
-    .evaluateAll((sections) => sections.map((section) => section.className));
-  // Apps, install help, then the Games row and the "For developers" card (owner pick 2026-12-29).
-  expect(sectionOrder).toEqual([
-    "catalog-storehead",
-    "catalog-launcher",
-    "catalog-install surface-panel",
-    "catalog-games",
-    "catalog-dev",
-  ]);
+    .locator("main > header, main > section, main > footer")
+    .evaluateAll((sections) => sections.map((section) => section.tagName.toLowerCase() + "#" + (section.id || "")));
+  // Owner 2026-12-30: the header and the three app cards only. No install panel, no Games row, no developer card.
+  // Carbon shell: header, the catalog section of app slabs, then the footer.
+  expect(sectionOrder).toEqual(["header#", "section#catalog", "footer#"]);
+
 
   // Previews were retired as outdated, and the empty feedback dialog is gone with them.
   await expect(page.getByRole("button")).toHaveCount(0);
@@ -428,9 +421,9 @@ test("apps route is a store-style list with one Open action per app, then instal
     const entry = page.locator(`#${app.slug}`);
     await expect(entry).toHaveAttribute("data-app-launcher", app.slug);
     await expect(entry.getByRole("heading", { level: 2, name: app.name, exact: true })).toBeVisible();
-    await expect(entry.locator(".app-launcher__category")).toHaveText(app.category);
-    await expect(entry.locator(".app-launcher__tagline")).toHaveText(app.tagline);
-    await expect(entry.locator(".app-launcher__description")).toHaveText(app.description);
+    await expect(entry.locator(".cb-app__category")).toHaveText(app.category);
+    await expect(entry.locator(".cb-app__tagline")).toHaveText(app.tagline);
+    await expect(entry.locator(".cb-app__description")).toHaveText(app.description);
     const facts = entry.getByRole("list", { name: `${app.name} details` });
 
     // Exactly one link per card: the Open action (a plain site link while the app is coming soon).
@@ -457,7 +450,7 @@ test("apps route is a store-style list with one Open action per app, then instal
       await expect(siteLink).toContainText(new URL(app.origin.current).host);
     }
 
-    const icon = entry.locator(".app-launcher__icon");
+    const icon = entry.locator(".cb-pocket img");
     await expect(icon).toHaveCount(1);
     await expect(icon).toHaveAttribute("src", app.display.icon.src);
     await expect(icon).toHaveAttribute("alt", "");
@@ -480,14 +473,9 @@ test("apps route is a store-style list with one Open action per app, then instal
   await expect(page.locator(".app-store-card__category")).toHaveCount(0);
   await expect(page.locator("[data-review-placeholder]")).toHaveCount(0);
   await expect(page.locator('img[src="/brand/trove-foxmark.png"]')).toHaveCount(0);
-  const installGuide = page.getByRole("region", { name: "Add them to your home screen" });
-  await expect(installGuide).toBeVisible();
-  await expect(installGuide.getByRole("listitem")).toHaveCount(3);
-  await expect(installGuide).toContainText("Tap Share, then Add to Home Screen.");
-  await expect(installGuide).toContainText("Open the browser menu, then tap Install app.");
-  await expect(installGuide).toContainText(
-    "Use the install icon in the address bar or browser menu.",
-  );
+  await expect(page.getByRole("region", { name: "Add them to your home screen" })).toHaveCount(0);
+  await expect(page.locator("body")).not.toContainText(/itch\.io|Playbook|For developers/u);
+  await expect(page.locator('[data-catalog-game], [data-catalog-developer-tool], section#games')).toHaveCount(0);
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
     "content",
     new URL(productIdentity.linkPreview.url, productIdentity.canonicalOrigin).href,
@@ -497,57 +485,11 @@ test("apps route is a store-style list with one Open action per app, then instal
   await expect(page.getByRole("navigation", { name: "Footer" })).toBeVisible();
 });
 
-test("apps route lists the older games on itch.io and the Playbook developer card", async ({ page }) => {
-  await page.goto("/apps");
-
-  // The data is the single source of truth; pin the three itch.io pages so a link change is deliberate.
-  expect(games.map((game) => [game.slug, game.href])).toEqual([
-    ["mazer-ue5", "https://clovercode.itch.io/mazer"],
-    ["realm-blade", "https://bigpapaergodzillas.itch.io/realm-blade"],
-    ["hard-pill-to-swallow", "https://clovercode.itch.io/hard-pill-to-swallow"],
-  ]);
-
-  const gamesSection = page.locator("section#games");
-  await expect(gamesSection.getByRole("heading", { level: 2, name: "Games", exact: true })).toBeVisible();
-  await expect(gamesSection).toContainText("Older games on itch.io");
-  await expect(gamesSection.locator("[data-catalog-game]")).toHaveCount(3);
-  await expect(gamesSection.getByRole("link")).toHaveCount(3);
-
-  for (const game of games) {
-    const card = gamesSection.locator(`[data-catalog-game="${game.slug}"]`);
-    await expect(card).toHaveCount(1);
-    await expect(card.getByRole("heading", { level: 3, name: game.name, exact: true })).toBeVisible();
-    await expect(card.locator(".catalog-game__meta")).toHaveText(game.summary);
-    await expect(card).toContainText(game.description);
-    // The cover is a decorative name tile; the heading above carries the name for assistive tech.
-    await expect(card.locator(".catalog-game__cover")).toHaveAttribute("aria-hidden", "true");
-    await expect(card.getByRole("link")).toHaveCount(1);
-    const play = card.getByRole("link", { name: /^Play on itch\.io/ });
-    await expect(play).toHaveAttribute("href", game.href);
-    await expect(play).toContainText(game.name);
-  }
-
-  // The games are not apps: they add no launcher cards and no install claims.
-  await expect(page.locator("[data-app-launcher]")).toHaveCount(apps.length);
-  await expect(gamesSection).not.toContainText(/add to home screen|install/iu);
-  await expect(page.locator("body")).not.toContainText("Game covers are placeholders");
-
-  const developer = page.locator('section[data-catalog-developer-tool="playbook"]');
-  await expect(developer).toHaveCount(1);
-  await expect(developer).toContainText("For developers");
-  await expect(developer.getByRole("heading", { level: 2, name: "Playbook", exact: true })).toBeVisible();
-  await expect(developer).toContainText(developerTool.description);
-  await expect(developer.getByRole("link")).toHaveCount(1);
-  const viewOnGitHub = developer.getByRole("link", { name: /^View on GitHub/ });
-  await expect(viewOnGitHub).toHaveAttribute("href", "https://github.com/fawxzzy/playbook");
-  expect(developerTool.href).toBe("https://github.com/fawxzzy/playbook");
-});
-
 test("deep links on Apps and About land below the sticky site header", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   // Every section or card with an id is a deep-link target. The pinned ids keep an empty scan from passing.
   const pinned: Record<string, string[]> = {
-    "/apps": ["catalog", ...apps.map((app) => app.slug), "games"],
+    "/apps": ["catalog", ...apps.map((app) => app.slug)],
     "/about": ["experience", "education", "skills"],
   };
 
@@ -566,7 +508,7 @@ test("deep links on Apps and About land below the sticky site header", async ({ 
         .poll(
           () =>
             page.evaluate((targetId) => {
-              const nav = document.querySelector(".site-nav");
+              const nav = document.querySelector(".site-nav, .cb-top");
               const target = document.getElementById(targetId);
               if (!nav || !target) return { missing: true };
               const navBottom = nav.getBoundingClientRect().bottom;
@@ -596,12 +538,12 @@ test("Apps launches each product without an extra detail page", async ({ page })
   await expect(cards).toHaveCount(apps.length);
   for (const app of apps) {
     const card = page.locator(`#${app.slug}`);
-    await expect(card.locator(".app-launcher__icon")).toBeVisible();
+    await expect(card.locator(".cb-pocket img")).toBeVisible();
     await expect(card.locator("video")).toHaveCount(0);
     await expect(card.locator("details")).toHaveCount(0);
     await expect(card.getByRole("link")).toHaveAttribute("href", app.origin.current);
   }
-  // Desktop: the two apps sit side by side.
+  // Desktop: the app slabs sit in a grid, the first two side by side.
   const desktopTops = await cards.evaluateAll((elements) => elements.map((element) => element.getBoundingClientRect().top));
   expect(desktopTops[1]).toBe(desktopTops[0]);
 
@@ -628,12 +570,12 @@ test("Wave 1 interactions retain 44px targets and reduced-motion restraint", asy
   await page.goto("/apps");
 
   const targetHeights = await page
-    .locator(".app-launcher__action, .catalog-game__link, .catalog-dev .catalog-button, .site-footer a")
+    .locator(".cb-app__open, .cb-foot a")
     .evaluateAll((elements) => elements.map((element) => element.getBoundingClientRect().height));
-  expect(targetHeights.length).toBeGreaterThan(apps.length + games.length);
+  expect(targetHeights.length).toBeGreaterThan(apps.length);
   expect(Math.min(...targetHeights)).toBeGreaterThanOrEqual(44);
 
-  const motion = await page.locator(".app-launcher__action").first().evaluate((element) => {
+  const motion = await page.locator(".cb-app__open").first().evaluate((element) => {
     const styles = getComputedStyle(element);
     return { animation: styles.animationName, transition: styles.transitionDuration };
   });
@@ -711,6 +653,18 @@ test("app origins use branded launch homes and preserve legacy rollback entrypoi
   expect(finance?.description).toMatch(/private to your own Fawxzzy account/iu);
   expect(finance?.description).not.toMatch(/sync|cloud|bank|reminder/iu);
 });
+// One display name per app: the card title (and detail page, icon alt, structured data) is `app.name`, and the
+// account site's sign-in marker and the email marker print the same name, so a short title cannot creep back in.
+test("each app card title matches its account-site marker", () => {
+  const markers = { fitness: authThemes.fitness, mazer: authThemes.mazer, finance: authThemes.finance } as const;
+  expect(apps.find((app) => app.slug === "fitness")?.name).toBe("Fawxzzy Fitness");
+  for (const [slug, theme] of Object.entries(markers)) {
+    const app = apps.find((entry) => entry.slug === slug);
+    expect(app?.name, `${slug} card title`).toBe(theme.kicker);
+    expect(theme.accountLabel, `${slug} account label`).toBe(`${theme.kicker} account`);
+  }
+});
+
 
 test("vendored media matches its centralized provenance hashes", async () => {
   const fitness = apps.find((app) => app.slug === "fitness");
@@ -993,8 +947,8 @@ test("primary navigation adapts without clipping from 320px through desktop", as
       }
 
       const geometry = await primaryNav.evaluate((nav) => {
-        const brand = nav.querySelector<HTMLElement>(".site-nav__brand");
-        const links = nav.querySelector<HTMLElement>(".site-nav__links");
+        const brand = nav.querySelector<HTMLElement>(".site-nav__brand, .cb-nav__brand");
+        const links = nav.querySelector<HTMLElement>(".site-nav__links, .cb-nav__links");
         const targets = [...nav.querySelectorAll<HTMLElement>("a")];
 
         if (!brand || !links) {
@@ -1008,6 +962,7 @@ test("primary navigation adapts without clipping from 320px through desktop", as
 
         return {
           brandBottom: brandRect.bottom,
+          brandRight: brandRect.right,
           linksClientWidth: links.clientWidth,
           linksLeft: linksRect.left,
           linksRight: linksRect.right,
@@ -1022,9 +977,12 @@ test("primary navigation adapts without clipping from 320px through desktop", as
         };
       });
 
-      expect(geometry.linksTop, `${route} at ${width}px`).toBeLessThan(
-        geometry.brandBottom,
-      );
+      // The old nav kept the tabs on the brand's row; the Carbon rail may drop them to a full-width row
+      // under the brand on phones. Either way the tabs never overlap the brand block.
+      expect(
+        geometry.linksTop < geometry.brandBottom ? geometry.linksLeft >= geometry.brandRight : true,
+        `${route} at ${width}px tabs clear the brand`,
+      ).toBe(true);
       expect(geometry.linksLeft).toBeGreaterThanOrEqual(geometry.navLeft);
       expect(geometry.linksRight).toBeLessThanOrEqual(geometry.navRight);
       expect(geometry.linksScrollWidth).toBeLessThanOrEqual(geometry.linksClientWidth);
@@ -1066,7 +1024,7 @@ test("primary navigation adapts without clipping from 320px through desktop", as
 // 2026-12-08: the owner's fourth tab (Projects) wrapped under the brand at 320 and 360px once the live
 // "N online" count was showing. The count only renders on production origins, so this test stands the
 // live markup in (the same markup `presence-counter.tsx` renders) and requires one row of four tabs.
-test("owner navigation keeps Home, Apps, Projects and Account on one row at phone widths", async ({
+test("owner navigation keeps Home, Apps and Projects on one row at phone widths", async ({
   context,
   baseURL,
   page,
@@ -1087,24 +1045,28 @@ test("owner navigation keeps Home, Apps, Projects and Account on one row at phon
     });
 
     const rows = await nav.evaluate((element) => {
-      const links = [...element.querySelectorAll<HTMLElement>(".site-nav__links a")].map((link) => {
+      const links = [...element.querySelectorAll<HTMLElement>(".site-nav__links a, .cb-nav__links a")].map((link) => {
         const rect = link.getBoundingClientRect();
         return { left: rect.left, right: rect.right, top: Math.round(rect.top), text: link.textContent?.trim() };
       });
       const navRect = element.getBoundingClientRect();
-      const lead = element.querySelector<HTMLElement>(".site-nav__lead")?.getBoundingClientRect();
-      return { lead: lead?.right ?? 0, links, navLeft: navRect.left, navRight: navRect.right };
+      const lead = element.querySelector<HTMLElement>(".site-nav__lead, .cb-nav__lead")?.getBoundingClientRect();
+      return { lead: lead?.right ?? 0, leadBottom: lead?.bottom ?? 0, links, navLeft: navRect.left, navRight: navRect.right };
     });
 
     expect(rows.links.map((link) => link.text), `tabs at ${width}px`).toEqual([
       "Home",
       "Apps",
       "Projects",
-      "Account",
     ]);
     expect(new Set(rows.links.map((link) => link.top)).size, `one row at ${width}px`).toBe(1);
-    expect(rows.links[0].left, `tabs clear the brand at ${width}px`).toBeGreaterThanOrEqual(rows.lead);
-    expect(rows.links[3].right, `tabs inside the nav at ${width}px`).toBeLessThanOrEqual(rows.navRight);
+    // The Carbon rail puts the four tabs on a row of their own under the brand on phones: clear of the brand
+    // block either to its right or below it.
+    expect(
+      rows.links[0].left >= rows.lead || rows.links[0].top >= Math.floor(rows.leadBottom),
+      `tabs clear the brand at ${width}px`,
+    ).toBe(true);
+    expect(rows.links[2].right, `tabs inside the nav at ${width}px`).toBeLessThanOrEqual(rows.navRight);
     const scroll = await page.evaluate(() => ({
       client: document.documentElement.clientWidth,
       scroll: document.documentElement.scrollWidth,
@@ -1121,7 +1083,7 @@ test("app names stay inside their store cards", async ({
   const cardGeometry = await page.locator("[data-app-launcher]").evaluateAll((cards) =>
     cards.map((card) => {
       const cardRect = card.getBoundingClientRect();
-      const headingRect = card.querySelector(".app-launcher__titles h2")?.getBoundingClientRect();
+      const headingRect = card.querySelector(".cb-app__name")?.getBoundingClientRect();
       return {
         cardLeft: cardRect.left,
         cardRight: cardRect.right,
@@ -1150,7 +1112,8 @@ test("primary navigation stays viewport-sticky while the document owns scrolling
   ]) {
     await page.goto(route);
 
-    const primaryNav = page.getByRole("navigation", { name: "Primary" });
+    // Old pages pin the nav itself; the Carbon pages pin the rail (.cb-top) that wraps it.
+    const primaryNav = page.locator(".site-nav, .cb-top").first();
     const initial = await primaryNav.evaluate((nav) => {
       const style = getComputedStyle(nav);
       const main = nav.closest<HTMLElement>("main#main-content");

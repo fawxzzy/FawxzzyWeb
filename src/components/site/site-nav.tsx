@@ -3,7 +3,6 @@ import { OwnerProjectsLink } from "@/components/site/owner-projects-link";
 import { PresenceCounter } from "@/components/site/presence-counter";
 import { SiteHomeLink } from "@/components/site/site-home-link";
 import { StaticLink } from "@/components/site/static-link";
-import { accountUrls } from "@/config/account";
 import { productIdentity } from "@/config/product";
 
 type SiteNavProps = {
@@ -24,7 +23,7 @@ export function SiteNav({ current }: SiteNavProps) {
             aria-hidden="true"
             className="site-nav__mark"
             height={800}
-            src="/brand/fawxzzy-wolf.png"
+            src="/brand/fawxzzy-fox.png"
             unoptimized
             width={800}
           />
@@ -41,7 +40,6 @@ export function SiteNav({ current }: SiteNavProps) {
           Apps
         </StaticLink>
         <OwnerProjectsLink current={current === "projects"} />
-        <StaticLink href={accountUrls.account}>Account</StaticLink>
       </div>
     </nav>
   );

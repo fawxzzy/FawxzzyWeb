@@ -45,7 +45,7 @@ The family requires 44px minimum interactive targets, visible keyboard focus, no
 ### FawxzzyWeb
 
 - Product marker: `Fawxzzy`.
-- Background: Fawxzzy wolf-brand charcoal, sage, and soft neutral light fields.
+- Background: Fawxzzy fox-brand charcoal, sage, and soft neutral light fields.
 - Desktop and mobile: the same bounded one-column Fitness-shaped frame.
 - The remembered username is stored as optional local presentation state after a successful session and never becomes authentication authority.
 - Current service boundary: account actions remain visibly unavailable unless the approved adapter resolves at runtime.

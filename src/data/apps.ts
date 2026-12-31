@@ -94,7 +94,7 @@ export function isLiveApp(app: CatalogApp) {
 
 export const apps: CatalogApp[] = [
   {
-    name: "Fitness",
+    name: "Fawxzzy Fitness",
     slug: "fitness",
     availability: "live",
     category: "Health & Fitness",
@@ -429,54 +429,3 @@ export const apps: CatalogApp[] = [
     },
   },
 ];
-
-// Older games, listed on /apps under the apps (owner pick 2026-12-29, the "Apps page" layout).
-// They are hosted on itch.io, not run by this site: no install claim, launch analytics or
-// structured data. Each cover is a styled title tile (no cover art yet); facts match the resume
-// game entries (Mazer Dec 2023-Mar 2024, Realm Blade Aug-Nov 2023, Hard Pill Jul-Sep 2022).
-export type CatalogGame = {
-  cover: { from: string; text: string; to: string };
-  description: string;
-  href: string;
-  name: string;
-  slug: string;
-  summary: string;
-};
-
-export const games: readonly CatalogGame[] = [
-  {
-    slug: "mazer-ue5",
-    name: "Mazer",
-    summary: "Unreal Engine 5 · 2024",
-    description: "The original third-person maze game, built in C++.",
-    href: "https://clovercode.itch.io/mazer",
-    cover: { from: "#0d2a33", to: "#061014", text: "#9fe3f2" },
-  },
-  {
-    slug: "realm-blade",
-    name: "Realm Blade",
-    summary: "Unreal Engine · team of 5 · 2023",
-    description: "A 3D roguelite with waves of enemies and loot.",
-    href: "https://bigpapaergodzillas.itch.io/realm-blade",
-    cover: { from: "#3a1420", to: "#12070a", text: "#ff9fb0" },
-  },
-  {
-    slug: "hard-pill-to-swallow",
-    name: "A Hard Pill to Swallow",
-    summary: "Unity · team project · 2022",
-    description: "A wave-based shooter with loot and locked doors.",
-    href: "https://clovercode.itch.io/hard-pill-to-swallow",
-    cover: { from: "#2d2a10", to: "#0d0c05", text: "#ffe58a" },
-  },
-];
-
-// The one developer tool on /apps, under the games (owner pick 2026-12-29). The repository is
-// public and MIT-licensed, so "free and open source" is true.
-export const developerTool = {
-  label: "For developers",
-  name: "Playbook",
-  description:
-    "A command-line tool that checks repositories and verifies code changes. Free and open source.",
-  href: "https://github.com/fawxzzy/playbook",
-  linkLabel: "View on GitHub",
-} as const;
