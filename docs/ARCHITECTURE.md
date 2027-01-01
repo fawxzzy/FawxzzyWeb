@@ -9,7 +9,7 @@ Short map of the repository. Details live in the linked docs; this file only poi
 
 ## Layout
 
-- `src/app`: App Router routes (`apps`, `account`, `auth`, `login`, `reset-password`, `oauth`, `projects`, `operations`, `legal`, `privacy`, `terms`, plus `discover` and `trove` compatibility routes).
+- `src/app`: App Router routes (`apps`, `account`, `auth`, `login`, `reset-password`, `oauth`, `projects`, `operations`, `legal`, `privacy`, `terms`, plus the `discover` compatibility route).
 - `src/components`: UI components, grouped by area (account, catalog, operations, analytics, and others).
 - `src/config`, `src/data`: product, account and legal configuration; the apps catalog (`src/data/apps.ts`).
 - `src/lib`: shared client and server-safe helpers (`auth`, `account`, `analytics`, `presence`, `projects`, `operations`).

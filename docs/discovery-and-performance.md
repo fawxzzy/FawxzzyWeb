@@ -7,7 +7,7 @@ articles, ratings, offers, download packages, or product-domain cutovers.
 
 The generated sitemap contains the bio home (`/`), the About page (`/about`), the
 canonical Apps catalog and the legal pages.
-Account/Auth routes and the Discover and Trove compatibility routes are excluded.
+Account/Auth routes and the Discover compatibility route is excluded.
 `robots.txt` allows the public site, points to the canonical sitemap, and explicitly disallows those private or compatibility
 surfaces. Route-level `noindex` metadata remains defense in depth for Trove and
 the account family.

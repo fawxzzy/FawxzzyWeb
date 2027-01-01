@@ -10,7 +10,7 @@ release. This inventory prevents later lanes from rebuilding work already on mai
 | Dependency advisory classification | Partial | `docs/runtime-and-dependency-hygiene.md` records the prior audit, but the action-time July 21 audit reports two high and one moderate advisory. Reclassify before system-state work. |
 | GitHub Action deprecation cleanup | Complete | `.github/workflows/ci.yml` uses current checkout/setup-node/upload-artifact majors and the runtime contract tests them. |
 | CSS/page-family ownership | Complete | `src/styles/foundations`, `src/styles/components`, and `src/styles/page-families` have explicit import/order ownership enforced by `scripts/assert-style-architecture.mjs`. |
-| Portable visual artifacts | Complete | PR and main CI capture 12 routes in Chromium/WebKit, publish an exact-SHA artifact, checksums, manifest, and contact sheet. |
+| Portable visual artifacts | Complete | PR and main CI capture 11 routes in Chromium/WebKit, publish an exact-SHA artifact, checksums, manifest, and contact sheet. |
 | Release provenance automation | Partial | Source receipts and portable evidence exist; production project binding and post-deploy verification were still manual before this lane. |
 | SEO, robots, and sitemap | Complete | Central metadata, JSON-LD, `src/app/robots.ts`, `src/app/sitemap.ts`, and deterministic discovery tests landed in PR #27. |
 | Trailer performance guards | Complete | Source binding is interaction-gated; tests prove no preinteraction MP4, independent app loading, playback, and byte ranges. |

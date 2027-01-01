@@ -20,7 +20,6 @@ export const smokeRoutes = Object.freeze([
   "/auth/callback",
   "/auth/confirm",
   "/reset-password?recovery=1",
-  "/trove",
   "/healthz.json",
   "/manifest.webmanifest",
   "/robots.txt",
@@ -138,7 +137,6 @@ const publicRedirectResponses = Object.freeze({
   '/apps/mazer': 'https://mazer.fawxzzy.com/',
   '/apps/finance': 'https://finance.fawxzzy.com/',
   '/discover': 'https://fawxzzy.com/apps?compatibility=discover',
-  '/trove': 'https://fawxzzy.com/apps?compatibility=trove',
 });
 
 function assertObservationUrl(url, route, origins, kind) {

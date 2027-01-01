@@ -216,15 +216,6 @@ export async function assertSiteSmoke(baseUrl) {
     throw new Error(`/discover rendered retired external destinations: ${externalDiscoverLinks.join(", ")}.`);
   }
 
-  const compatibilityHtml = await assertRoute(
-    baseUrl,
-    "/trove",
-    "The app catalog has a shorter name",
-  );
-  if (!compatibilityHtml.includes('data-compatibility-identity="trove"')) {
-    throw new Error("Trove compatibility identity was not rendered.");
-  }
-
   // Auth Surface v2: each route's first static paint is its titled screen (copy matrix titles).
   const accountRoutes = [
     ["/login", ">Welcome<"],

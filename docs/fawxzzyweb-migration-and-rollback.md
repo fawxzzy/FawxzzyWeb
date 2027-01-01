@@ -28,7 +28,7 @@ migration reuses draft PR #5 instead of creating a duplicate.
 ## Application migration
 
 1. Keep the canonical root at `/` and move the shared catalog implementation to `/apps`.
-2. Keep `/trove` as a static, no-index compatibility surface backed by the same component.
+2. (Retired 2026-12-31) The `/trove` compatibility surface was removed.
 3. Preserve `/apps/fitness`, `/apps/fitness/preview`, `/apps/mazer`, and `/apps/finance` only as permanent redirects
    to the branded app origins.
 4. Normalize live package, health, metadata, manifest, and docs identity.
@@ -39,8 +39,8 @@ migration reuses draft PR #5 instead of creating a duplicate.
 
 ## Application rollback
 
-- Immediate route rollback: point the root page at the shared `CatalogExperience`; `/apps` and
-  `/trove` remain unchanged.
+- Immediate route rollback: point the root page at the shared `CatalogExperience`; `/apps`
+  remains unchanged.
 - Commit rollback: revert the bounded migration commit on PR #5 without rewriting history.
 - Provider-independent access: use the preserved deployment URL recorded in the owner receipt.
 - Legacy access: retain `https://fawxzzy-trove.vercel.app`; do not remove or reassign it in this

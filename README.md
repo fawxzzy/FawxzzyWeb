@@ -8,7 +8,6 @@ FawxzzyWeb is the public app-distribution surface owned by the Socials OS progra
 - `/about` — the résumé page (Experience, Education, Skills) sourced from `src/data/portfolio.ts`; no email address and no personal location; linked from the footer as "About me"
 - `/apps` — canonical full app catalog, installation guide, and direct app-launch surface sourced from `src/data/apps.ts`: the three app cards only (Fawxzzy Fitness, Mazer, Fawxzzy Finance; owner 2026-12-30, the Games and For developers sections are gone)
 - `/discover` — permanent provider redirect to `/apps?compatibility=discover` with a lightweight no-index static fallback
-- `/trove` — temporary provider redirect to `/apps` with a reversible no-index static fallback
 - `/apps/fitness`, `/apps/fitness/preview`, `/apps/mazer`, `/apps/finance` — permanent compatibility redirects to the branded app origins
 - `/login`, `/account`, `/auth/*`, `/reset-password` — product-account capability
 - `/healthz.json` — static health and compatibility identity
@@ -68,7 +67,7 @@ Stable `data-analytics-event` attributes define the website measurement vocabula
 
 ## Static export
 
-FawxzzyWeb remains a Next.js static export. Keep routes build-time deterministic. Vercel owns explicit compatibility redirects: `/discover` and the retired app-detail paths are permanent, while `/trove` stays temporary so the handoff remains reversible. `/` is the bio home, a real page with no apex redirect; only `account.fawxzzy.com/` takes a temporary host-scoped redirect to `/apps`. Real static fallback pages exist only for `/discover` and `/trove` because Next.js config redirects are not supported with `output: "export"`. The retired `/apps/fitness`, `/apps/fitness/preview`, `/apps/mazer`, and `/apps/finance` paths are provider-only redirects; local and non-Vercel static hosts intentionally return 404 for them.
+FawxzzyWeb remains a Next.js static export. Keep routes build-time deterministic. Vercel owns explicit compatibility redirects: `/discover` and the retired app-detail paths are permanent. `/` is the bio home, a real page with no apex redirect; only `account.fawxzzy.com/` takes a temporary host-scoped redirect to `/apps`. Real static fallback pages exist only for `/discover` because Next.js config redirects are not supported with `output: "export"`. The retired `/apps/fitness`, `/apps/fitness/preview`, `/apps/mazer`, and `/apps/finance` paths are provider-only redirects; local and non-Vercel static hosts intentionally return 404 for them.
 
 Internal route links render through `src/components/site/static-link.tsx` so the exported site does not depend on speculative route-data requests.
 

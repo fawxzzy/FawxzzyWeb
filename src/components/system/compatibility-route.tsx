@@ -8,7 +8,7 @@ type CompatibilityRouteProps = {
   actionLabel: string;
   description: string;
   destination: string;
-  identity: "discover" | "home" | "trove";
+  identity: "discover" | "home";
   label: string;
   /**
    * Static-export fallback for hosts that do not apply vercel.json redirects:
