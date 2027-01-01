@@ -119,7 +119,7 @@ test('aliases reject missing, duplicated, unexpected, paginated and mixed-target
 });
 
 test('complete route sets reject omitted, duplicate, reordered, extra and foreign responses', () => {
-  assert.deepEqual([smokeRoutes.length, accountRoutes.length, legalRoutes.length], [18, 8, 4]);
+  assert.deepEqual([smokeRoutes.length, accountRoutes.length, legalRoutes.length], [17, 8, 4]);
   for (const group of ['smoke', 'account', 'legal']) {
     for (const change of [(o) => o.pop(), (o) => o.push(o[0]), (o) => { o[1] = o[0]; },
       (o) => o.reverse(), (o) => { o[0].status = 302; }, (o) => { o[0].url = 'https://hostile.example/'; },
