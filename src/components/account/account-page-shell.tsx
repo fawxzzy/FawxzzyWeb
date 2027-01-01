@@ -1,3 +1,4 @@
+import { CopyrightYear } from "@/components/site/copyright-year";
 import { AmbientBrandBackground } from "@/components/ambient/ambient-brand-background";
 import { SiteNav } from "@/components/site/site-nav";
 import { StaticLink } from "@/components/site/static-link";
@@ -44,7 +45,7 @@ export function AccountPageShell({
           </>
         )}
         <footer className={`account-footer${utility ? " account-footer--utility" : ""}`}>
-          <p>&copy; 2026 {productIdentity.publicName}</p>
+          <p>&copy; <CopyrightYear /> {productIdentity.publicName}</p>
           {utility ? null : <StaticLink href={productIdentity.appsPath}>Apps</StaticLink>}
         </footer>
       </div>

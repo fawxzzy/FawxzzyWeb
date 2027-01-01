@@ -142,7 +142,7 @@ export const portfolioEducation = {
     note: "Completed alongside AmeriCorps NCCC FEMA Corps service",
     dates: "Apr 2024-Jan 2025",
     // TRAIN_B_CUT, verbatim.
-    summary: "Completed a six-month program in algorithms, data structures, SQL, Linux, Java and Python.",
+    summary: "Completed a nine-month program in algorithms, data structures, SQL, Linux, Java and Python.",
   },
   // CERTS, verbatim, newest first.
   certifications: [

@@ -1,3 +1,4 @@
+import { CopyrightYear } from "@/components/site/copyright-year";
 import { StaticLink } from "@/components/site/static-link";
 import { accountUrls } from "@/config/account";
 import { productIdentity } from "@/config/product";
@@ -15,7 +16,7 @@ export function SiteFooter() {
       </nav>
 
       <div className="site-footer__closing">
-        <p>&copy; 2026 {productIdentity.publicName}</p>
+        <p>&copy; <CopyrightYear /> {productIdentity.publicName}</p>
         <StaticLink href="#main-content">Back to top</StaticLink>
       </div>
     </footer>

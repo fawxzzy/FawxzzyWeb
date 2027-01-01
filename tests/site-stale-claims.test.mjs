@@ -88,3 +88,29 @@ test('every auth email for every app names Fawxzzy Fitness, never a bare "Fitnes
   }
   assert.ok(checked >= 20, `only ${checked} emails rendered`);
 });
+
+// 2027-01-01: the footer said "(c) 2026" after the year turned, and About said "six-month" for a program
+// that ran nine months. Every footer renders the year through CopyrightYear (computed in the browser, so no
+// build can freeze it); the test reads the current year, never a literal one.
+test('footers use CopyrightYear, no hard-coded copyright year, and the Black Belt program is nine months', () => {
+  const footers = ['src/components/site/site-footer.tsx', 'src/components/carbon/chrome.tsx',
+    'src/components/legal/legal-document.tsx', 'src/components/account/account-page-shell.tsx'];
+  for (const file of footers) {
+    const src = read(file);
+    assert.ok(src.includes('<CopyrightYear />'), `${file} renders the year through CopyrightYear`);
+    assert.ok(!/(&copy;|\u00a9)\s*\d{4}/u.test(src), `${file} has no hard-coded copyright year`);
+  }
+  const year = read('src/components/site/copyright-year.tsx');
+  assert.match(year, /new Date\(\)\.getFullYear\(\)/u);
+  assert.match(year, /useSyncExternalStore/u);
+  const portfolio = read('src/data/portfolio.ts');
+  assert.ok(portfolio.includes('nine-month program'), 'About says nine-month');
+  assert.ok(!/six[- ]month/iu.test(portfolio), 'no six-month claim');
+  assert.ok(portfolio.includes('Apr 2024-Jan 2025'), 'dates unchanged');
+});
+
+test('no auth email template carries a copyright year', () => {
+  for (const file of ['supabase/functions/auth-send-email/plan.mjs', 'supabase/functions/_shared/auth-theme.mjs']) {
+    assert.ok(!/(&copy;|\u00a9|copyright)/iu.test(read(file)), `${file} has no copyright line`);
+  }
+});
