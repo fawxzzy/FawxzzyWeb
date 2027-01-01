@@ -3,7 +3,8 @@
 ## Product direction
 
 Fawxzzy is presented as an independent product studio and creator ecosystem.
-The public experience keeps the black-green canvas, sage accent, fox identity,
+The public experience keeps the neutral Carbon-ink canvas, Carbon lime accent
+(`--cb-lime` #c8f818; the site-wide `--accent` token since 2026-12-31), fox identity,
 and ambient background while using composition and product proof—not extra
 decoration—to establish hierarchy.
 
@@ -135,7 +136,7 @@ action. The current source-bound WebP appears only after the visitor selects
 `Preview`; no secondary detail route or screenshot gallery competes with launch.
 
 Product accents occupy a small part of the composition and remain subordinate
-to the shared black-green canvas. Fitness and Mazer continue to own their
+to the shared Carbon-ink canvas. Fitness and Mazer continue to own their
 origins and their canonical branding assets.
 
 ## Single-screen app catalog
@@ -154,7 +155,7 @@ preview, and truthful feedback state into one screen family. The shared template
   section details rather than a separate visual theme.
 
 Fitness uses a training-derived yellow-green accent. Mazer uses a restrained
-teal/cyan accent derived from its current icon. Both keep the shared black-green
+teal/cyan accent derived from its current icon. Both keep the shared Carbon-ink
 canvas, global typography, navigation, footer, and interaction rules.
 
 Catalog copy must describe current product behavior. It must not invent roadmap

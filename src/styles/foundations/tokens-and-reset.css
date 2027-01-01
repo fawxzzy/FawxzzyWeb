@@ -13,11 +13,15 @@
   --text: 245 245 247;
   --muted: 174 174 182;
   --subtle: 128 128 138;
-  --accent: 174 203 169;
-  --accent-strong: 129 161 125;
-  --glow: 174 203 169;
-  --earth: 24 29 25;
-  --earth-soft: 51 62 53;
+  /* Carbon palette (2026-12-31; was the old sage set): accent = Carbon lime --cb-lime #c8f818,
+     accent-strong = the lime shade #8fb800 (dark labels on it stay >= 4.5:1), glow = lime (always
+     used at low alpha), earth tints = neutral Carbon ink (#161718, #3c3f42; no green cast).
+     Regression test: tests/carbon-palette.test.mjs. */
+  --accent: 200 248 24;
+  --accent-strong: 143 184 0;
+  --glow: 200 248 24;
+  --earth: 22 23 24;
+  --earth-soft: 60 63 66;
   --shadow-card: 0 30px 90px rgba(0, 0, 0, 0.38);
   /* Where a deep-linked section lands (/apps#games, /about#experience): below the sticky
      .site-nav (about 67px tall on phones, 72px on desktop) with a small gap. */

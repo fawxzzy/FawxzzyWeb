@@ -10,8 +10,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: productIdentity.description,
     start_url: productIdentity.appsPath,
     display: "standalone",
-    background_color: "#070c0a",
-    theme_color: "#7f977c",
+    background_color: "#0b0c0d",
+    theme_color: "#0b0c0d",
     icons: [
       {
         src: "/app/icon-192.png",

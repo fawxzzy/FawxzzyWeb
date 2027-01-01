@@ -812,7 +812,7 @@
   overscroll-behavior: none;
   padding: 0;
   color: #f5f5f7;
-  background: radial-gradient(circle at 50% 34%, rgb(106 152 120 / 0.12), transparent 40%), #070b09;
+  background: radial-gradient(circle at 50% 34%, rgb(200 248 24 / 0.07), transparent 40%), #0b0c0d;
   font-family: "Segoe UI Variable", "Helvetica Neue", Arial, sans-serif;
 }
 
@@ -891,7 +891,7 @@
   min-height: 100dvh;
   overflow: hidden;
   background:
-    radial-gradient(circle at 50% 14%, rgb(127 151 124 / 0.14), transparent 36rem),
+    radial-gradient(circle at 50% 14%, rgb(200 248 24 / 0.07), transparent 36rem),
     rgb(var(--background));
 }
 

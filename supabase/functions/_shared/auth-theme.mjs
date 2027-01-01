@@ -13,7 +13,8 @@
 
 /** Base colors/fonts of the account auth screens (see utility.css). */
 export const authThemeBase = Object.freeze({
-  canvasHex: "#070b09",
+  /** Carbon ink `--cb-k1` #0b0c0d since 2026-12-31 (was the green-cast #070b09); equals the utility.css base. */
+  canvasHex: "#0b0c0d",
   textHex: "#f5f5f7",
   /** `--muted` in tokens-and-reset.css, space separated RGB. */
   mutedRgb: "174 174 182",

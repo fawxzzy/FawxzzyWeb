@@ -19,7 +19,7 @@
 .app-detail-facts > div {
   display: grid;
   gap: 0.38rem;
-  background: rgb(7 12 10 / 0.9);
+  background: rgb(11 12 13 / 0.9);
   padding: 1rem 1.2rem;
 }
 
