@@ -1,3 +1,4 @@
+import { CopyrightYear } from "@/components/site/copyright-year";
 import { AmbientBrandBackground } from "@/components/ambient/ambient-brand-background";
 import { SiteNav } from "@/components/site/site-nav";
 import { StaticLink } from "@/components/site/static-link";
@@ -38,7 +39,7 @@ export function LegalDocument({ document }: { document: LegalDocumentDefinition 
           </div>
         </article>
         <footer className="legal-footer">
-          <p>&copy; 2026 {productIdentity.publicName}</p>
+          <p>&copy; <CopyrightYear /> {productIdentity.publicName}</p>
           <StaticLink href={productIdentity.appsPath}>Apps</StaticLink>
         </footer>
       </div>

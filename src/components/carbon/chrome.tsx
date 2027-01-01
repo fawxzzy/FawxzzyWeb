@@ -1,3 +1,4 @@
+import { CopyrightYear } from "@/components/site/copyright-year";
 import "./carbon.css";
 import type { CSSProperties, ReactNode } from "react";
 import Image from "next/image";
@@ -106,7 +107,7 @@ export function CbFooter() {
               </StaticLink>
             </nav>
             <div className="cb-foot__base">
-              <p className="cb-foot__copy">&copy; 2026 {productIdentity.publicName}</p>
+              <p className="cb-foot__copy">&copy; <CopyrightYear /> {productIdentity.publicName}</p>
               <StaticLink className="cb-key cb-key--quiet" href="#main-content">
                 Back to top
                 <span aria-hidden="true" className="cb-arrow">
