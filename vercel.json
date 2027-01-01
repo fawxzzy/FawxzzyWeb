@@ -50,11 +50,6 @@
       "permanent": true
     },
     {
-      "source": "/trove",
-      "destination": "/apps?compatibility=trove",
-      "permanent": false
-    },
-    {
       "source": "/apps/fitness/preview",
       "destination": "https://fitness.fawxzzy.com",
       "permanent": true

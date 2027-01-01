@@ -45,7 +45,7 @@ authorize navigation, collection, or provider behavior.
 2. `/`, `/about` and `/discover` contain no duplicated product catalog or trailer
    surface.
 3. `/` and `/about` are indexable with their own canonical URLs (`/` also carries
-   Person structured data); canonical metadata for `/discover` and `/trove` points to
+   Person structured data); canonical metadata for `/discover` points to
    `/apps`, both are no-index, and the sitemap lists `/`, `/apps`, `/about` and the
    legal pages.
 4. `vercel.json` carries no apex `/` redirect (its only `/` redirect is the temporary

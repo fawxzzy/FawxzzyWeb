@@ -15,7 +15,7 @@ page families:
 
 1. Portfolio: the bio home (`/`, owner pick 2026-12-29) and the About page (`/about`), which keeps
    Layout A "Dossier" (owner decision 2026-11-30).
-2. Product catalog: the Apps and Trove compatibility routes.
+2. Product catalog: the Apps compatibility route.
 3. Compatibility and provenance: the Discover fallback and retired editorial history.
 4. Utility and system: Login, confirmation, callback, reset, Account, and 404 recovery.
 

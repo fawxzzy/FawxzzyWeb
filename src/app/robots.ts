@@ -15,7 +15,6 @@ export default function robots(): MetadataRoute.Robots {
         "/login",
         "/reset-password",
         "/projects",
-        productIdentity.legacyCatalogPath,
       ],
     },
     sitemap: absolutePublicUrl("/sitemap.xml"),

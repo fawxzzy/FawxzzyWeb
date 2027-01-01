@@ -13,7 +13,5 @@ export const productIdentity = {
     width: 1200,
   },
   appsPath: "/apps",
-  legacyCatalogName: "Trove",
-  legacyCatalogPath: "/trove",
   legacyProviderOrigin: "https://fawxzzy-trove.vercel.app",
 } as const;

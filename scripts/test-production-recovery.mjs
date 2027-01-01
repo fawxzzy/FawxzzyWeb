@@ -33,7 +33,6 @@ const followedPublicRedirects = {
   '/apps/mazer': 'https://mazer.fawxzzy.com/',
   '/apps/finance': 'https://finance.fawxzzy.com/',
   '/discover': 'https://fawxzzy.com/apps?compatibility=discover',
-  '/trove': 'https://fawxzzy.com/apps?compatibility=trove',
 };
 function routes(list, kind, padding = 0) {
   return list.map((route) => {

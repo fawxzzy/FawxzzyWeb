@@ -6,7 +6,7 @@ Scope
 Purpose
 - FawxzzyWeb is the public root experience for Fawxzzy-owned applications.
 - Public surfaces display `Fawxzzy`; `FawxzzyWeb` and `fawxzzyweb` are repository/provider identities.
-- Trove remains the app-catalog capability at `/apps` and the reversible compatibility route at `/trove`.
+- Trove remains the app-catalog capability at `/apps`; the `/trove` compatibility route was removed 2026-12-31.
 - Fitness, Mazer, and future apps remain independently owned and deployed.
 
 Rules

@@ -34,7 +34,6 @@ non-production migration:
 
 | Surface | Reason |
 | --- | --- |
-| `/trove` | Reversible static compatibility access to the shared `/apps` catalog |
 | `catalogCapability: "trove"` in health output | Downstream readers can distinguish the retained catalog capability from the product identity |
 | `TROVE_BASE_URL` fallback | Existing QA callers remain functional while `FAWXZZYWEB_BASE_URL` becomes canonical |
 | `https://fawxzzy-trove.vercel.app` | Stable legacy provider alias and rollback entrypoint |

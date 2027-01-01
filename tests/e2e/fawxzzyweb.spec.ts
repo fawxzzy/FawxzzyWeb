@@ -216,7 +216,6 @@ test("public discovery files expose only canonical indexable routes", async ({
   expect(sitemap).toContain(`<loc>${productIdentity.canonicalOrigin}/</loc>`);
   for (const excluded of [
     "/discover",
-    "/trove",
     "/apps/fitness",
     "/apps/mazer",
     "/apps/finance",
@@ -235,7 +234,6 @@ test("public discovery files expose only canonical indexable routes", async ({
   expect(robots).toContain("Allow: /");
   expect(robots).toContain("Disallow: /account");
   expect(robots).toContain("Disallow: /auth/");
-  expect(robots).toContain("Disallow: /trove");
   expect(robots).toContain(`Sitemap: ${productIdentity.canonicalOrigin}/sitemap.xml`);
   expect(robots).toContain(`Host: ${productIdentity.canonicalOrigin}`);
 });
@@ -693,27 +691,6 @@ test("vendored media matches its centralized provenance hashes", async () => {
   }
 });
 
-test("Trove compatibility points people and search engines to Apps", async ({ page }) => {
-  await page.goto("/trove");
-
-  await expect(page.locator('main[data-compatibility-identity="trove"]')).toBeVisible();
-  await expect(page.locator('[data-system-state="unavailable"]')).toBeVisible();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Trove is now Apps.",
-  );
-  await expect(page.getByRole("link", { name: "Browse apps" })).toHaveAttribute(
-    "href",
-    "/apps",
-  );
-  await expect(page.locator("[data-product-showcase], video")).toHaveCount(0);
-  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
-    "href",
-    `${productIdentity.canonicalOrigin}/apps`,
-  );
-  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
-  expect(productIdentity.legacyProviderOrigin).toBe("https://fawxzzy-trove.vercel.app");
-});
-
 test("missing routes use the shared recoverable system surface", async ({ page }) => {
   for (const width of [320, 390]) {
     await page.setViewportSize({ width, height: 844 });
@@ -805,7 +782,7 @@ test("provider redirects preserve permanent and reversible compatibility boundar
   const vercelConfig = JSON.parse(await readFile(resolve(process.cwd(), "vercel.json"), "utf8"));
   const readme = await readFile(resolve(process.cwd(), "README.md"), "utf8");
 
-  expect(readme).toContain("Real static fallback pages exist only for `/discover` and `/trove`");
+  expect(readme).toContain("Real static fallback pages exist only for `/discover`");
   expect(readme).toContain("`/` is the bio home");
   expect(readme).toContain("paths are provider-only redirects");
   expect(readme).toContain("local and non-Vercel static hosts intentionally return 404");
@@ -847,11 +824,6 @@ test("provider redirects preserve permanent and reversible compatibility boundar
     destination: "/apps?compatibility=discover",
     permanent: true,
   });
-  expect(vercelConfig.redirects).toContainEqual({
-    source: "/trove",
-    destination: "/apps?compatibility=trove",
-    permanent: false,
-  });
 });
 
 test("public routes load without browser errors or framework overlays", async ({ context }, testInfo) => {
@@ -860,7 +832,6 @@ test("public routes load without browser errors or framework overlays", async ({
     "/apps",
     "/about",
     "/discover",
-    "/trove",
   ]) {
     const page = await context.newPage();
     const errors: string[] = [];
@@ -895,7 +866,6 @@ for (const route of [
   "/apps",
   "/about",
   "/discover",
-  "/trove",
 ]) {
   test(`${route} has no automated WCAG A/AA violations`, async ({ page }) => {
     await page.goto(route);
@@ -913,7 +883,6 @@ test("primary navigation adapts without clipping from 320px through desktop", as
     "/apps",
     "/about",
     "/discover",
-    "/trove",
   ];
   const destinations = [
     ["Home", "/"],
